@@ -1,0 +1,420 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: 2025-06-03 22:31+0600\n"
+"PO-Revision-Date: 2024-07-01 23:50+0600\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.4.2\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-KeywordsList: __;esc_html_e;esc_html;_e;esc_attr;esc_attr_e;esc_html__\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: .git\n"
+"X-Poedit-SearchPathExcluded-1: .github\n"
+"X-Poedit-SearchPathExcluded-2: vendor\n"
+"X-Poedit-SearchPathExcluded-3: node_modules\n"
+"X-Poedit-SearchPathExcluded-4: assets\n"
+
+#: includes/API/Goodmeet_Meetings.php:74 includes/API/Goodmeet_Meetings.php:461
+msgid "Unique identifier for the object."
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:159
+msgid "Invalid contact ID."
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:357
+msgid "Sorry, the address could not be deleted."
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:384
+msgid "Invalid or missing parameter: ids."
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:467
+msgid "Name of the meeting."
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:476
+#: includes/API/Goodmeet_Meetings.php:482
+msgid "Meeting setting"
+msgstr ""
+
+#: includes/API/Goodmeet_Meetings.php:488
+msgid "The date the object was published, in the site's timezone."
+msgstr ""
+
+#: includes/API/Goodmeet_Settings.php:205
+#: includes/API/Goodmeet_Settings.php:231
+msgid "Settings must be an array."
+msgstr ""
+
+#: includes/Admin/Goodmeet_Menu.php:44 includes/Admin/Goodmeet_Menu.php:45
+msgid "GoodMeet"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Menu.php:69 includes/Admin/Goodmeet_Menu.php:70
+#: includes/Goodmeet_Post_Types.php:52
+msgid "All Meetings"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Menu.php:79 includes/Admin/Goodmeet_Menu.php:80
+#: includes/Goodmeet_Admin.php:82
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Menu.php:88 includes/Admin/Goodmeet_Menu.php:89
+msgid "Add-ons"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Menu.php:97 includes/Admin/Goodmeet_Menu.php:98
+msgid "Integrations"
+msgstr ""
+
+#: includes/Elementor/Goodmeet_Elementor_Integrator.php:44
+msgid "goodmeet Widgets"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:62
+msgid "Google Meet (goodmeet)"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:92
+msgid "Configuration"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:99
+msgid "Link Only ?"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:101
+msgid "ON"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:102
+msgid "OFF"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:118
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:191
+msgid "No meetings found"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:124
+msgid "Select Meeting"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:158
+msgid "Join meeting"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:166
+msgid "Meeting ID"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:170
+msgid "Topic"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:174
+msgid "Start Time"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:178
+msgid "Timezone"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:182
+msgid "Join Link"
+msgstr ""
+
+#: includes/Elementor/Widgets/Goodmeet_Google_Meet_Elementor.php:183
+msgid "Join"
+msgstr ""
+
+#: includes/Goodmeet_Ajax.php:143
+msgid "You are not authorized to perform this operation."
+msgstr ""
+
+#: includes/Goodmeet_Ajax.php:194
+msgid "Failed to retrieve the consent screen URL."
+msgstr ""
+
+#: includes/Goodmeet_Assets.php:81 includes/Goodmeet_Assets.php:128
+msgid "Meeting"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:47
+msgid "Add New"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:48
+msgid "Add New Meeting"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:49
+msgid "New Meeting"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:50
+msgid "Edit Meeting"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:51
+msgid "View Meeting"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:53
+msgid "Search Meetings"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:54
+msgid "Parent Meetings:"
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:55
+msgid "No meetings found."
+msgstr ""
+
+#: includes/Goodmeet_Post_Types.php:56
+msgid "No meetings found in trash."
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:186
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:18
+msgid "Time to go"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:193
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:26
+msgid "Meeting is running"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:194
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:27
+msgid "The meeting is started and running"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:199
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:32
+msgid "Meeting is finished"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:200
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:33
+msgid "This meeting has been ended by the host."
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:223
+#: includes/Templates/goodmeet-google-meet-singal-meeting.php:95
+msgid "JOIN NOW"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:233
+#: includes/Templates/goodmeet-google-meet-singal-meeting.php:105
+msgid "The meeting has ended by the host."
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:243
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:55
+msgid "Details"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:246
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:58
+msgid "Topic:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:248
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:60
+msgid "Hosted By:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:255
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:71
+msgid "Start Time:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:265
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:67
+msgid "Meeting recurrence:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:269
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:80
+msgid "Duration:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:277
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:88
+msgid "hour"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:277
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:88
+msgid "hours"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:278 includes/Goodmeet_Shortcodes.php:288
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:89
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:100
+msgid "minute"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:278 includes/Goodmeet_Shortcodes.php:288
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:89
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:100
+msgid "minutes"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:296
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:108
+msgid "Current Timezone:"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:312
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:130
+msgid "Buy Now !"
+msgstr ""
+
+#: includes/Goodmeet_Shortcodes.php:339
+msgid "Please use correct shortcode"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:35
+msgid "Day"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:36
+msgid "Days"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:37
+msgid "Hour"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:38
+msgid "Hours"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:39
+msgid "Minute"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:40
+msgid "Minutes"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:41
+msgid "Second"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:42
+msgid "Seconds"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:43
+msgid "Are you sure you want to end this meeting or webinar?"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:44
+msgid "Are you sure you want to Start this meeting?"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:252
+msgid "notice notice-error is-dismissible"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:271
+msgid "Invalid credentials format"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:291
+msgid "does not exist in your credentials"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:311
+msgid "File does not exist"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:321
+msgid "Unable to initialize WP_Filesystem"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:332
+#: includes/Googlemeet/Goodmeet_Meet.php:441
+msgid "Invalid JSON file"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:365
+msgid "You are not authorized to perform this operation"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:372
+msgid "Invalid nonce. Operation not allowed."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:379
+msgid "No file uploaded."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:411
+msgid "Upload error: "
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:429
+msgid "Failed to read uploaded file."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:449
+msgid "Credential uploaded successfully!"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:452
+msgid "Failed to save credentials to database"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:551
+msgid "Credentials reset successfully!"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:553
+msgid "Failed to reset credentials."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:557
+msgid "No credentials found to reset."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:564
+msgid "Token reset successfully!"
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:566
+msgid "Failed to reset token."
+msgstr ""
+
+#: includes/Googlemeet/Goodmeet_Meet.php:570
+msgid "No token found to reset."
+msgstr ""
+
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:43
+msgid "End Meeting ?"
+msgstr ""
+
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:46
+msgid "Enable Meeting Join ?"
+msgstr ""
+
+#: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:49
+msgid "You are seeing this because you are the author of this meeting"
+msgstr ""
+
+#: includes/goodmeet-functions.php:236
+msgid "Sorry, the address could not be updated."
+msgstr ""

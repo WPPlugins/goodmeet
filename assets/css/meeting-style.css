@@ -1,0 +1,838 @@
+.goodmeet-wrapper {
+  padding: 40px 0;
+  text-align: center;
+  width: 100%;
+}
+
+/* Style for the container */
+.goodmeet-wrapper .meeting-not-started {
+  text-align: center;
+  margin: 50px auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  max-width: 400px;
+  background-color: #f8f8f8;
+}
+
+/* Style for the headings */
+.goodmeet-wrapper .meeting-not-started h1 {
+  color: #333;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.goodmeet-wrapper .meeting-not-started h4 {
+  color: #555;
+  font-size: 18px;
+}
+
+.goodmeet-wrapper .meeting-thumbnail {
+  margin-bottom: 30px;
+}
+
+.goodmeet-wrapper .meeting-details {
+  margin-bottom: 30px;
+}
+
+.goodmeet-wrapper .meeting-thumbnail img {
+ width: 100%;
+ height: auto;
+}
+
+.goodmeet-time_to_start {
+  margin-bottom: 20px;
+}
+
+.goodmeet-countdown-value {
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.goodmeet-start_time {
+  display: flex;
+  justify-content: center;
+}
+
+.goodmeet-countdown-wrapper {
+  margin-right: 25px;
+}
+
+#sub-frame-error-details {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+
+.goodmeet-single-widget {
+  background-color: white;
+  border: 1px solid rgb(226, 228, 231);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.goodmeet-single-widget+.goodmeet-single-widget {
+  margin-top: 32px;
+}
+
+.goodmeet-wrapper-flex{
+  display: flex;
+}
+
+.goodmeet-widget-title {
+  background-color: #3a3a3a;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  padding: 6px 16px !important;
+  margin: 0 !important;
+  color: #fff !important;
+}
+
+.goodmeet-widget-inner {
+  padding: 16px;
+}
+
+.goodmeet-single-widget-detail dl {
+  margin: 0;
+  font-size: 100%;
+  font-style: inherit;
+  font-weight: 400;
+  outline: 0;
+  padding: 0;
+  vertical-align: baseline;
+}
+
+.goodmeet-single-widget-detail dl dt {
+  font-size: 18px;
+  font-weight: 600;
+  border: 0;
+  margin: 0;
+  outline: 0;
+  padding: 0;
+  vertical-align: baseline;
+}
+
+.goodmeet-single-widget-detail dl dd {
+  font-size: 16px;
+  margin: 0 1.5em 1em;
+  outline: 0;
+  padding: 0;
+  vertical-align: baseline;
+  font-style: inherit;
+  font-weight: 400;
+  border: 0;
+}
+
+.goodmeet-single-widget-detail dd:last-child {
+  margin-bottom: 0;
+}
+
+.goodmeet-countdown {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.goodmeet-countedown-block {
+  flex-grow: 1;
+  line-height: 1;
+  font-weight: 700;
+  font-size: 22px;
+  justify-content: space-between;
+}
+
+.goodmeet-countdown-label {
+  display: block;
+  line-height: 1;
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.ggoodmeet-single-widget-host-actions p {
+  margin: 10px 0 0 !important;
+  font-size: 14px;
+}
+
+.goodmeet-buy-btn {
+  display: block;
+  max-width: 180px;
+  text-align: center;
+  margin: 0;
+  background: #ff631a;
+  color: #fff;
+  padding: 15px 25px;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.goodmeet-meeting-add-to {
+  border: 1px solid #e2e4e7;
+  display: block;
+  border-radius: 8px;
+  line-height: 24px;
+  font-size: 18px;
+  transition: all 0.3s ease;
+  padding: 10px 16px;
+}
+
+.goodmeet-meeting-add-to:hover {
+  background-color: #7856fb;
+  border-color: #7856fb;
+}
+
+.goodmeet-meeting-add-to svg {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  vertical-align: middle;
+  fill: #666666;
+  transition: all 0.3s ease;
+}
+
+.goodmeet-meeting-add-to span {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  color: #666666;
+  transition: all 0.3s ease;
+  text-transform: capitalize;
+}
+
+.goodmeet-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -9px;
+}
+
+.goodmeet-form-col {
+  flex: 0 0 33.333333%;
+  padding: 0 9px;
+}
+
+.form-message {
+  margin: 0 0 15px;
+  color: white;
+  padding: 4px 15px;
+  font-size: 14px;
+  background-color: #f39c12;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.form-error {
+  background-color: #e74c3c;
+}
+
+.form-message.form-success {
+  background-color: #27ae60;
+}
+
+.device-status {
+  align-items: center;
+  color: #fff;
+  display: flex;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 6px;
+  text-align: center;
+}
+
+.device-status-error {
+  align-items: flex-start;
+  background-color: #f8ae1a;
+  border-radius: 8px;
+  color: #040404;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.device-icon {
+  background-position: center;
+  background-repeat: no-repeat;
+  display: inline-block;
+  height: 16px;
+  width: 16px;
+}
+
+.device-status span {
+  margin-left: 16px;
+}
+
+.goodmeet-wrapper iframe+iframe {
+  display: none;
+}
+
+.goodmeet-group-meeting-form {
+  border: 1px solid #e8e8e8;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 10%);
+  background-color: white;
+  border-radius: 8px;
+  margin-bottom: 35px;
+}
+
+.goodmeet-group-meeting-form [type='submit'] {
+  font-family: inherit !important;
+  font-size: medium !important;
+  color: #fff !important;
+  background-color: #ef5455 !important;
+  border-radius: 8px !important;
+  padding: 8px 20px !important;
+  font-weight: 700 !important;
+  font-style: normal;
+  text-decoration: none !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  display: inline-block !important;
+  line-height: 1.3 !important;
+  border: 1px solid #ef5455 !important;
+  outline: 0 !important;
+  vertical-align: middle !important;
+  -webkit-appearance: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: all 0.2s linear;
+}
+
+.goodmeet-wrapper .goodmeet-col-4{
+  width: calc((100% / 12)* 4);
+  padding: 0 16px;
+  /* float: left; */
+}
+
+.goodmeet-wrapper .goodmeet-sidebar-col{
+  width: calc((100% / 12)* 4);
+  padding: 0 16px;
+  /* float: left; */
+}
+
+.goodmeet-wrapper .goodmeet-meeting-col{
+  width: calc((100% / 12)* 8);
+  padding: 0 16px;
+  /* float: left; */
+}
+
+.goodmeet-wrapper .goodmeet-col-8 {
+  width: calc((100% / 12)* 8);
+  padding: 0 16px;
+  /* float: left; */
+}
+
+.goodmeet-wrapper .goodmeet-col-12 {
+  width: calc((100% / 12)* 12);
+  padding: 0 16px;
+  /* float: left; */
+}
+
+.goodmeet-wrapper .goodmeet-shortcode-widget{
+  margin-top: 40px;
+}
+
+/* General styling */
+.goodmeet-meeting-section {
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.goodmeet-meeting-section .goodmeet-meeting-section-title {
+  margin-bottom: 30px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+}
+
+.goodmeet-meeting-section .goodmeet-meeting-form-wrapper {
+  max-width: 610px;
+  margin: 0 auto;
+}
+
+/* Form styling */
+.goodmeet-meeting-section .goodmeet-meeting-form {
+  margin-bottom: 20px;
+}
+
+.goodmeet-meeting-section .goodmeet-form-group {
+  margin-bottom: 15px;
+}
+
+.goodmeet-meeting-section .goodmeet-input-wrapper {
+  width: 100%;
+}
+
+.goodmeet-meeting-section .goodmeet-form-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 16px;
+  color: #666;
+  text-align: left;
+}
+
+.goodmeet-meeting-section .goodmeet-form-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+.goodmeet-meeting-section .goodmeet-form-input:focus {
+  border-color: #046bd2;
+  outline: none;
+}
+
+.goodmeet-meeting-section .goodmeet-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.goodmeet-meeting-section .goodmeet-btn-primary {
+  background-color: #046bd2;
+  color: #fff;
+}
+
+.goodmeet-meeting-section .goodmeet-btn-primary:hover{
+  background-color:#045cb4;
+}
+
+.goodmeet-meeting-section .goodmeet-btn-secondary {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.goodmeet-meeting-section .goodmeet-btn-secondary:hover {
+  background-color: #242527;
+}
+
+.goodmeet-meeting-section .goodmeet-separator {
+  margin-bottom: 20px;
+  font-size: 16px;
+  color: #666;
+  text-align: left;
+}
+
+.error-message {
+  color: #ff0000; /* Red color for error messages */
+  font-size: 14px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.goodmeet-form-error-message {
+  color: #ff0000; /* Red color for error messages */
+  font-size: 14px;
+  margin-top: 5px;
+  font-weight: 500;
+  text-align: left;
+  margin-left: 5px;
+  margin-bottom: 0;
+}
+
+.goodmeet-form-error-message.top{
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  margin-left: 0;
+  text-align: center;
+}
+
+.error-message.top{
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.success-message {
+  color: #008000;
+  font-size: 16px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.goodmeet-form_success-message {
+  color: #008000;
+  font-size: 16px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Checkout page */
+
+.woocommerce-page.woocommerce-checkout form #order_review th.title{
+  text-align: left !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3em !important;
+}
+
+a.goodmeet-buy-button {
+  display: inline-block;
+  background-color: #D55603;
+  color: white;
+  padding: 10px 0px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 20px;
+  width: 100%;
+}
+
+/* Button hover effect */
+a.goodmeet-buy-button:hover {
+  background-color: #A04104;
+  color: white;
+}
+
+/* Custom CSS for meeting details */
+.goodmeet-singal-product-details {
+  background-color: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+
+.goodmeet-singal-product-details ul {
+  list-style-type: none;
+  padding: 0;
+  font-size: 17px;
+}
+
+.goodmeet-singal-product-details ul li {
+  margin-bottom: 10px;
+}
+
+.goodmeet-singal-product-details ul li strong {
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+
+/* My account meeting tab */
+
+/* Table styles */
+.goodmeet-meeting-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.goodmeet-meeting-orders-table th,
+.goodmeet-meeting-orders-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Table header styles */
+.goodmeet-meeting-orders-table th {
+  background-color: #f2f2f2;
+  color: #333;
+  font-weight: bold;
+}
+
+/* Table body styles */
+.goodmeet-meeting-orders-table td {
+  color: #666;
+}
+
+/* Table body row hover effect */
+.goodmeet-meeting-orders-table tbody tr:hover {
+  background-color: #f9f9f9;
+}
+
+/* Actions link styles */
+.goodmeet-meeting-orders-table tbody td a {
+  color: #7856fb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.goodmeet-meeting-orders-table tbody td a:focus{
+  outline: none !important;
+
+} 
+
+.goodmeet-meeting-orders-table tbody td a:hover {
+  text-decoration: underline !important;
+}
+
+.goodmeet-meeting-orders-table tbody .goodmeet-no-meeting {
+  text-align: center;
+}
+
+button.goodmeet-meeting-status{
+  border-radius: 8px;
+  background-color: #7856fb;
+  padding: 10px 30px;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+
+}
+
+button.goodmeet-meeting-status:hover{
+  background-color: #4f21ff;
+}
+
+/* Zoom css start*/
+.goodmeet-zoom-join-links{
+  margin-bottom: 40px;
+  display:flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.goodmeet-shortcode-zoom-join-links{
+  padding: 40px 10px;
+  display:flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.goodmeet-button {
+  display: inline-block;
+  padding: 10px 20px;
+  text-decoration: none !important;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  margin-right: 10px;
+  cursor: pointer;
+  text-align: center;
+  border: 1px solid #7856fb;
+}
+
+.goodmeet-zoom-join-web{
+  background-color: transparent;
+  color: #7856fb;
+}
+
+.goodmeet-zoom-join-web:hover{
+  background-color: #7856fb;
+  color: white;
+}
+
+.goodmeet-join-app {
+  background-color: transparent;
+  color: #7856fb;
+}
+.goodmeet-join-app:hover {
+  background-color: #7856fb;
+  color: white;
+}
+
+/* Zoom cs end */
+
+/* Webex meeting start */
+.goodmeet-webex-join-links, .goodmeet-google-meet-join-links{
+  margin-bottom: 40px;
+ }
+ 
+ .goodmeet-webex-st-join-links, .goodmeet-google-meet-st-join-links{
+   padding: 40px 10px;
+ }
+ 
+ .goodmeet-webex-button, .goodmeet-google-meet-button {
+   display: inline-block;
+   padding: 10px 100px;
+   text-decoration: none !important;
+   font-size: 16px;
+   font-weight: bold;
+   border-radius: 8px;
+   margin-right: 10px;
+   cursor: pointer;
+   text-align: center;
+   border: 1px solid #7856fb;
+ }
+ 
+ .goodmeet-webex-join, .goodmeet-google-meet-join{
+   background-color: transparent;
+   color: #7856fb;
+ }
+ 
+ .goodmeet-webex-join:hover, .goodmeet-google-meet-join:hover{
+   background-color: #7856fb;
+   color: white;
+ }
+ 
+.webex-agenda-title{
+  font-size: 25px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.webex-agenda-desc{
+  font-size: 14px;
+}
+
+/* Webex-meeting end */
+
+@media (max-width: 860px) {
+  .goodmeet-wrapper .goodmeet-sidebar-col{
+    width: calc((100% / 12)* 12);
+  }
+
+  .goodmeet-wrapper-flex{
+    display: inline-block;
+  }
+
+  .goodmeet-wrapper.goodmeet-wrapper-flex .goodmeet-meeting-col{
+    width: calc((100% / 12)* 11.5);
+  }
+
+  .goodmeet-wrapper.goodmeet-wrapper-flex .goodmeet-sidebar-col{
+    width: calc((100% / 12)* 11.5);
+  }
+
+  .goodmeet-wrapper .goodmeet-meeting-col{
+    width: calc((100% / 12)* 12);
+  }
+
+  .goodmeet-wrapper .goodmeet-sidebar{
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 650px) {
+  .goodmeet-button {
+    padding:10px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 500px) {
+  .goodmeet-zoom-join-links {
+    display: inline-block;
+  }
+
+  .goodmeet-shortcode-zoom-join-links{ 
+    display: inline-block;
+  }
+
+  .goodmeet-button {
+    padding: 10px 0px;
+    font-size: 16px;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .goodmeet-webex-button{
+    width: 100%;
+    padding: 10px 50px;
+  }
+}
+
+/* Add to clander */
+.goodmeet-single-widget .calander-btn-wrapper{
+  padding: 20px;
+}
+
+.goodmeet-add-to-calendar-btn {
+  display: flex;
+  padding: 10px 15px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  text-decoration: none;
+  color: #333;
+  background-color: #f9f9f9;
+  transition: background-color 0.2s ease;
+  align-items: center;
+}
+
+.goodmeet-add-to-calendar-btn:hover {
+  background-color: #eee;
+}
+
+.calendar-title {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+
+.mce-toolbar .mce-i-dashicons {
+  font-family: dashicons !important;
+  font-size: 35px !important;
+  width: auto !important;
+  line-height: 20px !important;
+}
+
+.mce-window .mce-window-head .mce-close:hover{
+  background: none;
+  border-color: unset;
+}
+
+.mce-window .mce-window-head .mce-close:focus{
+  background: none;
+  border-color: unset;
+}
+
+#meeting-select-open:hover{
+  background: none;
+}
+
+#mceu_13-button:hover{
+  background: none;
+}
+
+.woocommerce-js select{
+  padding: 0em 0.8em;
+}
+
+.dokan-dashboard
+  .dokan-dash-sidebar
+  ul.dokan-dashboard-menu
+  li.meetings
+  a {
+  display: flex;
+  align-items: center;
+}
+
+.goodmeet-dokan-meeting-select-wrapper{
+  margin-bottom: 22px;
+}
+
+.goodmeet-login-button {
+  display: inline-block;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #7856fb; /* WordPress Blue */
+  border: none;
+  border-radius: 5px;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  text-decoration: none !important;
+}
+
+.goodmeet-login-button:hover {
+  background-color: #4f21ff;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+}

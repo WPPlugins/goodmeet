@@ -1,0 +1,116 @@
+
+  #goodmeet_meeting p {
+    margin: 10px 0 0;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+  
+  #goodmeet_meeting span.label {
+    font-weight: bold;
+    color: #e74c3c;
+  }
+  
+  #goodmeet_meeting p span.label {
+    margin-right: 5px;
+    color: #7856fb;
+  }
+  
+
+  #goodmeet_meeting .notice {
+    margin-top: 50px;
+    font-size: 14px;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    padding: 10px;
+    border-radius: 4px;
+    background-color: #f8d7da; 
+  }
+
+  #goodmeet_meeting .notice p{
+    margin: 10px;
+  }
+
+
+/* ZoomBlockEdit.css */
+.goodmeet-table {
+  width: 100%;
+  margin: 20px 0;
+  font-size: 1em;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-width: 400px;
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid #ddd;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.goodmeet-table thead tr {
+  background-color: #7856fb;
+  color: #ffffff;
+  text-align: center;
+}
+
+.goodmeet-table th, .goodmeet-table td {
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-width: 0 1px 1px 0;
+  text-align: center;
+}
+
+.goodmeet-table th:first-child,
+.goodmeet-table td:first-child {
+  border-left: 0;
+}
+
+.goodmeet-table th:first-child {
+  border-bottom: 0;
+}
+
+.goodmeet-table th:last-child,
+.goodmeet-table td:last-child {
+  border-right: 0;
+}
+
+.goodmeet-table tbody tr:nth-of-type(odd) {
+  background-color: #f3f3f3;
+}
+
+.goodmeet-table tbody tr.active-row {
+  font-weight: bold;
+  color: #7856fb;
+}
+
+.goodmeet-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.goodmeet-table a {
+  color: #7856fb;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+
+.goodmeet-table a:hover {
+  text-decoration: underline !important;
+  color: #4f21ff;
+}
+
+.goodmeet-join_btn {
+  border-radius: 8px;
+  background-color: #7856fb;
+  padding: 10px 30px;
+  color: #ffffff !important;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  text-decoration: none !important;
+}
+
+.goodmeet-join_btn:hover {
+  background-color: #4f21ff;
+  color: #ffffff !important;
+}
