@@ -143,6 +143,17 @@ if ( ! function_exists( 'goodmeet_convert_to_minutes' ) ) {
 	}
 }
 
+if ( ! function_exists( 'goodmeet_pro_plugin_exists' ) ) {
+	/**
+	 * Checks if the MeetingHub Pro plugin is installed.
+	 *
+	 * @return bool True if MeetingHub Pro plugin exists, false otherwise.
+	 */
+	function goodmeet_pro_plugin_exists() {
+		return file_exists( WP_PLUGIN_DIR . '/goodmeet-pro/goodmeet-pro.php' );
+	}
+}
+
 
 if ( ! function_exists( 'goodmeet_insert_meeting' ) ) {
 	/**

@@ -5,7 +5,7 @@ import Modal from './Modal';
 import moment from "moment";
 import { toast } from 'react-toastify';
 const { __ } = wp.i18n;
-import { isUpcomming } from "../../Helpers";
+import { isProActive } from "../../Helpers";
 
 
 function MeetingList() {
@@ -299,13 +299,13 @@ function MeetingList() {
 										<td>{title}</td>
 										<td>{moment(date).format("MMMM Do YYYY")}</td>
 										<td>
-											{`[goodmeet-google-meeting id="${id}" hide_details="no" hide_timer="no"${isUpcomming() ? ' hide_calendar="no"' : ''}/]`}
+											{`[goodmeet-google-meeting id="${id}" hide_details="no" hide_timer="no"${isProActive() ? ' hide_calendar="no"' : ''}/]`}
 
 											<span
 												className="shortcode-copy"
 												onClick={() =>
 												handleCopyShortcode(
-													`[goodmeet-google-meeting id="${id}" hide_details="no" hide_timer="no"${isUpcomming() ? ' hide_calendar="no"' : ''}/]`
+													`[goodmeet-google-meeting id="${id}" hide_details="no" hide_timer="no"${isProActive() ? ' hide_calendar="no"' : ''}/]`
 												)}
 											>
 												<i className="dashicons dashicons-admin-page"></i>

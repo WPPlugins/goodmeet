@@ -6,7 +6,7 @@ import moment from "moment";
 const { __ } = wp.i18n;
 import axios from 'axios';
 
-function MeetingListApp({ platform, meeting_type }) {
+function MeetingListApp({ meeting_type }) {
 	const [meetings, setMeetings] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [sortBy, setSortBy] = useState('');
@@ -26,13 +26,7 @@ function MeetingListApp({ platform, meeting_type }) {
 
                 if (response.data.success) {
                     if (Array.isArray(response.data.data)) {
-                        const filteredMeetings = response.data.data.filter(meeting => {
-                            if (platform === "zoom") {
-                                return meeting.settings.selected_platform === platform && meeting.settings.meeting_type === meeting_type;
-                            }
-                            return meeting.settings.selected_platform === platform;
-                        });
-                        setMeetings(filteredMeetings);
+                        setMeetings(response.data.data);
                     }
                 } else {
                     console.log(response.data.data);

@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 6.8  
 **Requires PHP:** 7.4  
-**Stable tag:** 1.0.0  
+**Stable tag:** 1.1.0  
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -259,6 +259,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 ## Changelog
+
+= 1.1.0 – 21 June 2025 =
+* Introduced numerous new features.
 
 = 1.0.0 – 04 June 2025 =
 * Pookie release 😍

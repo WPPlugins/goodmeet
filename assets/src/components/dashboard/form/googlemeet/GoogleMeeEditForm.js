@@ -12,7 +12,7 @@ import MhDurationSelect from '../../../common/fields/MhDurationSelect';
 import MhTextArea from '../../../common/fields/MhTextArea';
 import MhCheckbox from '../../../common/fields/MhCheckbox';
 import Editor from 'react-simple-wysiwyg';
-import { isUpcomming } from '../../../../Helpers';
+import { isProActive } from '../../../../Helpers';
 import { toast } from 'react-toastify';
 const { __ } = wp.i18n;
 import ImageUploader from '../../../common/ImageUploader';
@@ -436,14 +436,14 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								checked={formData.enable_recurring_meeting}
 								onChange={(name, value) => handleChange(name, value)}
 								name="enable_recurring_meeting"
-								disabled={!isUpcomming()}
-								isLocked={!isUpcomming()}
-								isUpcomming={isUpcomming()}
+								disabled={!isProActive()}
+								isLocked={!isProActive()}
+								isProActive={isProActive()}
 							/>
 						</div>
 
 						{
-							formData.enable_recurring_meeting && isUpcomming() && (
+							formData.enable_recurring_meeting && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Recurrence', 'goodmeet')}
@@ -459,7 +459,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 
 
 						{
-							formData.enable_recurring_meeting && 1 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 1 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Repeat Every', 'goodmeet')}
@@ -477,7 +477,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 4 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 4 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Repeat Every', 'goodmeet')}
@@ -495,7 +495,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Repeat Every', 'goodmeet')}
@@ -513,7 +513,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Repeat Every', 'goodmeet')}
@@ -531,7 +531,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Occurs On', 'goodmeet')}
@@ -546,7 +546,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isUpcomming() && (
+							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Set Order', 'goodmeet')}
@@ -561,7 +561,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isUpcomming() && (
+							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Set weekday', 'goodmeet')}
@@ -576,7 +576,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhCheckbox
 										label={__('Occurs On', 'goodmeet')}
@@ -591,7 +591,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 
 
 						{
-							formData.enable_recurring_meeting && 5 != formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 5 != formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
 										label={__('Ends', 'goodmeet')}
@@ -607,7 +607,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 'occurrences' == formData.end_type && 5 != formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 'occurrences' == formData.end_type && 5 != formData.recurrence_option && isProActive() && (
 
 								<div className="goodmeet-col-lg-12">
 									<MhSelect
@@ -624,7 +624,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 						}
 
 						{
-							formData.enable_recurring_meeting && 'date' == formData.end_type && 5 != formData.recurrence_option && isUpcomming() && (
+							formData.enable_recurring_meeting && 'date' == formData.end_type && 5 != formData.recurrence_option && isProActive() && (
 								<div className="goodmeet-col-lg-12">
 									<div className="goodmeet-form-group">
 										<label>
@@ -674,9 +674,9 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								checked={formData.enable_should_register}
 								onChange={(name, value) => handleChange(name, value)}
 								name="enable_should_register"
-								disabled={!isUpcomming()}
-								isLocked={!isUpcomming()}
-								isUpcomming={isUpcomming()}
+								disabled={!isProActive()}
+								isLocked={!isProActive()}
+								isProActive={isProActive()}
 							/>
 						</div>
 
@@ -690,8 +690,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								name="password"
 								required="no"
 								maxLength={10}
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 
@@ -703,8 +703,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								value={formData.reminder_time}
 								onChange={(name, value) => handleChange(name, value)}
 								name="reminder_time"
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 						
@@ -716,8 +716,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								value={formData.event_status}
 								onChange={(name, value) => handleChange(name, value)}
 								name="event_status"
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 
@@ -729,8 +729,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								value={formData.send_updates}
 								onChange={(name, value) => handleChange(name, value)}
 								name="send_updates"
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 
@@ -742,8 +742,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								value={formData.transparency}
 								onChange={(name, value) => handleChange(name, value)}
 								name="transparency"
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 
@@ -755,8 +755,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								value={formData.event_visibility}
 								onChange={(name, value) => handleChange(name, value)}
 								name="event_visibility"
-								disabled={!isUpcomming()} 
-          						isLocked={ !isUpcomming()}
+								disabled={!isProActive()} 
+          						isLocked={ !isProActive()}
 							/>
 						</div>
 

@@ -1,10 +1,11 @@
 const config = Object.assign({}, window.goodmeetMeetingsData);
 
+
 export function isLicenseActive() {
-	return config.license;
+    return config.license;
 }
 
-export function isUpcomming() {
+export function isProActive() {
 	return config.active;
 }
 

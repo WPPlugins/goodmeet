@@ -51,8 +51,6 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 		 * @return string The HTML content for displaying the Webex meeting details.
 		 */
 		public function goodmeet_google_meet_shortcode_render( $atts ) {
-			$is_mro = false;
-
 			if ( ! empty( $atts ) ) {
 				// Extract shortcode attributes, including the 'id' attribute if provided.
 				$atts = shortcode_atts(
@@ -60,10 +58,10 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 						'id'            => $atts['id'],
 						'hide_details'  => $atts['hide_details'],
 						'hide_timer'    => $atts['hide_timer'],
-						'hide_calendar' => $is_mro ? $atts['hide_calendar'] : '',
+						'hide_calendar' => goodmeet_fs()->can_use_premium_code__premium_only() ? $atts['hide_calendar'] : '',
 					),
 					$atts,
-					'goodmeet_google-meet'
+					'goodmeet-google-meet'
 				);
 
 				ob_start();
@@ -97,7 +95,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$hide_timer    = $atts['hide_timer'];
 				$hide_calendar = $atts['hide_calendar'];
 
-				if ( $is_mro ) {
+				if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
 					$cookie_key         = "goodmeet_login_status_{$po_meeting_id}";
 					$login_status       = isset( $_COOKIE[ $cookie_key ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_key ] ) ) : '';
 					$meeting_as_product = get_post_meta( $atts['id'], 'goodmeet_connect_as_product', true );
@@ -117,11 +115,11 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$recurrence_info  = '';
 				$recurrence_data  = null;
 
-				if ( $options['enable_recurring_meeting'] && $is_mro && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
+				if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
 					$recurrence_data = goodmeet_get_next_meeting_occurrence( $meeting_id, $atts['id'], $options );
 				}
 
-				if ( $options['enable_recurring_meeting'] && $is_mro && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
+				if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
 					$recurrence_info = goodmeet_pro_get_recurrence_description( $options );
 					if ( ! empty( $recurrence_data ) && ! empty( $recurrence_data['next_occurrence'] ) ) {
 						$datetime = new \DateTime( $recurrence_data['next_occurrence'] );
@@ -149,191 +147,189 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 					}
 				}
 
-				if ( $is_mro ) {
+				if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
 					$attendee_login = 'login_successful' === $login_status ? true : false;
 				}
 
-				if ( 'google_meet' === $options['selected_platform'] ) {
-					?>
-						<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $options['meeting_timezone'] ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
+				?>
+					<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $options['meeting_timezone'] ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
 
-							<div class="goodmeet-col-12" style="float: none;">
-								<?php
-								if ( ! empty( $thumbnail_html ) ) {
-									?>
-										<div class="meeting-thumbnail">
-											<?php echo wp_kses_post( $thumbnail_html ); ?>
-										</div>
-									<?php
-								}
+						<div class="goodmeet-col-12" style="float: none;">
+							<?php
+							if ( ! empty( $thumbnail_html ) ) {
 								?>
-
+									<div class="meeting-thumbnail">
+										<?php echo wp_kses_post( $thumbnail_html ); ?>
+									</div>
 								<?php
-								if ( ! empty( $meeting_description ) ) {
-									?>
-										<div class="meeting-details">
-											<?php echo wp_kses_post( $meeting_description ); ?>
-										</div>
-									<?php
-								}
+							}
+							?>
+
+							<?php
+							if ( ! empty( $meeting_description ) ) {
 								?>
-							</div>
-
-							<?php if ( 'yes' !== $hide_timer ) { ?>
-							<div class="goodmeet-col-12" style="float: none;">
-								<div class="goodmeet-google-meet-shortcode-sidebar">
-									<div class="goodmeet-single-widget goodmeet-single-widget-countdown goodmeet_shortcode-widget">
-										<h4 class="goodmeet-widget-title" style="margin:0; color:#fff;"><?php esc_html_e( 'Time to go', 'goodmeet' ); ?></h4>
-										<div class="goodmeet-widget-inner">
-											<?php if ( 'end' !== $meeting_status ) { ?>
-												<?php if ( $is_schedule ) { ?>
-													<div class="goodmeet-start_time" data-meeting-start-time="<?php echo esc_attr( $next_meeting_time ); ?>" data-meeting-time-offset="<?php echo esc_attr( $gmt_offset_val ); ?>" > </div>
-													<?php } else { ?>
-														<span class="goodmeet-countdown-wrapper">
-															<span class="goodmeet-countdown-value"><?php esc_html_e( 'Meeting is running', 'goodmeet' ); ?></span>
-															<span class="goodmeet-countdown-label"><?php esc_html_e( 'The meeting is started and running', 'goodmeet' ); ?></span>
-														</span>
-													<?php } ?>
-											<?php } else { ?>
-												<span class="goodmeet-countdown-wrapper">
-													<span class="goodmeet-countdown-value"><?php esc_html_e( 'Meeting is finished', 'goodmeet' ); ?></span>
-													<span class="goodmeet-countdown-label"><?php esc_html_e( 'This meeting has been ended by the host.', 'goodmeet' ); ?></span>
-												</span>
-											<?php } ?>
-										</div>
+									<div class="meeting-details">
+										<?php echo wp_kses_post( $meeting_description ); ?>
 									</div>
-								</div>
-							</div>
-							<?php } ?>
+								<?php
+							}
+							?>
+						</div>
 
-							<div class="goodmeet-col-12" style="float: none;">
-								<?php if ( 'end' !== $meeting_status ) { ?>
-									<?php if ( ( $should_register && $attendee_login ) || current_user_can( 'manage_options' ) || ! $should_register ) { ?>
-										<?php
-										if ( ! empty( $meeting_description ) ) {
-											?>
-												<div class="meeting-details">
-													<?php echo wp_kses_post( $meeting_description ); ?>
-												</div>
-											<?php
-										}
-										?>
-
-									<div class="goodmeet-google-meet-st-join-links">
-										<a class="goodmeet-google-meet-button goodmeet-google-meet-join" target="_blank" href="<?php echo esc_url( $join_link ); ?>" title="JOIN NOW"><?php esc_html_e( 'JOIN NOW', 'goodmeet' ); ?></a>
-									</div>
-
-										<?php
-									} else {
-										//Register
-									}
-									?>
-								<?php } else { ?>
-											<div class="meeting-not-started">
-												<?php esc_html_e( 'The meeting has ended by the host.', 'goodmeet' ); ?>
-											</div>
-								<?php } ?>
-										
-							</div>
-
-							<?php if ( 'yes' !== $hide_details ) { ?>
-							<div class="goodmeet-col-12" style="float: none;">
-								<div class="goodmeet-sidebar">
-									<div class="goodmeet-single-widget goodmeet-single-widget-detail">
-										<h4 class="goodmeet-widget-title" style="margin:0; color:#fff;"><?php esc_html_e( 'Details', 'goodmeet' ); ?></h4>
-										<div class="goodmeet-widget-inner">
-											<dl>
-												<dt><?php esc_html_e( 'Topic:', 'goodmeet' ); ?></dt>
-												<dd><?php echo esc_html( the_title() ); ?></dd>
-												<dt><?php esc_html_e( 'Hosted By:', 'goodmeet' ); ?></dt>
-												<dd>
-												<?php
-													echo esc_html( $current_user_name );
-												?>
-												</dd>
-
-												<dt><?php esc_html_e( 'Start Time:', 'goodmeet' ); ?></dt>
-												<dd class="mhbu-tm">
-												<?php
-
-												echo esc_html( gmdate( 'l, F j, Y g:i A', strtotime( $start_time ) ) );
-
-												?>
-												</dd>
-
-												<?php if ( $options['enable_recurring_meeting'] && $is_mro ) { ?>
-												<dt><?php esc_html_e( 'Meeting recurrence:', 'goodmeet' ); ?></dt>
-												<dd> <?php echo esc_html( $recurrence_info ); ?> </dd>
+						<?php if ( 'yes' !== $hide_timer ) { ?>
+						<div class="goodmeet-col-12" style="float: none;">
+							<div class="goodmeet-google-meet-shortcode-sidebar">
+								<div class="goodmeet-single-widget goodmeet-single-widget-countdown goodmeet_shortcode-widget">
+									<h4 class="goodmeet-widget-title" style="margin:0; color:#fff;"><?php esc_html_e( 'Time to go', 'goodmeet' ); ?></h4>
+									<div class="goodmeet-widget-inner">
+										<?php if ( 'end' !== $meeting_status ) { ?>
+											<?php if ( $is_schedule ) { ?>
+												<div class="goodmeet-start_time" data-meeting-start-time="<?php echo esc_attr( $next_meeting_time ); ?>" data-meeting-time-offset="<?php echo esc_attr( $gmt_offset_val ); ?>" > </div>
+												<?php } else { ?>
+													<span class="goodmeet-countdown-wrapper">
+														<span class="goodmeet-countdown-value"><?php esc_html_e( 'Meeting is running', 'goodmeet' ); ?></span>
+														<span class="goodmeet-countdown-label"><?php esc_html_e( 'The meeting is started and running', 'goodmeet' ); ?></span>
+													</span>
 												<?php } ?>
-
-												<dt><?php esc_html_e( 'Duration:', 'goodmeet' ); ?></dt>
-												<dd class="goodmeet-duration">
-													<?php
-													if ( 60 <= $meeting_duration ) {
-														$hours   = floor( $meeting_duration / 60 );
-														$minutes = $meeting_duration % 60;
-
-														// Get the correct translation for "hour" or "hours".
-														$hour_text   = ( 1 == $hours ) ? __( 'hour', 'goodmeet' ) : __( 'hours', 'goodmeet' );
-														$minute_text = ( 1 == $minutes ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
-														// Print hours.
-														echo esc_html( number_format_i18n( $hours ) ) . ' ' . esc_html( $hour_text );
-
-														// Print minutes if greater than 0.
-														if ( $minutes > 0 ) {
-															echo ' ' . esc_html( number_format_i18n( $minutes ) ) . ' ' . esc_html( $minute_text );
-														}
-													} else {
-														// Get the correct translation for "minute" or "minutes".
-														$minute_text = ( 1 == $meeting_duration ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
-
-														// Print minutes only.
-														echo esc_html( number_format_i18n( $meeting_duration ) ) . ' ' . esc_html( $minute_text );
-													}
-													?>
-												</dd>
-
-												<dt><?php esc_html_e( 'Current Timezone:', 'goodmeet' ); ?></dt>
-												<dd class="goodmeet-tz">
-												<?php
-													echo esc_html( $time_zone );
-												?>
-												</dd>
-												
-											</dl>
-										</div>
-									</div>
-
-									<div class="goodmeet-buy-btn-wpapper">
-										<?php
-										if ( ! empty( $product_id ) && 'yes' === $meeting_as_product && ! current_user_can( 'manage_options' ) ) {
-											$product_link = get_permalink( $product_id );
-											?>
-											<a href="<?php echo esc_url( $product_link ); ?>" class="goodmeet-buy-button" target="__blank"> <?php esc_attr_e( 'Buy Now !', 'goodmeet' ); ?></a>
-										
+										<?php } else { ?>
+											<span class="goodmeet-countdown-wrapper">
+												<span class="goodmeet-countdown-value"><?php esc_html_e( 'Meeting is finished', 'goodmeet' ); ?></span>
+												<span class="goodmeet-countdown-label"><?php esc_html_e( 'This meeting has been ended by the host.', 'goodmeet' ); ?></span>
+											</span>
 										<?php } ?>
 									</div>
 								</div>
 							</div>
-							<?php } ?>
+						</div>
+						<?php } ?>
 
-							<?php
-							if ( 'yes' !== $hide_calendar ) {
-								if ( $is_mro ) {
-									?>
-									<div class="goodmeet-col-12" style="float: none; margin-top:40px;">
-										<div class="goodmeet-sidebar">
+						<div class="goodmeet-col-12" style="float: none;">
+							<?php if ( 'end' !== $meeting_status ) { ?>
+								<?php if ( ( $should_register && $attendee_login ) || current_user_can( 'manage_options' ) || ! $should_register ) { ?>
 									<?php
-										//Register
+									if ( ! empty( $meeting_description ) ) {
+										?>
+											<div class="meeting-details">
+												<?php echo wp_kses_post( $meeting_description ); ?>
+											</div>
+										<?php
+									}
 									?>
-										</div>
-									</div>
+
+								<div class="goodmeet-google-meet-st-join-links">
+									<a class="goodmeet-google-meet-button goodmeet-google-meet-join" target="_blank" href="<?php echo esc_url( $join_link ); ?>" title="JOIN NOW"><?php esc_html_e( 'JOIN NOW', 'goodmeet' ); ?></a>
+								</div>
+
 									<?php
+								} else {
+									require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-register.php';
 								}
+								?>
+							<?php } else { ?>
+										<div class="meeting-not-started">
+											<?php esc_html_e( 'The meeting has ended by the host.', 'goodmeet' ); ?>
+										</div>
+							<?php } ?>
+									
+						</div>
+
+						<?php if ( 'yes' !== $hide_details ) { ?>
+						<div class="goodmeet-col-12" style="float: none;">
+							<div class="goodmeet-sidebar">
+								<div class="goodmeet-single-widget goodmeet-single-widget-detail">
+									<h4 class="goodmeet-widget-title" style="margin:0; color:#fff;"><?php esc_html_e( 'Details', 'goodmeet' ); ?></h4>
+									<div class="goodmeet-widget-inner">
+										<dl>
+											<dt><?php esc_html_e( 'Topic:', 'goodmeet' ); ?></dt>
+											<dd><?php echo esc_html( the_title() ); ?></dd>
+											<dt><?php esc_html_e( 'Hosted By:', 'goodmeet' ); ?></dt>
+											<dd>
+											<?php
+												echo esc_html( $current_user_name );
+											?>
+											</dd>
+
+											<dt><?php esc_html_e( 'Start Time:', 'goodmeet' ); ?></dt>
+											<dd class="mhbu-tm">
+											<?php
+
+											echo esc_html( gmdate( 'l, F j, Y g:i A', strtotime( $start_time ) ) );
+
+											?>
+											</dd>
+
+											<?php if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() ) { ?>
+											<dt><?php esc_html_e( 'Meeting recurrence:', 'goodmeet' ); ?></dt>
+											<dd> <?php echo esc_html( $recurrence_info ); ?> </dd>
+											<?php } ?>
+
+											<dt><?php esc_html_e( 'Duration:', 'goodmeet' ); ?></dt>
+											<dd class="goodmeet-duration">
+												<?php
+												if ( 60 <= $meeting_duration ) {
+													$hours   = floor( $meeting_duration / 60 );
+													$minutes = $meeting_duration % 60;
+
+													// Get the correct translation for "hour" or "hours".
+													$hour_text   = ( 1 == $hours ) ? __( 'hour', 'goodmeet' ) : __( 'hours', 'goodmeet' );
+													$minute_text = ( 1 == $minutes ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
+													// Print hours.
+													echo esc_html( number_format_i18n( $hours ) ) . ' ' . esc_html( $hour_text );
+
+													// Print minutes if greater than 0.
+													if ( $minutes > 0 ) {
+														echo ' ' . esc_html( number_format_i18n( $minutes ) ) . ' ' . esc_html( $minute_text );
+													}
+												} else {
+													// Get the correct translation for "minute" or "minutes".
+													$minute_text = ( 1 == $meeting_duration ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
+
+													// Print minutes only.
+													echo esc_html( number_format_i18n( $meeting_duration ) ) . ' ' . esc_html( $minute_text );
+												}
+												?>
+											</dd>
+
+											<dt><?php esc_html_e( 'Current Timezone:', 'goodmeet' ); ?></dt>
+											<dd class="goodmeet-tz">
+											<?php
+												echo esc_html( $time_zone );
+											?>
+											</dd>
+											
+										</dl>
+									</div>
+								</div>
+
+								<div class="goodmeet-buy-btn-wpapper">
+									<?php
+									if ( ! empty( $product_id ) && 'yes' === $meeting_as_product && ! current_user_can( 'manage_options' ) ) {
+										$product_link = get_permalink( $product_id );
+										?>
+										<a href="<?php echo esc_url( $product_link ); ?>" class="goodmeet-buy-button" target="__blank"> <?php esc_attr_e( 'Buy Now !', 'goodmeet' ); ?></a>
+									
+									<?php } ?>
+								</div>
+							</div>
+						</div>
+						<?php } ?>
+
+						<?php
+						if ( 'yes' !== $hide_calendar ) {
+							if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
+								?>
+								<div class="goodmeet-col-12" style="float: none; margin-top:40px;">
+									<div class="goodmeet-sidebar">
+								<?php
+									require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-calander.php';
+								?>
+									</div>
+								</div>
+								<?php
 							}
-							?>
-					<?php
-				}
+						}
+						?>
+				<?php
 			} else {
 				?>
 				<h1> <?php echo esc_html__( 'Please use correct shortcode', 'goodmeet' ); ?></h1>

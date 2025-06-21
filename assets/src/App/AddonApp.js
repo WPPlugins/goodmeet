@@ -4,7 +4,7 @@ const { __ } = wp.i18n;
 import SettingIcons from '../components/settings/SettingIcons';
 import { ToastContainer, toast } from 'react-toastify';
 import Spinner from "../components/common/Spinner";
-import { isUpcomming } from '../Helpers';
+import { isProActive } from '../Helpers';
 import { useGoodmeetAdmin } from './GoodmeetAdminContext';
 
 const FEATURES_DATA = [
@@ -48,7 +48,7 @@ const AddonApp = () => {
         if (response) {
           const updatedFeatures = features.map(feature => ({
             ...feature,
-            active: feature.pro && !isUpcomming() ? false : (response[feature.key] ?? feature.active),
+            active: feature.pro && !isProActive() ? false : (response[feature.key] ?? feature.active),
           }));
           setFeatures(updatedFeatures);
           setLoading(false);
@@ -65,7 +65,7 @@ const AddonApp = () => {
   const handleToggle = async (key,pro) => {
     if (loadingKeys.includes(key)) return;
 
-    if (!isUpcomming() && pro) {
+    if (!isProActive() && pro) {
         openProModal();
         return; // Prevent the toggle from proceeding
       }
@@ -127,7 +127,7 @@ const AddonApp = () => {
     <div className="goodmeet-grid-container">
       {features.map(feature => (
         <div key={feature.key} className="goodmeet-card">
-           <div className='goodmeet_ct-wrapper'>
+           <div className='goodmeet-ct-wrapper'>
               <div className="goodmeet-icon" style={{ background: feature.iconBg }}>
                 {(() => {
                     switch (feature.key) {
@@ -147,7 +147,7 @@ const AddonApp = () => {
           <div className="goodmeet-description">
             {feature.description}
 
-            {feature.key === "frontend_addon" && feature.active && isUpcomming() && (
+            {feature.key === "frontend_addon" && feature.active && isProActive() && (
               <div className="goodmeet-shortcode-wrapper">
                 <p>Use the shortcode below to display the meeting dashboard:</p>
                 <span className="shortcode">[goodmeet_frontend-meeting /]</span>
@@ -164,9 +164,9 @@ const AddonApp = () => {
           </div>
 
           <div className="goodmeet-toggle-container">
-            <span className="goodmeet-toggle-text">Toggle to activate/deactivate { feature.pro  && !isUpcomming() ? (<span className="goodmeet-pi-tag goodmeet_tag-addon" onClick={openProModal}>{__('Upcomming', 'goodmeet')}</span>) : ''}</span>
+            <span className="goodmeet-toggle-text">Toggle to activate/deactivate { feature.pro  && !isProActive() ? (<span className="goodmeet-pi-tag goodmeet_tag-addon" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}</span>
             <div
-              className={`goodmeet_toggle ${feature.active ? 'active' : ''} ${loadingKeys.includes(feature.key) ? 'loading' : ''}`}
+              className={`goodmeet-toggle ${feature.active ? 'active' : ''} ${loadingKeys.includes(feature.key) ? 'loading' : ''}`}
               onClick={() => handleToggle(feature.key,feature.pro)}
             />
           </div>

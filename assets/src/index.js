@@ -5,7 +5,7 @@ import SettingsApp from './App/SettingsApp';
 import AddonApp from './App/AddonApp';
 import IntegrationApp from './App/IntegrationApp';
 import { GoodmeetAdminProvider } from './App/GoodmeetAdminContext';
-import GetPiModal from './components/common/GetPiModal';
+import GetProModal from './components/common/GetProModal';
 
 document.addEventListener(
 	'DOMContentLoaded', function () {
@@ -51,8 +51,10 @@ document.addEventListener(
 		}
 
 		if(rootElementLmsDashboard ) {
+			console.log("found");
 			const lmsDashboardRoot = createRoot(rootElementLmsDashboard);
 			if( goodmeetMeetingsData.active ){
+				console.log("found e");
 				lmsDashboardRoot.render(<HashRouter> <DashboardApp /></HashRouter>);
 			}
 		}
@@ -69,7 +71,7 @@ document.addEventListener(
 				<HashRouter>
 					<GoodmeetAdminProvider>
 						<AddonApp />
-						<GetPiModal />
+						<GetProModal />
 					</GoodmeetAdminProvider>
 				</HashRouter>
 			);
@@ -81,7 +83,7 @@ document.addEventListener(
 				<HashRouter>
 					<GoodmeetAdminProvider>
 						<IntegrationApp />
-						<GetPiModal />
+						<GetProModal />
 					</GoodmeetAdminProvider>
 				</HashRouter>
 			);

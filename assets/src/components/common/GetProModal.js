@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useGoodmeetAdmin } from '../../App/GoodmeetAdminContext';
 import '../../scss/common/_get_modal.scss';
+import CountdownTimer from './CountdownTimer';
 
-const GetPiModal = () => {
+const GetProModal = () => {
   const { isModalOpen, closeProModal } = useGoodmeetAdmin();
 
   const [startTime, setStartTime] = useState('2024-10-21 16:00:00');
@@ -53,11 +54,32 @@ const GetPiModal = () => {
       <div className="goodmeet-modal" onClick={e => e.stopPropagation()}>
         <button className="goodmeet-modal-close" onClick={closeProModal}>×</button>
         <div className="goodmeet-modal-content">
-        <h2>Stay Tuned — Something Awesome is on the Way 🎉</h2>
+          <h2>Unlock access to all features 🎉</h2>
+          
+          {showTimer ? (
+            <p className='ltd-title' >Black Friday Lifetime Deal</p>
+          ) : (
+            <p >Don't miss the attractive deal! Grab it fast!</p>
+          )}
+
+          {showTimer && (
+            <CountdownTimer startTime={startTime} endTime={endTime} />
+          )}
+
+          {showTimer ? (
+            <button className="goodmeet-cta-btn" onClick={handleCheckout}>
+              Claim 84% OFF
+            </button>
+          ) : (
+            <button className="goodmeet-modal-button" onClick={handleCheckout}>
+              Get Premium
+            </button>
+          )}
+  
         </div>
       </div>
     </div>
   );
 };
 
-export default GetPiModal;
+export default GetProModal;

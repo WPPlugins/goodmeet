@@ -3,7 +3,7 @@ import MhInput from "../../common/fields/MhInput";
 import MhSwitcher from "../../common/fields/MhSwitcher";
 import TimezoneList from "../../common/fields/TimezoneList";
 import MhSelect from "../../common/fields/MhSelect";
-import { isUpcomming } from "../../../Helpers";
+import { isProActive } from "../../../Helpers";
 const { __ } = wp.i18n;
 import Spinner from "../../common/Spinner";
 
@@ -73,8 +73,8 @@ if( isLoading ){
 				checked={enable_should_register}
 				onChange={(name, value) => handleChange(name, value)}
 				name="enable_should_register"
-				disabled={!isUpcomming()} 
-				isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+				isLocked={ !isProActive()}
 			/>
 		</div>
 
@@ -85,8 +85,8 @@ if( isLoading ){
 				checked={enable_recurring_meeting}
 				onChange={(name, value) => handleChange(name, value)}
 				name="enable_recurring_meeting"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 
@@ -98,8 +98,8 @@ if( isLoading ){
 				value={reminder_time}
 				onChange={(name, value) => handleChange(name, value)}
 				name="reminder_time"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 		
@@ -111,8 +111,8 @@ if( isLoading ){
 				value={event_status}
 				onChange={(name, value) => handleChange(name, value)}
 				name="event_status"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 
@@ -124,8 +124,8 @@ if( isLoading ){
 				value={send_updates}
 				onChange={(name, value) => handleChange(name, value)}
 				name="send_updates"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 
@@ -137,8 +137,8 @@ if( isLoading ){
 				value={transparency}
 				onChange={(name, value) => handleChange(name, value)}
 				name="transparency"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 
@@ -150,8 +150,8 @@ if( isLoading ){
 				value={event_visibility}
 				onChange={(name, value) => handleChange(name, value)}
 				name="event_visibility"
-				disabled={!isUpcomming()} 
-          		isLocked={ !isUpcomming()}
+				disabled={!isProActive()} 
+          		isLocked={ !isProActive()}
 			/>
 		</div>
 

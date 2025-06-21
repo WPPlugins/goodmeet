@@ -6,7 +6,7 @@ import EditMeeting from '../components/dashboard/EditMeeting';
 import '../scss/dashboard/meeting.scss';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer, toast } from 'react-toastify';
-import GetPiModal from "../components/common/GetPiModal";
+import GetProModal from "../components/common/GetProModal";
 import { GoodmeetAdminProvider } from "./GoodmeetAdminContext";
 
 function DashboardApp() {
@@ -20,7 +20,7 @@ function DashboardApp() {
 					<Route path='/meeting/create' element={<CreateMeeting />} />
 					<Route path='/meeting/edit/:id' element={<EditMeeting />} />
 				</Routes>
-				<GetPiModal />
+				<GetProModal />
 			</GoodmeetAdminProvider>
 
 		

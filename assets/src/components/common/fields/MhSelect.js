@@ -56,7 +56,7 @@ const MhSelect = ({ label, description, options, value, onChange, name, disabled
           </div>
         )}
         
-        {isLocked ? (<span className="goodmeet-pi-tag select-pro" onClick={openProModal}>{__('Upcomming', 'goodmeet')}</span>) : ''}
+        {isLocked ? (<span className="goodmeet-pi-tag select-pro" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}
       </div>
     </div>
   );

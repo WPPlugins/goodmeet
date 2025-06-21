@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0
+class ComposerStaticInita24951afb69f8a6580effbe1bbfd27b3
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -12,6 +12,7 @@ class ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0
         '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         '1f87db08236948d07391152dccb70f04' => __DIR__ . '/..' . '/google/apiclient-services/autoload.php',
         'decc78cc4436b1292c6c0d151b19445c' => __DIR__ . '/..' . '/phpseclib/phpseclib/phpseclib/bootstrap.php',
+        '8d50dc88e56bace65e1e72f6017983ed' => __DIR__ . '/..' . '/freemius/wordpress-sdk/start.php',
         'a8d3953fd9959404dd22d3dfcd0a79f0' => __DIR__ . '/..' . '/google/apiclient/src/aliases.php',
         'd9b7a3617a1ce1fdc8e4076a37cc88f3' => __DIR__ . '/../..' . '/includes/goodmeet-functions.php',
     );
@@ -143,9 +144,9 @@ class ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit2f613658e8e149d748c19ea9c833b8a0::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita24951afb69f8a6580effbe1bbfd27b3::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita24951afb69f8a6580effbe1bbfd27b3::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita24951afb69f8a6580effbe1bbfd27b3::$classMap;
 
         }, null, ClassLoader::class);
     }

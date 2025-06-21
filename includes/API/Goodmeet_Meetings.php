@@ -200,9 +200,7 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 
 			$google_meet_data = array();
 
-			$is_mro = false;
-
-			if ( $is_mro && function_exists( 'goodmeet_pro_prepare_google_meet_data' ) ) {
+			if ( goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_pro_prepare_google_meet_data' ) ) {
 				$google_meet_data = goodmeet_pro_prepare_google_meet_data( $meeting['title'], $meeting_settings, $duration );
 			} else {
 				$google_meet_data = goodmeet_prepare_google_meet_data( $meeting['title'], $meeting_settings, $duration );

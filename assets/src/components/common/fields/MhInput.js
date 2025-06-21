@@ -32,7 +32,7 @@ const MhInput = ({ label, description, type, value, onChange, name, required, ma
   
         { disabled && ( <div className="goodmeet-disabled" onClick={openProModal}></div>)}
        
-        {isLocked ? (<span className="goodmeet-pi-tag input-pro" onClick={openProModal}>{__('Upcomming', 'goodmeet')}</span>) : ''}
+        {isLocked ? (<span className="goodmeet-pi-tag input-pro" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}
     
       </div>
     </div>

@@ -4,7 +4,7 @@ import "../scss/settings/settings.scss";
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer, toast } from 'react-toastify';
 import { GoodmeetAdminProvider } from "./GoodmeetAdminContext";
-import GetPiModal from "../components/common/GetPiModal";
+import GetProModal from "../components/common/GetProModal";
 import GoogleMeetSettings from "../components/settings/GoogleMeetSettings";
 
 
@@ -16,7 +16,7 @@ function SettingsApp() {
         <Routes>
           <Route path="/" element={<GoogleMeetSettings />} />
         </Routes>
-        <GetPiModal />
+        <GetProModal />
       </GoodmeetAdminProvider>
 
       <ToastContainer

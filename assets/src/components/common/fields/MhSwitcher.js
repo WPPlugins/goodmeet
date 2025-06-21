@@ -21,7 +21,7 @@ const MhSwitcher = ({ label, description, checked, onChange, name, disabled, isL
 			/>
 			<label htmlFor={name} className={`${isLocked ? 'goodmeet_locked' : ''}`}  {...(disabled && !isUpcomming && { onClick: openProModal })}></label>
 
-			{ isLocked ? (<span className="goodmeet-pi-tag" onClick={openProModal}>{__('Upcomming', 'goodmeet')}</span>) : ''}
+			{ isLocked ? (<span className="goodmeet-pi-tag" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}
 			{ isUpcomming ? (<span className="goodmeet-upcomming-tag">{__('Upcomming', 'goodmeet')}</span>) : ''}
 
 		  </div>

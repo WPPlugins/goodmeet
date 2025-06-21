@@ -46,7 +46,6 @@ $time_zone            = $options['meeting_timezone'];
 $gmt_array          = goodmeet_get_gmt_offset( $options['meeting_timezone'] );
 $gmt_offset_val     = $gmt_array['gmt_offset_val'];
 $gmt_offset         = $gmt_array['gmt_offset'];
-$goodmeet_is_active = false;
 $should_register    = false;
 $attendee_login     = false;
 $login_status;
@@ -57,7 +56,7 @@ $po_meeting_id = $post->ID;
 $meeting_title = get_the_title();
 
 
-if ( $goodmeet_is_active ) {
+if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
 	$cookie_key   = "goodmeet_login_status_{$po_meeting_id}";
 	$login_status = isset( $_COOKIE[ $cookie_key ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_key ] ) ) : '';
 

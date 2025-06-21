@@ -63,7 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						echo esc_html( $current_user_name );
 					?>
 					</dd>
-					<?php if ( $options['enable_recurring_meeting'] && $goodmeet_is_active && function_exists( 'goodmeet_pro_get_recurrence_description' ) ) { ?>
+					<?php if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_pro_get_recurrence_description' ) ) { ?>
 					<dt><?php esc_html_e( 'Meeting recurrence:', 'goodmeet' ); ?></dt>
 					<dd> <?php echo esc_html( $recurrence_info ); ?> </dd>
 					<?php } ?>
@@ -117,8 +117,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<?php
-		if ( $goodmeet_is_active && ! empty( $integration_settings ) && ! empty( $integration_settings['google_calendar'] ) ) {
-				// clander.
+		if ( goodmeet_fs()->can_use_premium_code__premium_only() && ! empty( $integration_settings ) && ! empty( $integration_settings['google_calendar'] ) ) {
+			require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-calander.php';
 		}
 		?>
 

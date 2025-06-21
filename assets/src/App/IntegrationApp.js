@@ -4,7 +4,7 @@ const { __ } = wp.i18n;
 import SettingIcons from '../components/settings/SettingIcons';
 import { ToastContainer, toast } from 'react-toastify';
 import Spinner from "../components/common/Spinner";
-import { isUpcomming } from '../Helpers';
+import { isProActive } from '../Helpers';
 import { useGoodmeetAdmin } from './GoodmeetAdminContext';
 
 const FEATURES_DATA = [
@@ -82,7 +82,7 @@ const IntegrationApp = () => {
         if (response) {
           const updatedFeatures = features.map(feature => ({
             ...feature,
-            active: feature.pro && !isUpcomming() ? false : (response[feature.key] ?? feature.active),
+            active: feature.pro && !isProActive() ? false : (response[feature.key] ?? feature.active),
           }));
           setFeatures(updatedFeatures);
           setLoading(false);
@@ -98,7 +98,7 @@ const IntegrationApp = () => {
   const handleToggle = async (key,pro) => {
     if (loadingKeys.includes(key)) return;
 
-    if (!isUpcomming() && pro) {
+    if (!isProActive() && pro) {
         openProModal();
         return; // Prevent the toggle from proceeding
       }
@@ -149,7 +149,7 @@ const IntegrationApp = () => {
     <div className="goodmeet-grid-container">
       {features.map(feature => (
         <div key={feature.key} className="goodmeet-card">
-          <div className='goodmeet_ct-wrapper'>
+          <div className='goodmeet-ct-wrapper'>
             <div className="goodmeet-icon" style={{ background: feature.iconBg }}>
               {(() => {
                 switch (feature.key) {
@@ -179,9 +179,9 @@ const IntegrationApp = () => {
           </div>
 
           <div className="goodmeet-toggle-container">
-            <span className="goodmeet-toggle-text">Toggle to enable/disable { feature.pro  && !isUpcomming() ? (<span className="goodmeet-pi-tag goodmeet_tag-addon" onClick={openProModal}>{__('Upcomming', 'goodmeet')}</span>) : ''}</span>
+            <span className="goodmeet-toggle-text">Toggle to enable/disable { feature.pro  && !isProActive() ? (<span className="goodmeet-pi-tag goodmeet_tag-addon" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}</span>
             <div
-              className={`goodmeet_toggle ${feature.active ? 'active' : ''} ${loadingKeys.includes(feature.key) ? 'loading' : ''}`}
+              className={`goodmeet-toggle ${feature.active ? 'active' : ''} ${loadingKeys.includes(feature.key) ? 'loading' : ''}`}
               onClick={() => handleToggle(feature.key,feature.pro)}
             />
           </div>

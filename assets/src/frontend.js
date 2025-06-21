@@ -9,7 +9,7 @@ document.addEventListener(
 
 		if (rootGoogleMeetingList) {
 			const googleMeetingListRoot = createRoot(rootGoogleMeetingList);
-			googleMeetingListRoot.render(<HashRouter><MeetingListApp platform="google_meet" /></HashRouter>);
+			googleMeetingListRoot.render(<HashRouter><MeetingListApp /></HashRouter>);
 		}
 	} 
 );

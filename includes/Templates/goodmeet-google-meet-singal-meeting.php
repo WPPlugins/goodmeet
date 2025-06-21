@@ -23,12 +23,12 @@ $meeting_id       = get_post_meta( get_the_ID(), 'goodmeet_google_meeting_id', t
 $recurrence_info  = '';
 $recurrence_data  = null;
 
-if ( $options['enable_recurring_meeting'] && $goodmeet_is_active && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
+if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
 	$recurrence_data = goodmeet_get_next_meeting_occurrence( $meeting_id, get_the_ID(), $options );
 }
 
 
-if ( $options['enable_recurring_meeting'] && $goodmeet_is_active && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
+if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
 	$recurrence_info = goodmeet_pro_get_recurrence_description( $options );
 
 	if ( ! empty( $recurrence_data ) && ! empty( $recurrence_data['next_occurrence'] ) ) {
@@ -58,7 +58,7 @@ if ( $options['enable_recurring_meeting'] && $goodmeet_is_active && function_exi
 }
 
 
-if ( $goodmeet_is_active ) {
+if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
 	$attendee_login = 'login_successful' === $login_status ? true : false;
 }
 
@@ -97,7 +97,7 @@ $enable_user_zone = isset( $options['display_time_user_zone'] ) ? $options['disp
 
 			<?php
 		} else {
-			// Register.
+			require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-register.php';
 		}
 		?>
 	<?php } else { ?>

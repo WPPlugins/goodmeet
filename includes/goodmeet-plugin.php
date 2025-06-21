@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 	/**
-	 * goodmeet Plugin Main Class
+	 * Goodmeet Plugin Main Class
 	 *
 	 * Sets up and initializes the goodmeet plugin.
 	 *
