@@ -25,14 +25,14 @@
     border: none;
     font-size: 30px;
     cursor: pointer;
-    color: #7856fb;
+    color: #00724A;
     position: absolute;
     top: 0;
     right: 5px;
     padding: 0;
     margin: 0;
     &:hover {
-      color: #4f21ff;
+      color: #003B28;
     }
   }
 
@@ -57,14 +57,14 @@
       transition: background-color 0.3s ease, border-color 0.3s ease;
 
       &.confirm-button {
-        background-color: #7856fb;
+        background-color: #00724A;
         color: #fff;
-        border: 1px solid #7856fb;
+        border: 1px solid #00724A;
         border-radius: 8px;
 
         &:hover {
-          background-color: #4f21ff;
-          border-color: #4f21ff;
+          background-color: #003B28;
+          border-color: #003B28;
         }
       }
 

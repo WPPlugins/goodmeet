@@ -23,7 +23,7 @@
   .goodmeet-modal-close {
     background: none;
     border: none;
-    color: #4f21ff;
+    color: #003B28;
     cursor: pointer;
     font-size: 35px;
     position: absolute;
@@ -31,7 +31,7 @@
     top: 5px;
     font-weight: 600;
     &:hover{
-    color: #7856fb;
+    color: #00724A;
     }
   }
   
@@ -148,14 +148,14 @@
   
         &::before {
           content: '✔';
-          color: #7856fb;
+          color: #00724A;
           position: absolute;
           left: 0;
           top: 0;
         }
 
         span{
-            color: #7856fb;
+            color: #00724A;
             font-size: 13px;
             font-weight: 700;
         }
@@ -167,7 +167,7 @@
       text-align: center;
       width: fit-content;
       text-align: center;
-      background: #7856fb;
+      background: #00724A;
       color: #fff;
       border: none;
       border-radius: 5px;
@@ -179,7 +179,7 @@
       margin-top: 30px;
   
       &:hover {
-        background: #4f21ff;;
+        background: #003B28;;
       }
     }
   }

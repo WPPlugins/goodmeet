@@ -12,7 +12,7 @@
   
   #goodmeet_meeting p span.label {
     margin-right: 5px;
-    color: #7856fb;
+    color: #00724A;
   }
   
 
@@ -47,7 +47,7 @@
 }
 
 .goodmeet-table thead tr {
-  background-color: #7856fb;
+  background-color: #00724A;
   color: #ffffff;
   text-align: center;
 }
@@ -79,7 +79,7 @@
 
 .goodmeet-table tbody tr.active-row {
   font-weight: bold;
-  color: #7856fb;
+  color: #00724A;
 }
 
 .goodmeet-table tbody tr:last-child td {
@@ -87,19 +87,19 @@
 }
 
 .goodmeet-table a {
-  color: #7856fb;
+  color: #00724A;
   text-decoration: none !important;
   font-weight: 600;
 }
 
 .goodmeet-table a:hover {
   text-decoration: underline !important;
-  color: #4f21ff;
+  color: #003B28;
 }
 
 .goodmeet-join_btn {
   border-radius: 8px;
-  background-color: #7856fb;
+  background-color: #00724A;
   padding: 10px 30px;
   color: #ffffff !important;
   font-family: inherit;
@@ -111,6 +111,6 @@
 }
 
 .goodmeet-join_btn:hover {
-  background-color: #4f21ff;
+  background-color: #003B28;
   color: #ffffff !important;
 }

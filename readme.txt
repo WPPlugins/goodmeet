@@ -1,10 +1,10 @@
-# Google Meet Integration with GoodMeet | Webinar, Meeting & Video Conference Solution for WordPress
+# GoodMeet with Google Meet Integration | Webinar, Meeting & Video Conference Solution for WordPress
 **Contributors:** sovlix  
 **Tags:** google meet, video conferencing, virtual meetings, online classes, calendar sync  
 **Requires at least:** 5.0  
 **Tested up to:** 6.8  
 **Requires PHP:** 7.4  
-**Stable tag:** 1.1.0  
+**Stable tag:** 1.1.1  
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -259,6 +259,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 ## Changelog
+
+= 1.1.1 – 26 June 2025 =
+* Updated assets
 
 = 1.1.0 – 21 June 2025 =
 * Introduced numerous new features.

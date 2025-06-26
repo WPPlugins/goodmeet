@@ -29,7 +29,7 @@
 
         i {
           font-size: 16px;
-          color: #7856fb; /* Different color for each icon */
+          color: #00724A; /* Different color for each icon */
         }
 
         &:hover {
@@ -55,13 +55,13 @@
     }
 
     .action-text-btn{
-      background:#7856fb;
+      background:#00724A;
       margin: 0;
       font-size: 14px;
       padding: 10px;
       color: #ffff;
       &:hover{
-        background:#4f21ffed;
+        background:#003B28ed;
       }
     }
 
@@ -111,7 +111,7 @@
           margin-left: 10px;
           cursor: pointer;
           i{
-            color: #7856fb;
+            color: #00724A;
           }
         }
       }
@@ -123,13 +123,13 @@
       }
 
       thead {
-        background-color: #7856fb !important;
+        background-color: #00724A !important;
         /* Header color */
         color: #fff;
 
         /* Header text color */
         th {
-          background-color: #7856fb !important;
+          background-color: #00724A !important;
           font-size: 15px;
           text-align: center;
         }
@@ -236,9 +236,9 @@
   }
 
   &.active {
-    background-color: #7856fb;
+    background-color: #00724A;
     color: #fff;
-    border-color: #7856fb;
+    border-color: #00724A;
   }
 
   &.disabled {

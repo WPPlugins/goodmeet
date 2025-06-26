@@ -8,7 +8,7 @@
       border-radius: 15px;
       width: 65%;
       .goodmeet-renew-oauth-button{
-        background-color: #7856fb;
+        background-color: #00724A;
         border: none;
         border-radius: 8px;
         color: #fff;
@@ -40,12 +40,12 @@
         color: #000000;
 
         a {
-          color: #7856fb;
+          color: #00724A;
           text-decoration: none;
           font-weight: 500;
           font-size: 16px;
           &:hover{
-             color: #4f21ff;
+             color: #003B28;
              text-decoration: underline;
           }
           &:focus{
@@ -87,7 +87,7 @@
         .toggle-trigger {
           display: block;
           margin-left: 5px;
-          color: #7856fb;
+          color: #00724A;
           text-decoration: none;
           font-size: 16px;
 
@@ -98,7 +98,7 @@
 
           &:hover {
             text-decoration: underline;
-            color:#4f21ff;
+            color:#003B28;
           }
         }
       }
@@ -120,7 +120,7 @@
       padding: 10px 16px;
       /* Adjusted padding for better spacing */
       font-size: 16px;
-      background-color: #7856fb;
+      background-color: #00724A;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -128,7 +128,7 @@
       //margin-top: 50px;
 
       &:hover {
-        background-color: #4f21ff;
+        background-color: #003B28;
       }
     }
 
@@ -316,7 +316,7 @@
     
           button {
             padding: 8px 16px;
-            color: #7856fb;
+            color: #00724A;
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -327,11 +327,11 @@
             transform: translateY(-50%);
             font-size: 14px;
             padding: 5px 12px;
-            border: 1px solid #7856fb;
+            border: 1px solid #00724A;
             font-weight: 600;
     
             &:hover {
-              background-color: #7856fb;
+              background-color: #00724A;
               color: #ffff;
             }
           }
@@ -388,7 +388,7 @@
           .button-style {
             display: inline-block;
             padding: 10px 20px;
-            background-color: #7856fb;
+            background-color: #00724A;
             color: #fff;
             border-radius: 8px;
             font-weight: 600;
@@ -396,7 +396,7 @@
             line-height: 162%;
             cursor: pointer;
             &:hover {
-              background-color: #4f21ff;
+              background-color: #003B28;
             }
           }
         }
@@ -491,34 +491,34 @@
 
     .goodmeet-consent-screen-btn{
       color: #fff;
-      background: #7856fb;
+      background: #00724A;
       border-radius: 8px;
       cursor: pointer;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #7856fb;
+      border: 1px solid #00724A;
       font-weight: 600;
       text-decoration: none;
       &:hover {
-        background-color: #4f21ff;
+        background-color: #003B28;
         color: #ffff;
       }
 
     }
 
     .goodmeet-reset-credential-btn, .goodmeet-change-account-btn{
-      color: #7856fb;
+      color: #00724A;
       border-radius: 8px;
       cursor: pointer;
       background: #ffff;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #7856fb;
+      border: 1px solid #00724A;
       font-weight: 600;
       text-decoration: none;
       margin-top: 20px;
       &:hover {
-        background-color: #7856fb;
+        background-color: #00724A;
         color: #ffff;
       }
     }
