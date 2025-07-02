@@ -43,11 +43,11 @@ $meeting_start_status = get_post_meta( get_the_ID(), 'goodmeet_meeting_start_sta
 $hide_sidebar         = $options['hide_sidebar'];
 $time_zone            = $options['meeting_timezone'];
 
-$gmt_array          = goodmeet_get_gmt_offset( $options['meeting_timezone'] );
-$gmt_offset_val     = $gmt_array['gmt_offset_val'];
-$gmt_offset         = $gmt_array['gmt_offset'];
-$should_register    = false;
-$attendee_login     = false;
+$gmt_array       = goodmeet_get_gmt_offset( $options['meeting_timezone'] );
+$gmt_offset_val  = $gmt_array['gmt_offset_val'];
+$gmt_offset      = $gmt_array['gmt_offset'];
+$should_register = false;
+$attendee_login  = false;
 $login_status;
 $meeting_as_product;
 $product_id;

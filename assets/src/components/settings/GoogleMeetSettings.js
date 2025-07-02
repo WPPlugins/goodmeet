@@ -271,8 +271,8 @@ function GoogleMeetSettings() {
 		<div className="google-meet-settings-container">
 			<div className="main-wrapper">
 				<div className="header">
-					{SettingIcons.google_meet}
-					<div className="title">{__('Google Meet', 'goodmeet')}</div>
+					 {SettingIcons.config_setting}
+					<div className="title">{__('Settings', 'goodmeet')}</div>
 				</div>
 
 				<div className="tab-wrapper">
