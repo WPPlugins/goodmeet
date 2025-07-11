@@ -1,10 +1,10 @@
-# GoodMeet with Google Meet Integration | Webinar, Meeting & Video Conference Solution for WordPress
+# GoodMeet with Google Meet Integration for WordPress | Webinar, Meeting & Video Conference Solution
 **Contributors:** sovlix  
-**Tags:** google meet, video conferencing, virtual meetings, online classes, calendar sync  
+**Tags:** google meet, video conference, virtual meetings, online classes, calendar sync  
 **Requires at least:** 5.0  
 **Tested up to:** 6.8  
 **Requires PHP:** 7.4  
-**Stable tag:** 1.1.2  
+**Stable tag:** 1.1.3  
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -12,11 +12,15 @@ Easily schedule and manage Google Meetings directly from your WordPress. Sell me
 
 ## Description
 
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **👋 [Join Community](https://www.facebook.com/groups/sovlixcommunity)**
+
 **GoodMeet** is a powerful and easy-to-use WordPress plugin that allows you to create, schedule, and manage Google Meet video meetings right from your WordPress site. It’s perfect for **educators, consultants, business owners, and anyone hosting virtual events or meetings.**
 
 Sync with Google Calendar, embed meetings using shortcodes, and integrate with WooCommerce and LMS platforms with Good Meet. Seamlessly connect Google Calendar, automate meeting creation through WooCommerce or bookings, and embed Google Meet links across your site with customizable shortcodes and blocks.  
 
 Whether you're offering webinars, online classes, or virtual consultations, Good Meet streamlines your workflow and enhances user experience.
+
+🔥 Want advanced features?  **[Upgrade to GoodMeet PRO →](https://sovlix.com/goodmeet-pricing/)**
 
 **Stay connected with updates, tips, and special offers:**
 	
@@ -44,6 +48,8 @@ you can write summary for your Google meetings
 - Simple and user-friendly interface to manage Google Meet events.  
 - Set default visibility of the event on the calendar.
 - Effortlessly embed Google Meeting links with shortcodes.  
+
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **👋 [Join Community](https://www.facebook.com/groups/sovlixcommunity)**
 
 ### ✅ **WooCommerce Integration**
 
@@ -209,6 +215,8 @@ Never miss a meeting with **Google Calendar Integration**. MeetingHub ensures yo
 - Privacy-focused user-specific meetings.   
 - Priority support and updates.
 
+### Why a standalone GoogleMeet plugin? 🔎  
+Focusing solely on Google Meet lets **GoodMeet** stay lightweight, fast, and laser-optimized for you. You may find us by searching GoodMeet, Good Meet, GoogleMeet, GoogleMeets, Google Meeting, GoogleMeetings, Google Meetings, Google webinar, Google Meet for WordPress, Google Meet booking, Appointment Bookings for GoogleMeet, etc.
 
 ### 😍 **Our Other Products**
 - **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Zoom Meeting, Google Meet, Jitsi Meet & Webex integration. The All-in-One Webinar & Video Conference Solution for WordPress
@@ -217,6 +225,7 @@ Never miss a meeting with **Google Calendar Integration**. MeetingHub ensures yo
 - **TeamMeet -** Upcoming
 - **NotificationHub -** Upcoming
 
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **👋 [Join Community](https://www.facebook.com/groups/sovlixcommunity)**
 
 ### External Services
 
@@ -259,6 +268,10 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 ## Changelog
+
+= 1.1.2 – 12 July 2025 =
+* Resolved various bugs and stability issues  
+* Refreshed and updated the tutorial link for better guidance
 
 = 1.1.2 – 03 July 2025 =
 * Updated assets

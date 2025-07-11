@@ -55,7 +55,7 @@ const ConnectTab = ({fileName,isUploading,isCredentialLoaded,isPermitted,error,l
                 <a href="https://console.cloud.google.com/apis/dashboard" target="_blank" rel="noopener noreferrer"> link </a> 
                 to create your OAuth Access Credentials. During this process, copy the link below and paste it as your Redirect URI. 
                 For a more detailed guide, please refer to our 
-                <a href="https://youtu.be/mvC9Wqi_FKo" target="_blank" rel="noopener noreferrer"> tutorial</a>.
+                <a href="https://youtu.be/LY73Y70-4LU" target="_blank" rel="noopener noreferrer"> tutorial</a>.
               </p>
               <div className="url-copy">
                 <input type="text" value={redirectUrl} readOnly />
