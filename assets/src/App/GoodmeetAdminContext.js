@@ -8,7 +8,22 @@ const GoodmeetAdminContext = createContext();
 export const GoodmeetAdminProvider = ({ children }) => {
   const [isModalOpen, setIsProModalOpen] = useState(false);
 
-  const openProModal = () => setIsProModalOpen(true);
+  // Updated to use SDK modal instead of React modal
+  const openProModal = () => {
+    // Call SDK modal if available
+    if (window.PromoSDK && window.PromoSDK.Modal) {
+      // Get the MeetingHub instance
+      const instance = window.PromoSDK.Modal.instances['goodmeet'];
+      
+      if (instance) {
+        window.PromoSDK.Modal.show(instance);
+      } 
+    } else {
+      // Fallback to old modal if SDK not loaded
+      setIsProModalOpen(true);
+    }
+  };
+  
   const closeProModal = () => setIsProModalOpen(false);
 
 
