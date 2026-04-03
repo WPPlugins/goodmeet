@@ -2,9 +2,9 @@
 **Contributors:** sovlix  
 **Tags:** google meet, video conference, virtual meetings, online classes, calendar sync  
 **Requires at least:** 5.0  
-**Tested up to:** 6.8  
+**Tested up to:** 6.9  
 **Requires PHP:** 7.4  
-**Stable tag:** 1.1.5  
+**Stable tag:** 1.1.6  
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -231,10 +231,13 @@ Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser
 **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
 
 == 😍 Other Plugins from Our team ==
-- **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Zoom Meeting, Google Meet, Jitsi Meet & Webex integration. The All-in-One Webinar & Video Conference Solution for WordPress
-- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting Integration with Webinar, Meeting & Video Conference Solution for WordPress
-- **WeMeet -** Upcoming
-- **TeamMeet -** Upcoming
+- **[MeetingHub](https://wordpress.org/plugins/meetinghub/)** for Zoom Meeting, Google Meet, Jitsi Meet, Webex, & Microsoft Teams | The All-in-One Webinar & Video Conference Solution
+- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting & Webinar Integration | Dedicated Zoom Video Conference Solution for WordPress
+- **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Webex Integration for Webinar, Meeting & Video Conference
+
+Start your **video conferencing journey** with GoodMeet, your preferred meeting solution for WordPress. 
+
+Alternative to eRoom – Webinar & Meeting Plugin for Zoom, Google Meet, Microsoft Teams
 
 == External Services ==
 
@@ -279,6 +282,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.1.6 – 26 December 2025 =
+* Updated Freemius SDK 
 
 = 1.1.5 – 24 November 2025 =
 * Minor bug fixes and improvements.
