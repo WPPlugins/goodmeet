@@ -231,13 +231,10 @@ Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser
 **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
 
 == 😍 Other Plugins from Our team ==
-- **[MeetingHub](https://wordpress.org/plugins/meetinghub/)** for Zoom Meeting, Google Meet, Jitsi Meet, Webex, & Microsoft Teams | The All-in-One Webinar & Video Conference Solution
-- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting & Webinar Integration | Dedicated Zoom Video Conference Solution for WordPress
-- **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Webex Integration for Webinar, Meeting & Video Conference
-
-Start your **video conferencing journey** with GoodMeet, your preferred meeting solution for WordPress. 
-
-Alternative to eRoom – Webinar & Meeting Plugin for Zoom, Google Meet, Microsoft Teams
+- **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Zoom Meeting, Google Meet, Jitsi Meet & Webex integration. The All-in-One Webinar & Video Conference Solution for WordPress
+- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting Integration with Webinar, Meeting & Video Conference Solution for WordPress
+- **WeMeet -** Upcoming
+- **TeamMeet -** Upcoming
 
 == External Services ==
 
