@@ -335,7 +335,7 @@ if ( ! class_exists( 'Promo_SDK' ) ) {
 
 			// Check if modal already rendered by another SDK instance.
 			$modal_id = 'promo-sdk-modal-' . $this->config['product_slug'];
-			if ( did_action( 'promo_sdk_modal_rendered_' . $this->config['product_slug'] ) ) {
+			if ( did_action( 'goodmeet_promo_sdk_modal_rendered_' . $this->config['product_slug'] ) ) {
 				return;
 			}
 
@@ -343,7 +343,7 @@ if ( ! class_exists( 'Promo_SDK' ) ) {
 			$this->modal_renderer->render_template();
 
 			// Mark as rendered.
-			do_action( 'promo_sdk_modal_rendered_' . $this->config['product_slug'] );
+			do_action( 'goodmeet_promo_sdk_modal_rendered_' . $this->config['product_slug'] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- promo-sdk library's own public action API.
 		}
 
 		/**

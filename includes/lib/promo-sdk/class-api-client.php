@@ -102,7 +102,7 @@ if ( ! class_exists( 'API_Client' ) ) {
 			}
 
 			// Cache successful response.
-			$cache_duration = apply_filters( 'promo_sdk_cache_duration', $this->config['cache_duration'] );
+			$cache_duration = apply_filters( 'goodmeet_promo_sdk_cache_duration', $this->config['cache_duration'] );
 			set_transient( $cache_key, $transformed_data, $cache_duration );
 
 			return $transformed_data;

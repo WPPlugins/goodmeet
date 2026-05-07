@@ -271,8 +271,8 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 													$minutes = $meeting_duration % 60;
 
 													// Get the correct translation for "hour" or "hours".
-													$hour_text   = ( 1 == $hours ) ? __( 'hour', 'goodmeet' ) : __( 'hours', 'goodmeet' );
-													$minute_text = ( 1 == $minutes ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
+													$hour_text   = ( 1 === $hours ) ? __( 'hour', 'goodmeet' ) : __( 'hours', 'goodmeet' );
+													$minute_text = ( 1 === $minutes ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
 													// Print hours.
 													echo esc_html( number_format_i18n( $hours ) ) . ' ' . esc_html( $hour_text );
 
@@ -282,7 +282,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 													}
 												} else {
 													// Get the correct translation for "minute" or "minutes".
-													$minute_text = ( 1 == $meeting_duration ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
+													$minute_text = ( 1 === (int) $meeting_duration ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
 
 													// Print minutes only.
 													echo esc_html( number_format_i18n( $meeting_duration ) ) . ' ' . esc_html( $minute_text );

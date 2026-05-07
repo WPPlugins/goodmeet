@@ -138,6 +138,13 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 		 * @return void
 		 */
 		public function reset_credential() {
+			// Verify nonce to prevent CSRF attacks.
+			$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
+			if ( ! wp_verify_nonce( $nonce, 'goodmeet_admin_nonce' ) ) {
+				wp_send_json_error( __( 'Invalid nonce.', 'goodmeet' ) );
+				return;
+			}
+
 			// Verify user permissions.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( __( 'You are not authorized to perform this operation.', 'goodmeet' ) );
@@ -165,6 +172,11 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 		 * @return void
 		 */
 		public function check_credential_exists() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array( 'message' => __( 'You are not authorized to perform this operation.', 'goodmeet' ) ), 403 );
+				return;
+			}
+
 			$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
 
 			if ( $google_meet->is_credential_loaded() ) {
@@ -185,6 +197,11 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 		 * @return void
 		 */
 		public function goodmeet_get_link() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( __( 'You are not authorized to perform this operation.', 'goodmeet' ), 403 );
+				return;
+			}
+
 			$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
 			$link        = $google_meet->get_consent_screen_url();
 
@@ -205,9 +222,9 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 		 * @return void
 		 */
 		public function goodmeet_check_google_meet_permission() {
-			// Check if the user has sufficient permissions (optional but recommended).
-			if ( ! is_user_logged_in() ) {
-				wp_send_json_error( array( 'message' => 'Unauthorized access' ), 403 );
+			// Check if the user has sufficient permissions.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( array( 'message' => __( 'You are not authorized to perform this operation.', 'goodmeet' ) ), 403 );
 				return;
 			}
 

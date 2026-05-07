@@ -1,6 +1,6 @@
 <?php
 /**
- * goodmeet Elementor Integrator
+ * GoodMeet Elementor Integrator
  * Integrates goodmeet widgets with Elementor.
  *
  * @package goodmeet

@@ -1,6 +1,6 @@
 <?php
 /**
- * goodmeet Functions
+ * GoodMeet Functions
  *
  * @package Goodme
  * @version 1.0.0
@@ -177,7 +177,7 @@ if ( ! function_exists( 'goodmeet_insert_meeting' ) ) {
 			'post_content' => '',
 			'meta_input'   => array(
 				'goodmeet__meeting_settings' => $meeting_settings,
-				'meeting_description'    => $meeting_description,
+				'meeting_description'        => $meeting_description,
 			),
 
 		);
@@ -225,7 +225,7 @@ if ( ! function_exists( 'goodmeet_update_meeting' ) ) {
 			'post_content' => '',
 			'meta_input'   => array(
 				'goodmeet__meeting_settings' => $meeting_settings,
-				'meeting_description'    => $meeting_description,
+				'meeting_description'        => $meeting_description,
 			),
 		);
 

@@ -218,8 +218,6 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			}
 
 			return $google_meet_response;
-
-			//return rest_ensure_response( $response );
 		}
 
 		/**
@@ -252,8 +250,6 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			}
 
 			return $google_meet_response;
-
-			//return rest_ensure_response( $response );
 		}
 
 		/**

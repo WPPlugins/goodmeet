@@ -1,7 +1,7 @@
 <?php
 /**
- * goodmeet Elementor Element
- * Elementor widget for integrating goodmeet.
+ * GoodMeet Elementor Element
+ * Elementor widget for integrating GoodMeet.
  *
  * @package goodmeet
  */
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'Goodmeet_Google_Meet_Elementor' ) ) {
 	/**
-	 * goodmeet Elementor Widget
+	 * GoodMeet Elementor Widget
 	 *
 	 * @since 1.0.0
 	 */

@@ -66,7 +66,7 @@ if ( ! class_exists( 'Notice_Renderer' ) ) {
 			}
 
 			// Fire action before notice display.
-			do_action( 'promo_sdk_before_notice', $promo_data );
+			do_action( 'goodmeet_promo_sdk_before_notice', $promo_data );
 
 			// Include template.
 			$template_path = __DIR__ . '/templates/notice-template.php';
@@ -76,7 +76,7 @@ if ( ! class_exists( 'Notice_Renderer' ) ) {
 			}
 
 			// Fire action after notice display.
-			do_action( 'promo_sdk_after_notice', $promo_data );
+			do_action( 'goodmeet_promo_sdk_after_notice', $promo_data );
 		}
 
 		/**
@@ -164,7 +164,7 @@ if ( ! class_exists( 'Notice_Renderer' ) ) {
 			$current_time = time();
 
 			// Check if dismiss_duration is set (not 0 or null).
-			$dismiss_duration = apply_filters( 'promo_sdk_dismiss_duration', $this->config['dismiss_duration'] );
+			$dismiss_duration = apply_filters( 'goodmeet_promo_sdk_dismiss_duration', $this->config['dismiss_duration'] );
 
 			if ( empty( $dismiss_duration ) ) {
 				// No dismiss_duration set, use campaign end date.

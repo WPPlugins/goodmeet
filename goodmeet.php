@@ -2,7 +2,7 @@
 /**
  * Plugin Name:      GoodMeet
  * Description:      Google Meet Integration for WordPress.
- * Version:          1.1.6
+ * Version:          1.1.8
  * Author:           Sovlix
  * Author URI:       https://sovlix.com/
  * License:          GPL-2.0+
@@ -22,7 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 if ( ! function_exists( 'goodmeet_fs' ) ) {
-	// Create a helper function for easy SDK access.
+	/**
+	 * Create a helper function for easy SDK access.
+	 *
+	 * @return \Freemius
+	 */
 	function goodmeet_fs() {
 		global $goodmeet_fs;
 
@@ -36,31 +40,33 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 			require_once __DIR__ . '/vendor/freemius/wordpress-sdk/start.php';
 			add_filter( 'fs_playground_anonymous_mode_goodmeet', '__return_false' );
 
-			$goodmeet_fs = fs_dynamic_init( array(
-				'id'                  => '19165',
-				'slug'                => 'goodmeet',
-				'premium_slug'        => 'goodmeet-pro',
-				'type'                => 'plugin',
-				'public_key'          => 'pk_4312ea613fca6226920cec922c00d',
-				'is_premium'          => false,
-				// 'premium_suffix'      => 'Pro',
-				// If your plugin is a serviceware, set this option to false.
-				'has_premium_version' => true,
-				'has_addons'          => false,
-				'has_paid_plans'      => true,
-				'parallel_activation' => array(
-					'enabled'                  => true,
-					'premium_version_basename' => 'goodmeet-pro/goodmeet-pro.php',
-				),
-				'menu'                => array(
-					'slug'           => 'goodmeet',
-					'first-path'     => 'admin.php?page=goodmeet-settings',
-					'support'        => false,
-					'contact'    => false,
-					'network'        => true,
-				),
-				'is_live'        => true,
-			) );
+			$goodmeet_fs = fs_dynamic_init(
+				array(
+					'id'                  => '19165',
+					'slug'                => 'goodmeet',
+					'premium_slug'        => 'goodmeet-pro',
+					'type'                => 'plugin',
+					'public_key'          => 'pk_4312ea613fca6226920cec922c00d',
+					'is_premium'          => false,
+					// 'premium_suffix'      => 'Pro',
+					// If your plugin is a serviceware, set this option to false.
+					'has_premium_version' => true,
+					'has_addons'          => false,
+					'has_paid_plans'      => true,
+					'parallel_activation' => array(
+						'enabled'                  => true,
+						'premium_version_basename' => 'goodmeet-pro/goodmeet-pro.php',
+					),
+					'menu'                => array(
+						'slug'       => 'goodmeet',
+						'first-path' => 'admin.php?page=goodmeet-settings',
+						'support'    => false,
+						'contact'    => false,
+						'network'    => true,
+					),
+					'is_live'             => true,
+				)
+			);
 		}
 
 		return $goodmeet_fs;
@@ -73,7 +79,7 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 }
 
 if ( ! defined( 'GOODMEET_VERSION' ) ) {
-	define( 'GOODMEET_VERSION', '1.1.6' );
+	define( 'GOODMEET_VERSION', '1.1.7' );
 	define( 'GOODMEET_FILE', __FILE__ );
 	define( 'GOODMEET_PATH', dirname( GOODMEET_FILE ) );
 	define( 'GOODMEET_INCLUDES', GOODMEET_PATH . '/includes' );
