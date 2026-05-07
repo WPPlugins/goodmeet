@@ -1,0 +1,28 @@
+{
+  "name": "sovlix/goodmeet",
+  "version": "1.1.8",
+  "description": "Elevate your virtual collaboration with Goodme",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Sovlix",
+      "email": "sovlix.info@gmail.com"
+    }
+  ],
+  "require": {
+    "google/apiclient": "*",
+    "google/apiclient-services": "*",
+    "google/auth": "*",
+    "freemius/wordpress-sdk": "dev-master"
+  },
+  "autoload": {
+    "psr-4": {
+      "SOVLIX\\GOODMEET\\": "includes/"
+    },
+    "files": [
+      "includes/goodmeet-functions.php"
+    ]
+  },
+  "prefer-stable": true
+}
