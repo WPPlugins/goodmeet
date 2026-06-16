@@ -36,3 +36,4 @@ phpunit.xml             export-ignore
 *.map                   export-ignore
 *.log                   export-ignore
 node_modules            export-ignore
+docs                    export-ignore

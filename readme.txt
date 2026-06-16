@@ -2,9 +2,9 @@
 **Contributors:** sovlix  
 **Tags:** google meet, video conference, virtual meetings, online classes, calendar sync  
 **Requires at least:** 5.0  
-**Tested up to:** 6.9  
-**Requires PHP:** 7.4  
-**Stable tag:** 1.1.9  
+**Tested up to:** 7.0
+**Requires PHP:** 7.4
+**Stable tag:** 1.1.11
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -279,6 +279,10 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.1.11 - 16 Jun, 2026 =
+* **Fix:** Google Meet meeting summary can now be cleared from WordPress; previously clearing the field had no effect on Google's side
+* **Compatibility:** Tested up to WordPress 7.0
 
 = 1.1.9 – 08 May 2026 =
 * Security fix: Enhanced security improvements.
