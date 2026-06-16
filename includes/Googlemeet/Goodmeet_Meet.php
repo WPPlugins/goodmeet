@@ -90,6 +90,9 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		private $required_scopes = array(
 			\Google_Service_Calendar::CALENDAR,
 			\Google_Service_Calendar::CALENDAR_EVENTS,
+			'https://www.googleapis.com/auth/meetings.space.settings',
+			'https://www.googleapis.com/auth/meetings.space.created',
+			'https://www.googleapis.com/auth/meetings.space.readonly',
 		);
 
 		/**

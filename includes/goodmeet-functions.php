@@ -276,6 +276,158 @@ if ( ! function_exists( 'goodmeet_get_gmt_offset' ) ) {
 	}
 }
 
+if ( ! function_exists( 'goodmeet_get_access_control_defaults' ) ) {
+	/**
+	 * Default values for the access control settings option.
+	 *
+	 * @return array
+	 */
+	function goodmeet_get_access_control_defaults() {
+		return array(
+			'meeting_visibility'    => 'public',
+			'visibility_roles'      => array(),
+			'default_cohost_users'  => array(),
+			'default_cohost_emails' => array(),
+		);
+	}
+}
+
+if ( ! function_exists( 'goodmeet_get_access_control_settings' ) ) {
+	/**
+	 * Get global access control settings merged with defaults.
+	 *
+	 * @return array
+	 */
+	function goodmeet_get_access_control_settings() {
+		$saved = get_option( 'goodmeet_access_control_settings', array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		return wp_parse_args( $saved, goodmeet_get_access_control_defaults() );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_user_has_any_role' ) ) {
+	/**
+	 * Check if a user has any of the given WP roles.
+	 *
+	 * @param int   $user_id WP user ID.
+	 * @param array $roles   Role slugs.
+	 * @return bool
+	 */
+	function goodmeet_user_has_any_role( $user_id, $roles ) {
+		if ( empty( $user_id ) || empty( $roles ) || ! is_array( $roles ) ) {
+			return false;
+		}
+		$user = get_userdata( $user_id );
+		if ( ! $user || empty( $user->roles ) ) {
+			return false;
+		}
+		return (bool) array_intersect( (array) $user->roles, $roles );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_get_meeting_settings_array' ) ) {
+	/**
+	 * Read unserialized meeting settings meta safely.
+	 *
+	 * @param int $post_id Meeting post ID.
+	 * @return array
+	 */
+	function goodmeet_get_meeting_settings_array( $post_id ) {
+		if ( empty( $post_id ) ) {
+			return array();
+		}
+		$raw = get_post_meta( $post_id, 'goodmeet__meeting_settings', true );
+		$arr = maybe_unserialize( $raw );
+		return is_array( $arr ) ? $arr : array();
+	}
+}
+
+if ( ! function_exists( 'goodmeet_check_meeting_visibility' ) ) {
+	/**
+	 * Resolve effective single-meeting-page visibility for a viewer.
+	 *
+	 * Host (settings.host) and site admins (manage_options) always pass.
+	 *
+	 * @param int $post_id Meeting post ID.
+	 * @param int $user_id Viewer user ID (0 = guest).
+	 * @return array { allowed: bool, reason: string }
+	 */
+	function goodmeet_check_meeting_visibility( $post_id, $user_id = 0 ) {
+		$post_id = (int) $post_id;
+		$user_id = (int) $user_id;
+
+		$meeting_settings = goodmeet_get_meeting_settings_array( $post_id );
+
+		// Host bypass.
+		if ( $user_id > 0 && isset( $meeting_settings['host'] ) && (int) $meeting_settings['host'] === $user_id ) {
+			return array(
+				'allowed' => true,
+				'reason'  => 'host_bypass',
+			);
+		}
+
+		// Site admin bypass (for debugging / lockout recovery).
+		if ( $user_id > 0 && user_can( $user_id, 'manage_options' ) ) {
+			return array(
+				'allowed' => true,
+				'reason'  => 'admin_bypass',
+			);
+		}
+
+		$per_meeting = isset( $meeting_settings['meeting_visibility'] ) ? $meeting_settings['meeting_visibility'] : 'inherit';
+		$global      = goodmeet_get_access_control_settings();
+
+		$effective_visibility = ( 'inherit' === $per_meeting || '' === $per_meeting )
+			? $global['meeting_visibility']
+			: $per_meeting;
+
+		$effective_roles = ( 'inherit' === $per_meeting || '' === $per_meeting )
+			? ( is_array( $global['visibility_roles'] ) ? $global['visibility_roles'] : array() )
+			: ( isset( $meeting_settings['visibility_roles_custom'] ) && is_array( $meeting_settings['visibility_roles_custom'] ) ? $meeting_settings['visibility_roles_custom'] : array() );
+
+		switch ( $effective_visibility ) {
+			case 'logged_in':
+				if ( $user_id <= 0 ) {
+					return array(
+						'allowed' => false,
+						'reason'  => 'login_required',
+					);
+				}
+				return array(
+					'allowed' => true,
+					'reason'  => 'logged_in_ok',
+				);
+
+			case 'role_based':
+				if ( $user_id <= 0 ) {
+					return array(
+						'allowed' => false,
+						'reason'  => 'login_required',
+					);
+				}
+				if ( ! goodmeet_user_has_any_role( $user_id, $effective_roles ) ) {
+					return array(
+						'allowed' => false,
+						'reason'  => 'role_denied',
+					);
+				}
+				return array(
+					'allowed' => true,
+					'reason'  => 'role_ok',
+				);
+
+			case 'public':
+			default:
+				return array(
+					'allowed' => true,
+					'reason'  => 'public',
+				);
+		}
+	}
+}
+
 if ( ! function_exists( 'goodmeet_prepare_google_meet_data' ) ) {
 	/**
 	 * Prepares meeting data for Webex API.

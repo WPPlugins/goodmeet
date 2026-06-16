@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.1.11
+**Stable tag:** 1.1.12
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -279,6 +279,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.1.12 - 16 Jun, 2026 =
+* **Enhancement:** Updated Freemius SDK to the latest version
 
 = 1.1.11 - 16 Jun, 2026 =
 * **Fix:** Google Meet meeting summary can now be cleared from WordPress; previously clearing the field had no effect on Google's side

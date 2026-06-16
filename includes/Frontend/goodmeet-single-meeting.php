@@ -17,9 +17,37 @@ $goodmeet_serialize_options    = get_post_meta( get_the_ID(), 'goodmeet__meeting
 $goodmeet_meeting_description  = get_post_meta( get_the_ID(), 'meeting_description', true );
 $goodmeet_integration_settings = get_option( 'goodmeet_integration_settings', true );
 $goodmeet_options              = maybe_unserialize( $goodmeet_serialize_options );
-$goodmeet_hide_header_footer   = $goodmeet_options['hide_header_footer'];
+$goodmeet_hide_header_footer   = isset( $goodmeet_options['hide_header_footer'] ) ? $goodmeet_options['hide_header_footer'] : false;
 $goodmeet_thumbnail_html       = get_the_post_thumbnail( get_the_ID() );
 $goodmeet_is_header            = true;
+
+// Access control gate (Pro feature; defaults to public for free / unset).
+$goodmeet_visibility_check = goodmeet_check_meeting_visibility( get_the_ID(), get_current_user_id() );
+
+if ( ! $goodmeet_visibility_check['allowed'] ) {
+	if ( ! $goodmeet_hide_header_footer ) {
+		if ( file_exists( get_template_directory() . '/header.php' ) ) {
+			get_header();
+		} else {
+			wp_head();
+		}
+	} else {
+		wp_head();
+	}
+
+	include GOODMEET_INCLUDES . '/Templates/goodmeet-access-denied.php';
+
+	if ( ! $goodmeet_hide_header_footer ) {
+		if ( file_exists( get_template_directory() . '/footer.php' ) ) {
+			get_footer();
+		} else {
+			wp_footer();
+		}
+	} else {
+		wp_footer();
+	}
+	return;
+}
 
 // Remove header and footer if needed.
 if ( ! $goodmeet_hide_header_footer ) {

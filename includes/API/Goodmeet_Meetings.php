@@ -215,6 +215,17 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				//phpcs:ignore
 				update_post_meta( $meeting_id, 'goodmeet_google_join_link', $google_meet_response->hangoutLink );
 				update_post_meta( $meeting_id, 'goodmeet_google_meeting_duration', $duration );
+
+				/**
+				 * Fires after a meeting and its Google Calendar event are successfully created.
+				 *
+				 * Used by goodmeet-pro to reconcile co-hosts via Meet REST API.
+				 *
+				 * @param int    $meeting_id           WP post ID.
+				 * @param object $google_meet_response Google API event response.
+				 * @param array  $meeting_settings     Unserialized settings array.
+				 */
+				do_action( 'goodmeet_after_meeting_created', $meeting_id, $google_meet_response, $meeting_settings );
 			}
 
 			return $google_meet_response;
@@ -247,6 +258,15 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				//phpcs:ignore
 				update_post_meta( $meeting['id'], 'goodmeet_google_join_link', $google_meet_response->hangoutLink );
 				update_post_meta( $meeting['id'], 'goodmeet_google_meeting_duration', $duration );
+
+				/**
+				 * Fires after a meeting and its Google Calendar event are successfully updated.
+				 *
+				 * @param int    $meeting_id           WP post ID.
+				 * @param object $google_meet_response Google API event response.
+				 * @param array  $meeting_settings     Unserialized settings array.
+				 */
+				do_action( 'goodmeet_after_meeting_updated', (int) $meeting['id'], $google_meet_response, $meeting_settings );
 			}
 
 			return $google_meet_response;
@@ -275,6 +295,8 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 
 				$settings['host'] = get_current_user_id();
 
+				$settings = $this->sanitize_access_control_meta( $settings );
+
 				if ( isset( $posted->id ) ) {
 					$prepared['id'] = $posted->id;
 				}
@@ -285,6 +307,99 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			}
 
 			return $prepared;
+		}
+
+		/**
+		 * Sanitize per-meeting access control keys; strip when not Pro.
+		 *
+		 * @param array $settings Meeting settings array (mutable).
+		 * @return array
+		 */
+		protected function sanitize_access_control_meta( $settings ) {
+			// Drop rollback keys regardless of Pro state.
+			unset( $settings['moderator_access'], $settings['moderator_roles_custom'] );
+
+			$pro_active = goodmeet_fs()->can_use_premium_code__premium_only();
+
+			if ( ! $pro_active ) {
+				unset(
+					$settings['meeting_visibility'],
+					$settings['visibility_roles_custom'],
+					$settings['cohost_mode'],
+					$settings['cohost_users_custom'],
+					$settings['cohost_emails_custom']
+				);
+				return $settings;
+			}
+
+			$allowed_visibility = array( 'inherit', 'public', 'logged_in', 'role_based' );
+			$allowed_cohost     = array( 'inherit', 'custom_extra', 'custom_only' );
+			$valid_roles        = array_keys( wp_roles()->get_names() );
+
+			// Visibility.
+			if ( isset( $settings['meeting_visibility'] ) ) {
+				$settings['meeting_visibility'] = sanitize_text_field( $settings['meeting_visibility'] );
+				if ( ! in_array( $settings['meeting_visibility'], $allowed_visibility, true ) ) {
+					$settings['meeting_visibility'] = 'inherit';
+				}
+			} else {
+				$settings['meeting_visibility'] = 'inherit';
+			}
+
+			if ( isset( $settings['visibility_roles_custom'] ) && is_array( $settings['visibility_roles_custom'] ) ) {
+				$settings['visibility_roles_custom'] = array_values(
+					array_intersect(
+						array_map( 'sanitize_text_field', $settings['visibility_roles_custom'] ),
+						$valid_roles
+					)
+				);
+			} else {
+				$settings['visibility_roles_custom'] = array();
+			}
+
+			// Co-host mode.
+			if ( isset( $settings['cohost_mode'] ) ) {
+				$settings['cohost_mode'] = sanitize_text_field( $settings['cohost_mode'] );
+				if ( 'custom' === $settings['cohost_mode'] ) {
+					// Migrate prior simplified 'custom' to 'custom_extra'.
+					$settings['cohost_mode'] = 'custom_extra';
+				}
+				if ( ! in_array( $settings['cohost_mode'], $allowed_cohost, true ) ) {
+					$settings['cohost_mode'] = 'inherit';
+				}
+			} else {
+				$settings['cohost_mode'] = 'inherit';
+			}
+
+			// Co-host WP user IDs.
+			if ( isset( $settings['cohost_users_custom'] ) && is_array( $settings['cohost_users_custom'] ) ) {
+				$users = array();
+				foreach ( $settings['cohost_users_custom'] as $uid ) {
+					$uid = (int) $uid;
+					if ( $uid > 0 && get_userdata( $uid ) ) {
+						$users[] = $uid;
+					}
+				}
+				$settings['cohost_users_custom'] = array_values( array_unique( $users ) );
+			} else {
+				$settings['cohost_users_custom'] = array();
+			}
+
+			// Co-host emails.
+			if ( isset( $settings['cohost_emails_custom'] ) && is_array( $settings['cohost_emails_custom'] ) ) {
+				$emails = array();
+				foreach ( $settings['cohost_emails_custom'] as $email ) {
+					$email = sanitize_email( $email );
+					if ( $email && is_email( $email ) ) {
+						$emails[] = strtolower( $email );
+					}
+				}
+				$settings['cohost_emails_custom'] = array_values( array_unique( $emails ) );
+			} else {
+				$settings['cohost_emails_custom'] = array();
+			}
+
+			return $settings;
 		}
 
 		/**
