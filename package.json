@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "webpack --watch",
-    "build": "webpack"
+    "build": "webpack",
+    "prod": "webpack --mode production --env production --node-env production"
   },
   "author": "SOVLIX",
   "license": "ISC",

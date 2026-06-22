@@ -93,6 +93,8 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 			'https://www.googleapis.com/auth/meetings.space.settings',
 			'https://www.googleapis.com/auth/meetings.space.created',
 			'https://www.googleapis.com/auth/meetings.space.readonly',
+			'https://www.googleapis.com/auth/userinfo.email',
+			'openid',
 		);
 
 		/**

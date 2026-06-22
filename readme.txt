@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.1.12
+**Stable tag:** 1.2.0
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -279,6 +279,15 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.2.0 - 22 Jun, 2026 =
+* **New:** Added vendor Google Calendar configuration pages for multivendor platforms (Dokan, MultiVendorX, and WCFM)
+* **New:** Vendors can now connect and manage their own Google Calendar accounts directly from their vendor dashboard
+* **New:** Added a dedicated Configure section under Google Meeting for vendor-specific Google Calendar authentication and settings
+* **New:** Introduced vendor-level Google Meeting settings, allowing each vendor to manage their own calendar integration independently
+* **New:** When "Allow Vendors to Connect Their Own Google Calendar" is enabled, meetings created by vendors can now be synced to their connected Google Calendar account instead of the store administrator's calendar
+* **Enhancement:** Improved multivendor workflow to better support individual vendor scheduling and prevent shared-calendar conflicts
+* **Fix:** Resolved an issue where vendor dashboards did not provide a Google Calendar connection interface, causing meetings to be created using the administrator's Google Calendar account. This affected Dokan, MultiVendorX, and WCFM multivendor integrations.
 
 = 1.1.12 - 16 Jun, 2026 =
 * **Enhancement:** Updated Freemius SDK to the latest version

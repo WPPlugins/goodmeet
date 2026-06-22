@@ -65,6 +65,14 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 			try {
 				$event = new \Google_Service_Calendar_Event( $data );
 
+				if ( has_filter( 'goodmeet_google_client_before_create' ) ) {
+					$this->google_client->client  = apply_filters(
+						'goodmeet_google_client_before_create',
+						$this->google_client->client
+					);
+					$this->google_client->service = new \Google_Service_Calendar( $this->google_client->client );
+				}
+
 				$event = $this->google_client->service->events->insert(
 					$this->google_client->current_calendar,
 					$event,
@@ -92,6 +100,14 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 
 			try {
 
+				if ( has_filter( 'goodmeet_google_client_before_create' ) ) {
+					$this->google_client->client  = apply_filters(
+						'goodmeet_google_client_before_create',
+						$this->google_client->client
+					);
+					$this->google_client->service = new \Google_Service_Calendar( $this->google_client->client );
+				}
+
 				$this->validate_google_service();
 
 				// Fetch the existing event.
@@ -100,9 +116,6 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 					$event_id
 				);
 
-				$event->setSummary( $title );
-
-				// Update title.
 				if ( ! empty( $title ) ) {
 					$event->setSummary( $title );
 				}
@@ -282,6 +295,14 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 		 */
 		public function delete_meeting( string $event_id ) {
 			try {
+				if ( has_filter( 'goodmeet_google_client_before_create' ) ) {
+					$this->google_client->client  = apply_filters(
+						'goodmeet_google_client_before_create',
+						$this->google_client->client
+					);
+					$this->google_client->service = new \Google_Service_Calendar( $this->google_client->client );
+				}
+
 				$this->google_client->service->events->delete(
 					$this->google_client->current_calendar,
 					$event_id

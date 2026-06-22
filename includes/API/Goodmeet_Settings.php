@@ -224,8 +224,14 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		 */
 		public function get_google_meet_settings( $request ) {
 			$settings = get_option( 'goodmeet_google_meet_settings', array() );
-			$response = rest_ensure_response( $settings );
-			return $response;
+			// Cast string '1'/'0' booleans to real booleans so JS !! checks work correctly.
+			$bool_keys = array( 'hide_sidebar', 'hide_header_footer', 'enable_should_register', 'enable_recurring_meeting', 'allow_vendor_own_calendar' );
+			foreach ( $bool_keys as $key ) {
+				if ( isset( $settings[ $key ] ) ) {
+					$settings[ $key ] = (bool) $settings[ $key ];
+				}
+			}
+			return rest_ensure_response( $settings );
 		}
 
 		/**
@@ -266,16 +272,17 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		private function validate_and_sanitize_google_meet_settings( $data ) {
 			// Sanitize data before saving.
 			$sanitized_data = array(
-				'meeting_timezone'         => isset( $data->meeting_timezone ) ? sanitize_text_field( $data->meeting_timezone ) : '',
-				'hide_sidebar'             => isset( $data->hide_sidebar ) ? sanitize_text_field( $data->hide_sidebar ) : '',
-				'hide_header_footer'       => isset( $data->hide_header_footer ) ? sanitize_text_field( $data->hide_header_footer ) : '',
-				'reminder_time'            => isset( $data->reminder_time ) ? sanitize_text_field( $data->reminder_time ) : '',
-				'event_status'             => isset( $data->event_status ) ? sanitize_text_field( $data->event_status ) : '',
-				'send_updates'             => isset( $data->send_updates ) ? sanitize_text_field( $data->send_updates ) : '',
-				'transparency'             => isset( $data->transparency ) ? sanitize_text_field( $data->transparency ) : '',
-				'event_visibility'         => isset( $data->event_visibility ) ? sanitize_text_field( $data->event_visibility ) : '',
-				'enable_should_register'   => isset( $data->enable_should_register ) ? sanitize_text_field( $data->enable_should_register ) : '',
-				'enable_recurring_meeting' => isset( $data->enable_recurring_meeting ) ? sanitize_text_field( $data->enable_recurring_meeting ) : '',
+				'meeting_timezone'            => isset( $data->meeting_timezone ) ? sanitize_text_field( $data->meeting_timezone ) : '',
+				'hide_sidebar'                => isset( $data->hide_sidebar ) ? sanitize_text_field( $data->hide_sidebar ) : '',
+				'hide_header_footer'          => isset( $data->hide_header_footer ) ? sanitize_text_field( $data->hide_header_footer ) : '',
+				'reminder_time'               => isset( $data->reminder_time ) ? sanitize_text_field( $data->reminder_time ) : '',
+				'event_status'                => isset( $data->event_status ) ? sanitize_text_field( $data->event_status ) : '',
+				'send_updates'                => isset( $data->send_updates ) ? sanitize_text_field( $data->send_updates ) : '',
+				'transparency'                => isset( $data->transparency ) ? sanitize_text_field( $data->transparency ) : '',
+				'event_visibility'            => isset( $data->event_visibility ) ? sanitize_text_field( $data->event_visibility ) : '',
+				'enable_should_register'      => isset( $data->enable_should_register ) ? sanitize_text_field( $data->enable_should_register ) : '',
+				'enable_recurring_meeting'    => isset( $data->enable_recurring_meeting ) ? sanitize_text_field( $data->enable_recurring_meeting ) : '',
+				'allow_vendor_own_calendar'   => isset( $data->allow_vendor_own_calendar ) ? ( $data->allow_vendor_own_calendar ? '1' : '0' ) : '0',
 			);
 
 			return $sanitized_data;
