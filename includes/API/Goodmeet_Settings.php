@@ -130,7 +130,7 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 					array(
 						'methods'             => WP_REST_Server::READABLE,
 						'callback'            => array( $this, 'get_users' ),
-						'permission_callback' => array( $this, 'check_roles_permissions' ),
+						'permission_callback' => array( $this, 'check_users_permissions' ),
 					),
 				)
 			);
@@ -201,6 +201,15 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		 */
 		public function check_roles_permissions() {
 			return current_user_can( 'edit_posts' );
+		}
+
+		/**
+		 * Permission gate for user list (admin only — prevents email enumeration).
+		 *
+		 * @return bool
+		 */
+		public function check_users_permissions() {
+			return current_user_can( 'manage_options' );
 		}
 
 		/**

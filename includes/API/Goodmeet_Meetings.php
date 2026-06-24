@@ -119,7 +119,44 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		 * @return bool True if the current user can edit posts, false otherwise.
 		 */
 		public function check_permissions() {
-			return is_user_logged_in();
+			return current_user_can( 'edit_posts' );
+		}
+
+		/**
+		 * Verify the caller is allowed to act on a specific meeting post.
+		 *
+		 * Returns true for admins (manage_options) and meeting owners.
+		 * Returns WP_Error 403 for everyone else, including the post being
+		 * wrong type, which prevents IDOR against arbitrary post IDs.
+		 *
+		 * @param int $post_id Post ID supplied by the request.
+		 * @return true|\WP_Error
+		 */
+		protected function check_meeting_ownership( $post_id ) {
+			$post_id = (int) $post_id;
+			$post    = get_post( $post_id );
+
+			if ( ! $post || 'goodmeet_meeting' !== $post->post_type ) {
+				return new WP_Error(
+					'rest_forbidden',
+					__( 'Sorry, you are not allowed to access this meeting.', 'goodmeet' ),
+					array( 'status' => 403 )
+				);
+			}
+
+			if ( current_user_can( 'manage_options' ) ) {
+				return true;
+			}
+
+			if ( get_current_user_id() === (int) $post->post_author ) {
+				return true;
+			}
+
+			return new WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not allowed to access this meeting.', 'goodmeet' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		/**
@@ -172,6 +209,11 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		 * @return \WP_Error|\WP_REST_Response
 		 */
 		public function get_item( $request ) {
+			$allowed = $this->check_meeting_ownership( $request['id'] );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
+			}
+
 			$meeting  = goodmeet_meeting( $request['id'] );
 			$response = $this->prepare_item_for_response( $meeting, $request );
 			$response = rest_ensure_response( $response );
@@ -240,6 +282,13 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		 */
 		public function update_item( $request ) {
 			$meeting = $this->prepare_item_for_database( $request );
+
+			if ( isset( $meeting['id'] ) ) {
+				$allowed = $this->check_meeting_ownership( $meeting['id'] );
+				if ( is_wp_error( $allowed ) ) {
+					return $allowed;
+				}
+			}
 
 			$meeting_settings              = maybe_unserialize( $meeting['settings'] );
 			$serialized_with_zoom_password = null;
@@ -452,6 +501,11 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		 * @return \WP_Error|WP_REST_Response
 		 */
 		public function delete_item( $request ) {
+			$allowed = $this->check_meeting_ownership( $request['id'] );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
+			}
+
 			$serialized_settings = get_post_meta( $request['id'], 'goodmeet__meeting_settings', true );
 			$settings            = maybe_unserialize( $serialized_settings );
 
@@ -498,6 +552,14 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			$response_data = array();
 
 			foreach ( $ids as $id ) {
+				$allowed = $this->check_meeting_ownership( $id );
+				if ( is_wp_error( $allowed ) ) {
+					$response_data[] = array(
+						'id'     => $id,
+						'status' => 'error',
+					);
+					continue;
+				}
 
 				$serialized_settings = get_post_meta( $id, 'goodmeet__meeting_settings', true );
 				$settings            = maybe_unserialize( $serialized_settings );
@@ -508,7 +570,6 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				$deleted = goodmeet_delete_meeting( $id );
 
 				if ( is_wp_error( $deleted ) ) {
-					// Handle error if needed.
 					$response_data[] = array(
 						'id'     => $id,
 						'status' => 'error',

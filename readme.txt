@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.2.0
+**Stable tag:** 1.2.1
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -279,6 +279,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.2.1 - 24 Jun, 2026 =
+* **Security:** Enhanced security improvements.
 
 = 1.2.0 - 22 Jun, 2026 =
 * **New:** Added vendor Google Calendar configuration pages for multivendor platforms (Dokan, MultiVendorX, and WCFM)
