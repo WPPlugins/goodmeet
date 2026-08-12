@@ -68,29 +68,44 @@ $goodmeet_current_user_name = $goodmeet_current_user_data ? $goodmeet_current_us
 
 $goodmeet_meeting_status       = get_post_meta( get_the_ID(), 'goodmeet_meeting_status', true );
 $goodmeet_meeting_start_status = get_post_meta( get_the_ID(), 'goodmeet_meeting_start_status', true );
-$goodmeet_hide_sidebar         = $goodmeet_options['hide_sidebar'];
+$goodmeet_hide_sidebar         = isset( $goodmeet_options['hide_sidebar'] ) ? $goodmeet_options['hide_sidebar'] : false;
 $goodmeet_time_zone            = $goodmeet_options['meeting_timezone'];
 
 $goodmeet_gmt_array          = goodmeet_get_gmt_offset( $goodmeet_options['meeting_timezone'] );
 $goodmeet_gmt_offset_val     = $goodmeet_gmt_array['gmt_offset_val'];
 $goodmeet_gmt_offset         = $goodmeet_gmt_array['gmt_offset'];
-$goodmeet_should_register    = false;
-$goodmeet_attendee_login     = false;
-$goodmeet_login_status       = '';
-$goodmeet_meeting_as_product = '';
-$goodmeet_product_id         = '';
 $goodmeet_po_meeting_id      = $post->ID;
 
 $goodmeet_meeting_title = get_the_title();
 
+/**
+ * Filters registration-gate data (login status, product link, should_register flag).
+ *
+ * Free default: registration gate is inert (should_register stays false).
+ * goodmeet-pro supplies real cookie/product-meta-derived values. Shared hook
+ * with the shortcode-render variant in Goodmeet_Shortcodes.php.
+ *
+ * @param array $gate { login_status, meeting_as_product, product_id, should_register }
+ * @param int   $goodmeet_po_meeting_id Meeting post ID.
+ * @param array $goodmeet_options       Unserialized meeting settings.
+ */
+$goodmeet_registration_gate = apply_filters(
+	'goodmeet_meeting_registration_gate_data',
+	array(
+		'login_status'       => '',
+		'meeting_as_product' => '',
+		'product_id'         => '',
+		'should_register'    => false,
+	),
+	$goodmeet_po_meeting_id,
+	$goodmeet_options
+);
 
-if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
-	$goodmeet_cookie_key         = "goodmeet_login_status_{$goodmeet_po_meeting_id}";
-	$goodmeet_login_status       = isset( $_COOKIE[ $goodmeet_cookie_key ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $goodmeet_cookie_key ] ) ) : '';
-	$goodmeet_meeting_as_product = get_post_meta( get_the_ID(), 'goodmeet_connect_as_product', true );
-	$goodmeet_product_id         = get_post_meta( get_the_ID(), 'goodmeet_connect_product_id', true );
-	$goodmeet_should_register    = isset( $goodmeet_options['enable_should_register'] ) ? $goodmeet_options['enable_should_register'] : false;
-}
+$goodmeet_login_status       = $goodmeet_registration_gate['login_status'];
+$goodmeet_meeting_as_product = $goodmeet_registration_gate['meeting_as_product'];
+$goodmeet_product_id         = $goodmeet_registration_gate['product_id'];
+$goodmeet_should_register    = $goodmeet_registration_gate['should_register'];
+$goodmeet_attendee_login     = apply_filters( 'goodmeet_meeting_attendee_login_status', false, $goodmeet_login_status );
 
 require_once GOODMEET_INCLUDES . '/Templates/goodmeet-google-meet-singal-meeting.php';
 

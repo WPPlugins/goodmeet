@@ -240,13 +240,23 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 
 			$duration = ! empty( $meeting_settings['duration_hours'] ) || ! empty( $meeting_settings['duration_minutes'] ) ? goodmeet_convert_to_minutes( $meeting_settings['duration_hours'], $meeting_settings['duration_minutes'] ) : 40;
 
-			$google_meet_data = array();
-
-			if ( goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_pro_prepare_google_meet_data' ) ) {
-				$google_meet_data = goodmeet_pro_prepare_google_meet_data( $meeting['title'], $meeting_settings, $duration );
-			} else {
-				$google_meet_data = goodmeet_prepare_google_meet_data( $meeting['title'], $meeting_settings, $duration );
-			}
+			/**
+			 * Filters the Google Meet event payload before it's sent to the API.
+			 *
+			 * Used by goodmeet-pro to supply premium event options (co-hosts, etc.).
+			 *
+			 * @param array  $google_meet_data Default event payload.
+			 * @param string $title            Meeting title.
+			 * @param array  $meeting_settings Unserialized meeting settings.
+			 * @param int    $duration         Meeting duration in minutes.
+			 */
+			$google_meet_data = apply_filters(
+				'goodmeet_google_meet_data',
+				goodmeet_prepare_google_meet_data( $meeting['title'], $meeting_settings, $duration ),
+				$meeting['title'],
+				$meeting_settings,
+				$duration
+			);
 
 			$google_meet_response = $this->google_meet_api->create_meeting( $google_meet_data );
 
@@ -368,87 +378,27 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			// Drop rollback keys regardless of Pro state.
 			unset( $settings['moderator_access'], $settings['moderator_roles_custom'] );
 
-			$pro_active = goodmeet_fs()->can_use_premium_code__premium_only();
+			$raw = $settings;
 
-			if ( ! $pro_active ) {
-				unset(
-					$settings['meeting_visibility'],
-					$settings['visibility_roles_custom'],
-					$settings['cohost_mode'],
-					$settings['cohost_users_custom'],
-					$settings['cohost_emails_custom']
-				);
-				return $settings;
-			}
+			unset(
+				$settings['meeting_visibility'],
+				$settings['visibility_roles_custom'],
+				$settings['cohost_mode'],
+				$settings['cohost_users_custom'],
+				$settings['cohost_emails_custom']
+			);
 
-			$allowed_visibility = array( 'inherit', 'public', 'logged_in', 'role_based' );
-			$allowed_cohost     = array( 'inherit', 'custom_extra', 'custom_only' );
-			$valid_roles        = array_keys( wp_roles()->get_names() );
-
-			// Visibility.
-			if ( isset( $settings['meeting_visibility'] ) ) {
-				$settings['meeting_visibility'] = sanitize_text_field( $settings['meeting_visibility'] );
-				if ( ! in_array( $settings['meeting_visibility'], $allowed_visibility, true ) ) {
-					$settings['meeting_visibility'] = 'inherit';
-				}
-			} else {
-				$settings['meeting_visibility'] = 'inherit';
-			}
-
-			if ( isset( $settings['visibility_roles_custom'] ) && is_array( $settings['visibility_roles_custom'] ) ) {
-				$settings['visibility_roles_custom'] = array_values(
-					array_intersect(
-						array_map( 'sanitize_text_field', $settings['visibility_roles_custom'] ),
-						$valid_roles
-					)
-				);
-			} else {
-				$settings['visibility_roles_custom'] = array();
-			}
-
-			// Co-host mode.
-			if ( isset( $settings['cohost_mode'] ) ) {
-				$settings['cohost_mode'] = sanitize_text_field( $settings['cohost_mode'] );
-				if ( 'custom' === $settings['cohost_mode'] ) {
-					// Migrate prior simplified 'custom' to 'custom_extra'.
-					$settings['cohost_mode'] = 'custom_extra';
-				}
-				if ( ! in_array( $settings['cohost_mode'], $allowed_cohost, true ) ) {
-					$settings['cohost_mode'] = 'inherit';
-				}
-			} else {
-				$settings['cohost_mode'] = 'inherit';
-			}
-
-			// Co-host WP user IDs.
-			if ( isset( $settings['cohost_users_custom'] ) && is_array( $settings['cohost_users_custom'] ) ) {
-				$users = array();
-				foreach ( $settings['cohost_users_custom'] as $uid ) {
-					$uid = (int) $uid;
-					if ( $uid > 0 && get_userdata( $uid ) ) {
-						$users[] = $uid;
-					}
-				}
-				$settings['cohost_users_custom'] = array_values( array_unique( $users ) );
-			} else {
-				$settings['cohost_users_custom'] = array();
-			}
-
-			// Co-host emails.
-			if ( isset( $settings['cohost_emails_custom'] ) && is_array( $settings['cohost_emails_custom'] ) ) {
-				$emails = array();
-				foreach ( $settings['cohost_emails_custom'] as $email ) {
-					$email = sanitize_email( $email );
-					if ( $email && is_email( $email ) ) {
-						$emails[] = strtolower( $email );
-					}
-				}
-				$settings['cohost_emails_custom'] = array_values( array_unique( $emails ) );
-			} else {
-				$settings['cohost_emails_custom'] = array();
-			}
-
-			return $settings;
+			/**
+			 * Filters the sanitized per-meeting access-control meta.
+			 *
+			 * Free default strips all pro-only keys (above). goodmeet-pro
+			 * restores and validates them from the raw posted settings.
+			 *
+			 * @param array $settings Sanitized settings with pro-only keys stripped.
+			 * @param array $raw      Raw posted settings, pro-only keys intact.
+			 * @param self  $controller REST controller instance.
+			 */
+			return apply_filters( 'goodmeet_access_control_meeting_meta', $settings, $raw, $this );
 		}
 
 		/**

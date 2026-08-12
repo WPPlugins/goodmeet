@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.2.1
+**Stable tag:** 1.2.2
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -12,7 +12,7 @@ Easily schedule and manage Google Meetings directly from your WordPress. Sell me
 
 == Description ==
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)** 
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)** 
 
 **GoodMeet** is a powerful and easy-to-use WordPress plugin that allows you to create, schedule, and manage Google Meet video meetings right from your WordPress site. It’s perfect for **educators, consultants, business owners, and anyone hosting virtual events or meetings.**
 
@@ -39,7 +39,7 @@ you can write summary for your Google meetings
 - Set default visibility of the event on the calendar.
 - Effortlessly embed Google Meeting links with shortcodes.  
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
 
 == ✅ WooCommerce Integration ==
 
@@ -205,7 +205,7 @@ Never miss a meeting with **Google Calendar Integration**. GoodMeet ensures your
 - Privacy-focused user-specific meetings.   
 - Priority support and updates.
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
 
 == 🤔 Why a standalone GoogleMeet plugin? 
 Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser-optimized** for you. You may find us by searching GoodMeet, Good Meet, GoogleMeet, GoogleMeets, Google Meeting, GoogleMeetings, Google Meetings, Google webinar, Google Meet for WordPress, Google Meet booking, Appointment Bookings for GoogleMeet, etc.
@@ -228,13 +228,14 @@ Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser
 - by @marklink*
 
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunityofficial)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
+**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
 
 == 😍 Other Plugins from Our team ==
 - **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Zoom Meeting, Google Meet, Jitsi Meet & Webex integration. The All-in-One Webinar & Video Conference Solution for WordPress
-- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting Integration with Webinar, Meeting & Video Conference Solution for WordPress
-- **WeMeet -** Upcoming
-- **TeamMeet -** Upcoming
+- **[DriveHub](https://wordpress.org/plugins/drivehub/) -** Google Drive Integration for WordPress
+- **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting & Webinar Integration | Dedicated Zoom Video Conference Solution for WordPress
+- **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Webex Integration for Webinar, Meeting & Video Conference
+- **[TogMeet](https://wordpress.org/plugins/togmeet/) -** Microsoft Teams Integration for Webinar, Meeting & Video Conference
 
 == External Services ==
 
@@ -253,12 +254,23 @@ This plugin connects to the **Google Meet** and **Google Calendar APIs** in orde
   - Your connected Google account info (OAuth tokens, securely stored)
 - No data is sent unless you explicitly create a meeting or connect your Google account.
 
+**Freemius** — used for plugin licensing (activating GoodMeet Pro), and for basic usage telemetry that helps us maintain compatibility and provide support.
+It automatically sends non-sensitive site data (site URL, PHP/WordPress version, plugin version, and license/premium status) on admin pages while the plugin is active. Admin email is only sent if you opt in during the connection/activation screen.
+This service is provided by Freemius, Inc.: [Terms of Service](https://freemius.com/terms/), [Privacy Policy](https://freemius.com/privacy/).
+
+**Sovlix promotions endpoint** — used to display current promotional offers/discounts for GoodMeet Pro inside the WordPress admin.
+It automatically requests the current active campaign on admin page loads, cached locally for one hour. No personal data is sent.
+This service is provided by Sovlix: [Terms of Service](https://sovlix.com/terms-of-service/), [Privacy Policy](https://sovlix.com/privacy-policy/).
+
 == Terms of Service and Privacy Policy: ==
 - [Google Terms of Service](https://policies.google.com/terms)
 - [Google Privacy Policy](https://policies.google.com/privacy)
 
 To use these features, users must authenticate with their Google account via OAuth. All API interactions follow Google’s security and privacy guidelines.
 
+== Source Code ==
+
+The admin interface is built with React and compiled to the minified JavaScript shipped in `assets/dist/`. The uncompiled source is in `assets/src/`, with `package.json` and `composer.json` in the plugin root.
 
 == Frequently Asked Questions ==
 
@@ -279,6 +291,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.2.2 - 12 Aug, 2026 =
+* Enhanced performance and security.
 
 = 1.2.1 - 24 Jun, 2026 =
 * **Security:** Enhanced security improvements.

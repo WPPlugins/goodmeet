@@ -1,0 +1,85 @@
+@import '../mixins';
+
+#goodmeet_admin_dasboard, #goodmeet_lms_dashboard, #goodmeet_dokan_dasboard, #goodmeet_wcfm_dasboard, #goodmeet_multivendorX_dasboard, #goodmeet_google_meet_meeting_list, #goodmeet_frontend_meeting{
+  padding: 30px 30px 30px 10px;
+  #goodmeet {
+    @import 'create_meeting';
+
+    .meeting-dashboard, .goodmeet-common-dashboard {
+      @import 'header';
+      @import 'meeting_list';
+      @import 'no_meeting';
+
+      .shortcode-copy-status {
+        position: fixed;
+        top: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #00724A;
+        color: white;
+        padding: 15px 40px;
+        border-radius: 8px;
+        text-align: center;
+        z-index: 999;
+        transition: opacity 0.5s ease-in-out;
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+#goodmeet_lms_dashboard, #goodmeet_dokan_dasboard,#goodmeet_wcfm_dasboard,#goodmeet_multivendorX_dasboard{
+  #goodmeet{
+    .meeting-dashboard{
+      .header-area{
+        padding-left:0;
+        padding-bottom: 10px;
+      }
+
+      .selected-meetings{
+        margin: 0;
+        top: 0;
+        padding: 6px 20px;
+      }
+      
+      .goodmeet-meeting-list{
+        .table-container{
+          margin: 20px 0 0 0;
+        }
+      }
+    }
+  }
+  padding: 0 0 0 0;
+}
+
+
+.goodmeet-learnpress_lms_dashboard {
+  .search-container{
+    margin-right: 0 !important;
+  }
+}
+
+#goodmeet_wcfm_dasboard{
+  margin-top: 20px;
+  .back-btn {
+    line-height: 20px;
+  }
+  
+  .meeting-wrapper {
+    .title{
+      float: none !important;
+      display: block;
+    }
+  }
+}
+
+@include respond-to('small') {
+  #goodmeet_admin_dasboard {
+    padding: 30px 10px 30px 0;
+  }
+
+  #goodmeet_webex_meeting_list, #goodmeet_jitsi_meeting_list, #goodmeet_zoom_meeting_list{
+    padding: 30px 0 30px 0;
+  }
+
+}

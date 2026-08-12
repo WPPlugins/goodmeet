@@ -63,7 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						echo esc_html( $goodmeet_current_user_name );
 					?>
 					</dd>
-					<?php if ( $goodmeet_options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_pro_get_recurrence_description' ) ) { ?>
+					<?php if ( ! empty( $goodmeet_options['enable_recurring_meeting'] ) && ! empty( $goodmeet_recurrence_info ) ) { ?>
 					<dt><?php esc_html_e( 'Meeting recurrence:', 'goodmeet' ); ?></dt>
 					<dd> <?php echo esc_html( $goodmeet_recurrence_info ); ?> </dd>
 					<?php } ?>
@@ -115,9 +115,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<?php
-		if ( goodmeet_fs()->can_use_premium_code__premium_only() && ! empty( $goodmeet_integration_settings ) && ! empty( $goodmeet_integration_settings['google_calendar'] ) ) {
-			require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-calander.php';
-		}
+		/**
+		 * Fires to render the "add to calendar" sidebar widget.
+		 *
+		 * Free has no callback registered; renders nothing. goodmeet-pro's
+		 * callback re-checks the `google_calendar` integration toggle itself
+		 * before rendering (that check is a feature toggle, not a license check).
+		 *
+		 * @param bool   $goodmeet_is_schedule       Whether the meeting is upcoming.
+		 * @param string $goodmeet_next_meeting_time Next occurrence time (ISO 8601).
+		 * @param array  $goodmeet_options           Unserialized meeting settings.
+		 * @param int    $goodmeet_po_meeting_id     Meeting post ID.
+		 * @param array  $goodmeet_integration_settings Integration settings option value.
+		 */
+		do_action( 'goodmeet_render_meeting_calendar_sidebar_widget', $goodmeet_is_schedule, $goodmeet_next_meeting_time, $goodmeet_options, $goodmeet_po_meeting_id, $goodmeet_integration_settings );
 		?>
 
 		<div class="goodmeet-buy-btn-wpapper">

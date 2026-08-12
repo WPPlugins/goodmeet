@@ -58,7 +58,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 						'id'            => $atts['id'],
 						'hide_details'  => $atts['hide_details'],
 						'hide_timer'    => $atts['hide_timer'],
-						'hide_calendar' => goodmeet_fs()->can_use_premium_code__premium_only() ? $atts['hide_calendar'] : '',
+						'hide_calendar' => apply_filters( 'goodmeet_shortcode_attr_hide_calendar', '', $atts ),
 					),
 					$atts,
 					'goodmeet-google-meet'
@@ -85,23 +85,37 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$gmt_array       = goodmeet_get_gmt_offset( $options['meeting_timezone'] );
 				$gmt_offset_val  = $gmt_array['gmt_offset_val'];
 				$gmt_offset      = $gmt_array['gmt_offset'];
-				$should_register = false;
-				$attendee_login  = false;
-				$login_status;
-				$meeting_as_product;
-				$product_id;
 				$po_meeting_id = $atts['id'];
 				$hide_details  = $atts['hide_details'];
 				$hide_timer    = $atts['hide_timer'];
 				$hide_calendar = $atts['hide_calendar'];
 
-				if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
-					$cookie_key         = "goodmeet_login_status_{$po_meeting_id}";
-					$login_status       = isset( $_COOKIE[ $cookie_key ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_key ] ) ) : '';
-					$meeting_as_product = get_post_meta( $atts['id'], 'goodmeet_connect_as_product', true );
-					$product_id         = get_post_meta( $atts['id'], 'goodmeet_connect_product_id', true );
-					$should_register    = isset( $options['enable_should_register'] ) ? $options['enable_should_register'] : false;
-				}
+				/**
+				 * Filters registration-gate data (login status, product link, should_register flag).
+				 *
+				 * Free default: registration gate is inert (should_register stays false).
+				 * goodmeet-pro supplies real cookie/product-meta-derived values.
+				 *
+				 * @param array $gate { login_status, meeting_as_product, product_id, should_register }
+				 * @param int   $po_meeting_id Meeting post ID.
+				 * @param array $options       Unserialized meeting settings.
+				 */
+				$registration_gate = apply_filters(
+					'goodmeet_meeting_registration_gate_data',
+					array(
+						'login_status'       => '',
+						'meeting_as_product' => '',
+						'product_id'         => '',
+						'should_register'    => false,
+					),
+					$po_meeting_id,
+					$options
+				);
+
+				$login_status       = $registration_gate['login_status'];
+				$meeting_as_product = $registration_gate['meeting_as_product'];
+				$product_id         = $registration_gate['product_id'];
+				$should_register    = $registration_gate['should_register'];
 
 				// Use the specified or default post ID to get the post meta.
 
@@ -112,30 +126,38 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$meeting_duration = get_post_meta( $atts['id'], 'goodmeet_google_meeting_duration', true );
 				$join_link        = get_post_meta( $atts['id'], 'goodmeet_google_join_link', true );
 				$meeting_id       = get_post_meta( $atts['id'], 'goodmeet_google_meeting_id', true );
-				$recurrence_info  = '';
-				$recurrence_data  = null;
 
-				if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
-					$recurrence_data = goodmeet_get_next_meeting_occurrence( $meeting_id, $atts['id'], $options );
-				}
+				/**
+				 * Filters the resolved recurrence schedule for a meeting.
+				 *
+				 * Free default: no recurrence (free tier has no recurring-meeting feature).
+				 * goodmeet-pro supplies the next-occurrence lookup + human description.
+				 *
+				 * @param array $recurrence { recurrence_data, recurrence_info }
+				 * @param int   $meeting_id    Google Meet event ID meta value.
+				 * @param int   $po_meeting_id Meeting post ID.
+				 * @param array $options       Unserialized meeting settings.
+				 */
+				$recurrence = apply_filters(
+					'goodmeet_meeting_recurrence_schedule',
+					array(
+						'recurrence_data' => null,
+						'recurrence_info' => '',
+					),
+					$meeting_id,
+					$po_meeting_id,
+					$options
+				);
 
-				if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
-					$recurrence_info = goodmeet_pro_get_recurrence_description( $options );
-					if ( ! empty( $recurrence_data ) && ! empty( $recurrence_data['next_occurrence'] ) ) {
-						$datetime = new \DateTime( $recurrence_data['next_occurrence'] );
-						// Get the timestamp with correct timezone handling.
-						$start_time        = $datetime->format( 'Y-m-d\TH:i:s.v\Z' );
-						$next_meeting_time = $recurrence_data['next_occurrence'];
-						$gmt_offset_val    = $recurrence_data['recurring_gmt_offset_val'];
-					} else {
-						$start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $options['startDateTime'] ) + $gmt_offset_val );
-						if ( ( strtotime( gmdate( 'Y-m-d H:i:s' ) ) + $gmt_offset_val ) - strtotime( $start_time ) <= 0 ) {
-							$next_meeting_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $start_time ) - $gmt_offset_val );
-							$is_schedule       = true;
-						} else {
-							$next_meeting_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $start_time ) );
-						}
-					}
+				$recurrence_data = $recurrence['recurrence_data'];
+				$recurrence_info = $recurrence['recurrence_info'];
+
+				if ( ! empty( $options['enable_recurring_meeting'] ) && ! empty( $recurrence_data ) && ! empty( $recurrence_data['next_occurrence'] ) ) {
+					$datetime = new \DateTime( $recurrence_data['next_occurrence'] );
+					// Get the timestamp with correct timezone handling.
+					$start_time        = $datetime->format( 'Y-m-d\TH:i:s.v\Z' );
+					$next_meeting_time = $recurrence_data['next_occurrence'];
+					$gmt_offset_val    = $recurrence_data['recurring_gmt_offset_val'];
 				} else {
 					$start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $options['startDateTime'] ) + $gmt_offset_val );
 
@@ -147,9 +169,15 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 					}
 				}
 
-				if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
-					$attendee_login = 'login_successful' === $login_status ? true : false;
-				}
+				/**
+				 * Filters whether the current viewer is treated as logged in for attendee gating.
+				 *
+				 * Free default: no attendee-login concept (registration gate disabled in free).
+				 *
+				 * @param bool   $attendee_login Default false.
+				 * @param string $login_status   Resolved login-status cookie value.
+				 */
+				$attendee_login = apply_filters( 'goodmeet_meeting_attendee_login_status', false, $login_status );
 
 				?>
 					<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $options['meeting_timezone'] ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
@@ -222,7 +250,19 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 
 									<?php
 								} else {
-									require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-register.php';
+									/**
+									 * Fires to render the meeting registration form.
+									 *
+									 * Free has no callback registered; only reachable when
+									 * $should_register is true, which requires goodmeet-pro's
+									 * registration_gate_data filter callback (see above).
+									 *
+									 * @param int    $po_meeting_id      Meeting post ID.
+									 * @param array  $options            Unserialized meeting settings.
+									 * @param string $login_status       Resolved login-status cookie value.
+									 * @param mixed  $meeting_as_product Product-link meta value.
+									 */
+									do_action( 'goodmeet_render_meeting_registration_form', $po_meeting_id, $options, $login_status, $meeting_as_product );
 								}
 								?>
 							<?php } else { ?>
@@ -258,7 +298,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 											?>
 											</dd>
 
-											<?php if ( $options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() ) { ?>
+											<?php if ( ! empty( $options['enable_recurring_meeting'] ) && ! empty( $recurrence_info ) ) { ?>
 											<dt><?php esc_html_e( 'Meeting recurrence:', 'goodmeet' ); ?></dt>
 											<dd> <?php echo esc_html( $recurrence_info ); ?> </dd>
 											<?php } ?>
@@ -316,17 +356,17 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 
 						<?php
 						if ( 'yes' !== $hide_calendar ) {
-							if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
-								?>
-								<div class="goodmeet-col-12" style="float: none; margin-top:40px;">
-									<div class="goodmeet-sidebar">
-								<?php
-									require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-calander.php';
-								?>
-									</div>
-								</div>
-								<?php
-							}
+							/**
+							 * Fires to render the "add to calendar" widget.
+							 *
+							 * Free has no callback registered; renders nothing.
+							 *
+							 * @param bool   $is_schedule       Whether the meeting is upcoming (not yet started).
+							 * @param string $next_meeting_time Next occurrence time (ISO 8601).
+							 * @param array  $options            Unserialized meeting settings.
+							 * @param int    $po_meeting_id      Meeting post ID.
+							 */
+							do_action( 'goodmeet_render_meeting_calendar_widget', $is_schedule, $next_meeting_time, $options, $po_meeting_id );
 						}
 						?>
 				<?php

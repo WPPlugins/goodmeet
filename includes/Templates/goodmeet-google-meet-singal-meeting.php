@@ -20,32 +20,37 @@ $goodmeet_start_time       = '';
 $goodmeet_meeting_duration = get_post_meta( get_the_ID(), 'goodmeet_google_meeting_duration', true );
 $goodmeet_join_link        = get_post_meta( get_the_ID(), 'goodmeet_google_join_link', true );
 $goodmeet_meeting_id       = get_post_meta( get_the_ID(), 'goodmeet_google_meeting_id', true );
-$goodmeet_recurrence_info  = '';
-$goodmeet_recurrence_data  = null;
 
-if ( $goodmeet_options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
-	$goodmeet_recurrence_data = goodmeet_get_next_meeting_occurrence( $goodmeet_meeting_id, get_the_ID(), $goodmeet_options );
-}
+/**
+ * Filters the resolved recurrence schedule for a meeting.
+ *
+ * Shared hook with Goodmeet_Shortcodes.php's shortcode-render variant.
+ *
+ * @param array $recurrence { recurrence_data, recurrence_info }
+ * @param int   $goodmeet_meeting_id    Google Meet event ID meta value.
+ * @param int   $goodmeet_po_meeting_id Meeting post ID.
+ * @param array $goodmeet_options       Unserialized meeting settings.
+ */
+$goodmeet_recurrence = apply_filters(
+	'goodmeet_meeting_recurrence_schedule',
+	array(
+		'recurrence_data' => null,
+		'recurrence_info' => '',
+	),
+	$goodmeet_meeting_id,
+	$goodmeet_po_meeting_id,
+	$goodmeet_options
+);
 
+$goodmeet_recurrence_data = $goodmeet_recurrence['recurrence_data'];
+$goodmeet_recurrence_info = $goodmeet_recurrence['recurrence_info'];
 
-if ( $goodmeet_options['enable_recurring_meeting'] && goodmeet_fs()->can_use_premium_code__premium_only() && function_exists( 'goodmeet_get_next_meeting_occurrence' ) ) {
-	$goodmeet_recurrence_info = goodmeet_pro_get_recurrence_description( $goodmeet_options );
-
-	if ( ! empty( $goodmeet_recurrence_data ) && ! empty( $goodmeet_recurrence_data['next_occurrence'] ) ) {
-		$goodmeet_datetime = new \DateTime( $goodmeet_recurrence_data['next_occurrence'] );
-		// Get the timestamp with correct timezone handling.
-		$goodmeet_start_time        = $goodmeet_datetime->format( 'Y-m-d\TH:i:s.v\Z' );
-		$goodmeet_next_meeting_time = $goodmeet_recurrence_data['next_occurrence'];
-		$goodmeet_gmt_offset_val    = $goodmeet_recurrence_data['recurring_gmt_offset_val'];
-	} else {
-		$goodmeet_start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $goodmeet_options['startDateTime'] ) + $goodmeet_gmt_offset_val );
-		if ( ( strtotime( gmdate( 'Y-m-d H:i:s' ) ) + $goodmeet_gmt_offset_val ) - strtotime( $goodmeet_start_time ) <= 0 ) {
-			$goodmeet_next_meeting_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $goodmeet_start_time ) - $goodmeet_gmt_offset_val );
-			$goodmeet_is_schedule       = true;
-		} else {
-			$goodmeet_next_meeting_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $goodmeet_start_time ) );
-		}
-	}
+if ( ! empty( $goodmeet_options['enable_recurring_meeting'] ) && ! empty( $goodmeet_recurrence_data ) && ! empty( $goodmeet_recurrence_data['next_occurrence'] ) ) {
+	$goodmeet_datetime = new \DateTime( $goodmeet_recurrence_data['next_occurrence'] );
+	// Get the timestamp with correct timezone handling.
+	$goodmeet_start_time        = $goodmeet_datetime->format( 'Y-m-d\TH:i:s.v\Z' );
+	$goodmeet_next_meeting_time = $goodmeet_recurrence_data['next_occurrence'];
+	$goodmeet_gmt_offset_val    = $goodmeet_recurrence_data['recurring_gmt_offset_val'];
 } else {
 	$goodmeet_start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $goodmeet_options['startDateTime'] ) + $goodmeet_gmt_offset_val );
 
@@ -57,10 +62,7 @@ if ( $goodmeet_options['enable_recurring_meeting'] && goodmeet_fs()->can_use_pre
 	}
 }
 
-
-if ( goodmeet_fs()->can_use_premium_code__premium_only() ) {
-	$goodmeet_attendee_login = 'login_successful' === $goodmeet_login_status ? true : false;
-}
+$goodmeet_attendee_login = apply_filters( 'goodmeet_meeting_attendee_login_status', false, $goodmeet_login_status );
 
 $goodmeet_enable_user_zone = isset( $goodmeet_options['display_time_user_zone'] ) ? $goodmeet_options['display_time_user_zone'] : '';
 
@@ -97,7 +99,17 @@ $goodmeet_enable_user_zone = isset( $goodmeet_options['display_time_user_zone'] 
 
 			<?php
 		} else {
-			require_once GOODMEET_PRO_INCLUDES . '/Templates/goodmeet-register.php';
+			/**
+			 * Fires to render the meeting registration form.
+			 *
+			 * Shared hook with Goodmeet_Shortcodes.php's shortcode-render variant.
+			 *
+			 * @param int    $goodmeet_po_meeting_id      Meeting post ID.
+			 * @param array  $goodmeet_options            Unserialized meeting settings.
+			 * @param string $goodmeet_login_status       Resolved login-status cookie value.
+			 * @param mixed  $goodmeet_meeting_as_product Product-link meta value.
+			 */
+			do_action( 'goodmeet_render_meeting_registration_form', $goodmeet_po_meeting_id, $goodmeet_options, $goodmeet_login_status, $goodmeet_meeting_as_product );
 		}
 		?>
 	<?php } else { ?>
