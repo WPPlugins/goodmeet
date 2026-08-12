@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.2.2
+**Stable tag:** 1.2.3
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -291,6 +291,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.2.3 - 12 Aug, 2026 =
+* Updated Freemius SDK to 2.13.4.
 
 = 1.2.2 - 12 Aug, 2026 =
 * Enhanced performance and security.
