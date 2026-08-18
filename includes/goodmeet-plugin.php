@@ -34,7 +34,6 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 		 * Hooks into the 'plugins_loaded' action to initiate the plugin.
 		 */
 		private function __construct() {
-			$this->init_promo_sdk();
 			add_action( 'plugins_loaded', array( $this, 'init_plugin' ) );
 		}
 
@@ -74,6 +73,8 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 
 			if ( is_admin() ) {
 				new Goodmeet_Admin();
+				new Admin\Goodmeet_Upgrade_Notice();
+				add_action( 'wp_ajax_goodmeet_dismiss_upgrade_notice', array( 'SOVLIX\GOODMEET\Admin\Goodmeet_Upgrade_Notice', 'handle_dismiss' ) );
 			} else {
 				new Goodmeet_Frontend();
 			}
@@ -91,37 +92,6 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 			if ( in_array( 'elementor/elementor.php', $active_plugins, true ) ) {
 				new Elementor\Goodmeet_Elementor_Integrator();
 			}
-		}
-
-		/**
-		 * Initialize Promo SDK
-		 *
-		 * @return void
-		 * @since  1.23.10
-		 */
-		private function init_promo_sdk() {
-			// Load SDK main class.
-			$sdk_path = GOODMEET_INCLUDES . '/lib/promo-sdk/class-promo-sdk.php';
-
-			if ( ! file_exists( $sdk_path ) ) {
-				return;
-			}
-
-			require_once $sdk_path;
-
-			// Initialize SDK with configuration.
-			\Promo_SDK::init_sdk(
-				array(
-					'product_slug'         => 'goodmeet',
-					'plugin_page_slug'     => 'goodmeet',
-					'hide_modal_demo_link' => true,
-					'api_endpoint'         => 'https://sovlix.com/wp-json/leetcampaign/v1/campaigns/active/meetinghub',
-					'cache_duration'       => 3600,
-					'text_domain'          => 'goodmeet',
-					'prefix'               => 'goodmeet',
-					'is_pro'               => goodmeet_fs()->is_premium(),
-				)
-			);
 		}
 	}
 

@@ -39,9 +39,8 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 		 *
 		 * This function processes the shortcode attributes, retrieves relevant
 		 * meeting information from the post meta, and generates HTML to display
-		 * the meeting details and join link. It handles both the Pro and Free
-		 * versions of the plugin, checks the meeting status, and manages user
-		 * authentication and registration if required.
+		 * the meeting details and join link. It checks the meeting status, and
+		 * manages user authentication and registration if required.
 		 *
 		 * @param array $atts {
 		 *     Optional. An array of shortcode attributes.

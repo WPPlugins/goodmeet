@@ -34,7 +34,6 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			add_action( 'wp_ajax_goodmeet_meeting_list', array( $this, 'goodmeet_meeting_lists' ) );
 			add_action( 'wp_ajax_nopriv_goodmeet_meeting_list', array( $this, 'goodmeet_meeting_lists' ) );
 			add_action( 'wp_ajax_goodmeet_google_meeting_list', array( $this, 'goodmeet_google_meeting_lists' ) );
-			add_action( 'wp_ajax_nopriv_goodmeet_google_meeting_list', array( $this, 'goodmeet_google_meeting_lists' ) );
 			add_action( 'wp_ajax_goodmeet_reset_google_meet_credential', array( $this, 'reset_credential' ) );
 			add_action( 'wp_ajax_goodmeet_check_google_meet_credential', array( $this, 'check_credential_exists' ) );
 			add_action( 'wp_ajax_goodmeet_check_google_meet_permission', array( $this, 'goodmeet_check_google_meet_permission' ) );
@@ -81,6 +80,10 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				wp_send_json_error( 'Invalid nonce.' );
 			}
 
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( 'You are not allowed to view this data.' );
+			}
+
 			$google_api = new \SOVLIX\GOODMEET\Googlemeet\Goodmeet_Events();
 
 			$google_meet_response = $google_api->get_all_meetings();
@@ -102,8 +105,18 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 
 			// Retrieve and sanitize posted data.
 			$meeting_id     = isset( $_POST['meeting_id'] ) ? sanitize_text_field( wp_unslash( $_POST['meeting_id'] ) ) : '';
-			$post_id        = isset( $_POST['post_id'] ) ? sanitize_text_field( wp_unslash( $_POST['post_id'] ) ) : '';
+			$post_id        = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
 			$meeting_status = isset( $_POST['meeting_status'] ) ? sanitize_text_field( wp_unslash( $_POST['meeting_status'] ) ) : '';
+
+			$post = get_post( $post_id );
+
+			if ( ! $post || 'goodmeet_meeting' !== $post->post_type ) {
+				wp_send_json_error( 'Meeting not found.' );
+			}
+
+			if ( ! current_user_can( 'manage_options' ) && get_current_user_id() !== (int) $post->post_author ) {
+				wp_send_json_error( 'You are not allowed to manage this meeting.' );
+			}
 
 			if ( 'end' === $meeting_status ) {
 				update_post_meta( $post_id, 'goodmeet_meeting_status', 'end' );

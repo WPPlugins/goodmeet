@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Tested up to:** 7.0
 **Requires PHP:** 7.4
-**Stable tag:** 1.2.3
+**Stable tag:** 1.2.4
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -258,10 +258,6 @@ This plugin connects to the **Google Meet** and **Google Calendar APIs** in orde
 It automatically sends non-sensitive site data (site URL, PHP/WordPress version, plugin version, and license/premium status) on admin pages while the plugin is active. Admin email is only sent if you opt in during the connection/activation screen.
 This service is provided by Freemius, Inc.: [Terms of Service](https://freemius.com/terms/), [Privacy Policy](https://freemius.com/privacy/).
 
-**Sovlix promotions endpoint** — used to display current promotional offers/discounts for GoodMeet Pro inside the WordPress admin.
-It automatically requests the current active campaign on admin page loads, cached locally for one hour. No personal data is sent.
-This service is provided by Sovlix: [Terms of Service](https://sovlix.com/terms-of-service/), [Privacy Policy](https://sovlix.com/privacy-policy/).
-
 == Terms of Service and Privacy Policy: ==
 - [Google Terms of Service](https://policies.google.com/terms)
 - [Google Privacy Policy](https://policies.google.com/privacy)
@@ -291,6 +287,9 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 1.2.4 - 18 Aug, 2026 =
+* **Security:** Update security.
 
 = 1.2.3 - 12 Aug, 2026 =
 * Updated Freemius SDK to 2.13.4.

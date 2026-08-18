@@ -369,33 +369,59 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		}
 
 		/**
-		 * Sanitize per-meeting access control keys; strip when not Pro.
+		 * Sanitize per-meeting access control keys.
+		 *
+		 * Visibility keys are validated and saved for real. Co-host keys are a
+		 * separate, additional feature not shipped in this codebase and are
+		 * always stripped here regardless of any filter.
 		 *
 		 * @param array $settings Meeting settings array (mutable).
 		 * @return array
 		 */
 		protected function sanitize_access_control_meta( $settings ) {
-			// Drop rollback keys regardless of Pro state.
+			// Drop rollback keys.
 			unset( $settings['moderator_access'], $settings['moderator_roles_custom'] );
 
 			$raw = $settings;
 
 			unset(
-				$settings['meeting_visibility'],
-				$settings['visibility_roles_custom'],
 				$settings['cohost_mode'],
 				$settings['cohost_users_custom'],
 				$settings['cohost_emails_custom']
 			);
 
+			$valid_roles = array_keys( wp_roles()->get_names() );
+
+			$allowed_visibility = array( 'inherit', 'public', 'logged_in', 'role_based' );
+			if ( isset( $raw['meeting_visibility'] ) ) {
+				$settings['meeting_visibility'] = sanitize_text_field( $raw['meeting_visibility'] );
+				if ( ! in_array( $settings['meeting_visibility'], $allowed_visibility, true ) ) {
+					$settings['meeting_visibility'] = 'inherit';
+				}
+			} else {
+				$settings['meeting_visibility'] = 'inherit';
+			}
+
+			if ( isset( $raw['visibility_roles_custom'] ) && is_array( $raw['visibility_roles_custom'] ) ) {
+				$settings['visibility_roles_custom'] = array_values(
+					array_intersect(
+						array_map( 'sanitize_text_field', $raw['visibility_roles_custom'] ),
+						$valid_roles
+					)
+				);
+			} else {
+				$settings['visibility_roles_custom'] = array();
+			}
+
 			/**
 			 * Filters the sanitized per-meeting access-control meta.
 			 *
-			 * Free default strips all pro-only keys (above). goodmeet-pro
-			 * restores and validates them from the raw posted settings.
+			 * Free provides the real visibility implementation by default and
+			 * always strips co-host keys. This filter exists only as an
+			 * extension point for additional validation tiers.
 			 *
-			 * @param array $settings Sanitized settings with pro-only keys stripped.
-			 * @param array $raw      Raw posted settings, pro-only keys intact.
+			 * @param array $settings Sanitized settings.
+			 * @param array $raw      Raw posted settings.
 			 * @param self  $controller REST controller instance.
 			 */
 			return apply_filters( 'goodmeet_access_control_meeting_meta', $settings, $raw, $this );

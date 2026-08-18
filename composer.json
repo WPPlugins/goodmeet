@@ -11,9 +11,9 @@
     }
   ],
   "require": {
-    "google/apiclient": "*",
-    "google/apiclient-services": "*",
-    "google/auth": "*",
+    "google/apiclient": "^2.19",
+    "google/apiclient-services": "^0.455",
+    "google/auth": "^1.53",
     "freemius/wordpress-sdk": "dev-master"
   },
   "autoload": {

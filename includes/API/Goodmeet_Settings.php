@@ -136,6 +136,8 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 			);
 
 			// Global co-host defaults: returns raw user IDs + emails for Select2 prefill.
+			// Admin-only, same rationale as check_users_permissions() below: prevents
+			// email enumeration by non-admin edit_posts users.
 			register_rest_route(
 				$this->namespace,
 				'/' . $this->rest_base . '/global_cohost_defaults',
@@ -143,7 +145,7 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 					array(
 						'methods'             => WP_REST_Server::READABLE,
 						'callback'            => array( $this, 'get_global_cohost_defaults' ),
-						'permission_callback' => array( $this, 'check_roles_permissions' ),
+						'permission_callback' => array( $this, 'check_users_permissions' ),
 					),
 				)
 			);
@@ -213,15 +215,15 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		}
 
 		/**
-		 * Check if the current user has permission to edit posts.
+		 * Check if the current user has permission to manage goodmeet settings.
 		 *
-		 * This function checks if the current user has the capability to edit posts.
-		 * It returns true if the user has the 'edit_posts' capability, and false otherwise.
+		 * These routes read/write site-wide plugin configuration, so this
+		 * requires manage_options rather than the broader edit_posts capability.
 		 *
-		 * @return bool True if the current user can edit posts, false otherwise.
+		 * @return bool True if the current user can manage options, false otherwise.
 		 */
 		public function check_permissions() {
-			return current_user_can( 'edit_posts' );
+			return current_user_can( 'manage_options' );
 		}
 
 		/**
@@ -281,17 +283,35 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		private function validate_and_sanitize_google_meet_settings( $data ) {
 			// Sanitize data before saving.
 			$sanitized_data = array(
-				'meeting_timezone'            => isset( $data->meeting_timezone ) ? sanitize_text_field( $data->meeting_timezone ) : '',
-				'hide_sidebar'                => isset( $data->hide_sidebar ) ? sanitize_text_field( $data->hide_sidebar ) : '',
-				'hide_header_footer'          => isset( $data->hide_header_footer ) ? sanitize_text_field( $data->hide_header_footer ) : '',
-				'reminder_time'               => isset( $data->reminder_time ) ? sanitize_text_field( $data->reminder_time ) : '',
-				'event_status'                => isset( $data->event_status ) ? sanitize_text_field( $data->event_status ) : '',
-				'send_updates'                => isset( $data->send_updates ) ? sanitize_text_field( $data->send_updates ) : '',
-				'transparency'                => isset( $data->transparency ) ? sanitize_text_field( $data->transparency ) : '',
-				'event_visibility'            => isset( $data->event_visibility ) ? sanitize_text_field( $data->event_visibility ) : '',
-				'enable_should_register'      => isset( $data->enable_should_register ) ? sanitize_text_field( $data->enable_should_register ) : '',
-				'enable_recurring_meeting'    => isset( $data->enable_recurring_meeting ) ? sanitize_text_field( $data->enable_recurring_meeting ) : '',
-				'allow_vendor_own_calendar'   => isset( $data->allow_vendor_own_calendar ) ? ( $data->allow_vendor_own_calendar ? '1' : '0' ) : '0',
+				'meeting_timezone'          => isset( $data->meeting_timezone ) ? sanitize_text_field( $data->meeting_timezone ) : '',
+				'hide_sidebar'              => isset( $data->hide_sidebar ) ? sanitize_text_field( $data->hide_sidebar ) : '',
+				'hide_header_footer'        => isset( $data->hide_header_footer ) ? sanitize_text_field( $data->hide_header_footer ) : '',
+				'reminder_time'             => isset( $data->reminder_time ) ? sanitize_text_field( $data->reminder_time ) : '',
+				'event_status'              => isset( $data->event_status ) ? sanitize_text_field( $data->event_status ) : '',
+				'send_updates'              => isset( $data->send_updates ) ? sanitize_text_field( $data->send_updates ) : '',
+				'transparency'              => isset( $data->transparency ) ? sanitize_text_field( $data->transparency ) : '',
+				'event_visibility'          => isset( $data->event_visibility ) ? sanitize_text_field( $data->event_visibility ) : '',
+				/**
+				 * Filters the saved value of the attendee-registration-gate toggle.
+				 *
+				 * Defaults to off; this codebase has no registration-gate
+				 * implementation to run it. An extension may supply a real value.
+				 *
+				 * @param string $value Sanitized value, empty by default.
+				 * @param object $data  Raw posted data.
+				 */
+				'enable_should_register'    => apply_filters( 'goodmeet_should_register_setting_save', '', $data ),
+				/**
+				 * Filters the saved value of the recurring-meeting toggle.
+				 *
+				 * Defaults to off; this codebase has no recurrence engine to run
+				 * it. An extension may supply a real value.
+				 *
+				 * @param string $value Sanitized value, empty by default.
+				 * @param object $data  Raw posted data.
+				 */
+				'enable_recurring_meeting'  => apply_filters( 'goodmeet_recurring_meeting_setting_save', '', $data ),
+				'allow_vendor_own_calendar' => isset( $data->allow_vendor_own_calendar ) ? ( $data->allow_vendor_own_calendar ? '1' : '0' ) : '0',
 			);
 
 			return $sanitized_data;
@@ -370,7 +390,7 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		}
 
 		/**
-		 * Get access control settings (Pro feature, admin only).
+		 * Get access control settings.
 		 *
 		 * @return \WP_REST_Response|\WP_Error
 		 */
@@ -380,7 +400,7 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		}
 
 		/**
-		 * Save access control settings. Pro-gated; non-Pro requests strip fields.
+		 * Save access control settings.
 		 *
 		 * @param \WP_REST_Request $request Request object.
 		 * @return \WP_REST_Response|\WP_Error
@@ -388,28 +408,20 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 		public function save_access_control_settings( $request ) {
 			$data = json_decode( $request->get_body() );
 
+			$sanitized = $this->sanitize_access_control_settings( $data );
+
 			/**
 			 * Filters the sanitized access-control settings before save.
 			 *
-			 * Free has no callback registered, so this stays `null` and the
-			 * request is rejected with `pro_required` (unchanged behavior).
-			 * goodmeet-pro registers a callback that validates and returns
-			 * the sanitized settings array.
+			 * Free always produces a fully sanitized/validated settings array by
+			 * default (see sanitize_access_control_settings()). This filter exists
+			 * only as an extension point for additional validation tiers.
 			 *
-			 * @param array|null        $sanitized Sanitized settings, or null to reject.
+			 * @param array             $sanitized Sanitized settings.
 			 * @param object            $data      Raw posted data.
 			 * @param Goodmeet_Settings $controller REST controller instance.
 			 */
-			$sanitized = apply_filters( 'goodmeet_access_control_settings_save', null, $data, $this );
-
-			if ( null === $sanitized ) {
-				return rest_ensure_response(
-					array(
-						'access_control_settings_saved' => false,
-						'reason'                        => 'pro_required',
-					)
-				);
-			}
+			$sanitized = apply_filters( 'goodmeet_access_control_settings_save', $sanitized, $data, $this );
 
 			if ( is_wp_error( $sanitized ) ) {
 				return $sanitized;
@@ -422,6 +434,56 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 					'access_control_settings_saved' => true,
 					'access_control_settings'       => $sanitized,
 				)
+			);
+		}
+
+		/**
+		 * Validate and sanitize global access-control settings before save.
+		 *
+		 * @param object $data Raw posted data.
+		 * @return array Sanitized settings.
+		 */
+		private function sanitize_access_control_settings( $data ) {
+			$valid_roles = array_keys( wp_roles()->get_names() );
+
+			$visibility_allowed = array( 'public', 'logged_in', 'role_based' );
+			$meeting_visibility = isset( $data->meeting_visibility ) ? sanitize_text_field( $data->meeting_visibility ) : 'public';
+			if ( ! in_array( $meeting_visibility, $visibility_allowed, true ) ) {
+				$meeting_visibility = 'public';
+			}
+
+			$visibility_roles_raw = isset( $data->visibility_roles ) && is_array( $data->visibility_roles ) ? $data->visibility_roles : array();
+			$visibility_roles     = array_values(
+				array_intersect(
+					array_map( 'sanitize_text_field', $visibility_roles_raw ),
+					$valid_roles
+				)
+			);
+
+			$default_cohost_users_raw = isset( $data->default_cohost_users ) && is_array( $data->default_cohost_users ) ? $data->default_cohost_users : array();
+			$default_cohost_users     = array();
+			foreach ( $default_cohost_users_raw as $uid ) {
+				$uid = (int) $uid;
+				if ( $uid > 0 && get_userdata( $uid ) ) {
+					$default_cohost_users[] = $uid;
+				}
+			}
+
+			$default_cohost_emails_raw = isset( $data->default_cohost_emails ) && is_array( $data->default_cohost_emails ) ? $data->default_cohost_emails : array();
+			$default_cohost_emails     = array();
+			foreach ( $default_cohost_emails_raw as $email ) {
+				$email = sanitize_email( $email );
+				if ( $email && is_email( $email ) ) {
+					$default_cohost_emails[] = strtolower( $email );
+				}
+			}
+			$default_cohost_emails = array_values( array_unique( $default_cohost_emails ) );
+
+			return array(
+				'meeting_visibility'    => $meeting_visibility,
+				'visibility_roles'      => $visibility_roles,
+				'default_cohost_users'  => array_values( array_unique( $default_cohost_users ) ),
+				'default_cohost_emails' => $default_cohost_emails,
 			);
 		}
 

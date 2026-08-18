@@ -21,7 +21,7 @@ $goodmeet_hide_header_footer   = isset( $goodmeet_options['hide_header_footer'] 
 $goodmeet_thumbnail_html       = get_the_post_thumbnail( get_the_ID() );
 $goodmeet_is_header            = true;
 
-// Access control gate (Pro feature; defaults to public for free / unset).
+// Access control gate; defaults to public when unset.
 $goodmeet_visibility_check = goodmeet_check_meeting_visibility( get_the_ID(), get_current_user_id() );
 
 if ( ! $goodmeet_visibility_check['allowed'] ) {
