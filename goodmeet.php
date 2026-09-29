@@ -2,14 +2,14 @@
 /**
  * Plugin Name:      GoodMeet
  * Description:      Google Meet Integration for WordPress.
- * Version:          1.2.5
+ * Version:          2.0.0
  * Author:           Sovlix
  * Author URI:       https://sovlix.com/
  * License:          GPL-2.0+
  * License URI:      http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:      goodmeet
  * Requires at least: 5.0
- * Tested up to:     7.0
+ * Tested up to:     7.1
  *
  * @package SOVLIX\GOODMEET
  */
@@ -60,7 +60,9 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 					),
 					'menu'                => array(
 						'slug'       => 'goodmeet',
-						'first-path' => 'admin.php?page=goodmeet-settings',
+						// Where a new install lands: the post-activation redirect, run by Freemius
+						// once its opt-in is resolved, so the Get Started submenu already exists.
+						'first-path' => 'admin.php?page=goodmeet-get-started',
 						'support'    => false,
 						'contact'    => false,
 						'network'    => true,
@@ -80,7 +82,7 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 }
 
 if ( ! defined( 'GOODMEET_VERSION' ) ) {
-	define( 'GOODMEET_VERSION', '1.2.5' );
+	define( 'GOODMEET_VERSION', '2.0.0' );
 	define( 'GOODMEET_FILE', __FILE__ );
 	define( 'GOODMEET_PATH', dirname( GOODMEET_FILE ) );
 	define( 'GOODMEET_INCLUDES', GOODMEET_PATH . '/includes' );

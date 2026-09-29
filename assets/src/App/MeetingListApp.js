@@ -155,7 +155,10 @@ function MeetingListApp({ meeting_type }) {
                         </div>
                     ) : (
                         <div className="empty-meeting-wrapper">
-                            { platform === "zoom" && meeting_type == 1 ? ( <h1>{__('No webinar available.', 'goodmeet')}</h1>) : (<h1>{__('No meetings available.', 'goodmeet')}</h1>) }
+                            { /* `platform` was never defined here (a Zoom leftover), so an
+                                 empty list threw and the shortcode rendered nothing.
+                                 GoodMeet has no webinars. */ }
+                            <h1>{__('No meetings available.', 'goodmeet')}</h1>
                             
                         </div>
                     )}

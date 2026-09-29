@@ -1,12 +1,12 @@
 // MhInput.js
-import React from 'react';
-const { __ } = wp.i18n;
 import { useGoodmeetAdmin } from "../../../App/GoodmeetAdminContext";
+import { langString } from '../../../Helpers';
+import MhProBadge from '../MhProBadge';
 
-const MhInput = ({ label, description, type, value, onChange, name, required, maxLength, disabled, isLocked }) => {
+const MhInput = ({ label, description, hint, placeholder, type, value, onChange, name, required, maxLength, disabled, isLocked, isNew = false }) => {
   const { openProModal } = useGoodmeetAdmin();
   return (
-    <div className="goodmeet-form-group">
+    <div className="gmt-form-group">
       <label>
         {label}
         <small className="description">
@@ -15,8 +15,9 @@ const MhInput = ({ label, description, type, value, onChange, name, required, ma
       </label>
       <div className="input-wrapper">
         <input
+          placeholder={placeholder}
           type={type}
-          className={`form-control ${isLocked ? 'goodmeet_locked' : ''}`}
+          className={`form-control ${isLocked ? 'gmt-locked' : ''}`}
           name={name}
           value={value}
           {...(required === "yes" && { required: true })}
@@ -30,9 +31,10 @@ const MhInput = ({ label, description, type, value, onChange, name, required, ma
          disabled={disabled} // Apply the disabled prop here
         />
   
-        { disabled && ( <div className="goodmeet-disabled" onClick={openProModal}></div>)}
+        { disabled && ( <div className="goodmeet_disabled" onClick={openProModal}></div>)}
        
-        {isLocked ? (<span className="goodmeet-pi-tag input-pro" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}
+        {isLocked && <MhProBadge onClick={openProModal} className="input-pro" />}
+        {isNew && <span className="gmt-new-tag" style={{ marginLeft: isLocked ? '10px' : '0px' }}>{langString('new')}</span>}
     
       </div>
     </div>

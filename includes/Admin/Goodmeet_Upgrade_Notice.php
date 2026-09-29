@@ -92,10 +92,12 @@ if ( ! class_exists( 'Goodmeet_Upgrade_Notice' ) ) {
 		public static function handle_dismiss() {
 			if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'goodmeet_dismiss_upgrade_notice' ) ) {
 				wp_send_json_error( array( 'message' => 'Invalid nonce' ) );
+				return;
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( array( 'message' => 'Insufficient permissions' ) );
+				return;
 			}
 
 			update_user_meta( get_current_user_id(), self::DISMISS_META_KEY, time() );

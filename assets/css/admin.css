@@ -1,3 +1,39 @@
+/*
+ * The page gutter, for every GoodMeet admin screen.
+ *
+ * One number, read by .gmt-am, .gmt-am-header, the platform screen and the
+ * wizard, each with a 24px fallback. Stepped rather than fluid, so screens
+ * read side by side agree on the column edge at every window size.
+ *
+ * Scoped to GoodMeet's own screens. MeetingHub sets its equivalent on #wpwrap
+ * for the whole of wp-admin; this plugin has no business widening anyone
+ * else's page, so it keys off the body classes WordPress gives its screens:
+ * toplevel_page_goodmeet and goodmeet_page_*.
+ */
+body[class*="page_goodmeet"] #wpwrap {
+	--gmt-page-gutter: 32px;
+}
+
+/*
+ * The right gutter wp-admin does not give. #wpcontent pads 20px on the left
+ * and nothing on the right, so a centred column sits visibly off-centre.
+ */
+body[class*="page_goodmeet"] #wpbody-content {
+	box-sizing: border-box;
+	padding-right: 20px;
+}
+
+@media ( min-width: 1600px ) {
+	body[class*="page_goodmeet"] #wpwrap { --gmt-page-gutter: 40px; }
+}
+
+@media ( max-width: 1200px ) {
+	body[class*="page_goodmeet"] #wpwrap { --gmt-page-gutter: 24px; }
+}
+
+@media ( max-width: 782px ) {
+	body[class*="page_goodmeet"] #wpwrap { --gmt-page-gutter: 16px; }
+}
 
 /* Get in touch section */
 .goodmeet-container {

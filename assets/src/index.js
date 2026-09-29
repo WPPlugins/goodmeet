@@ -2,10 +2,17 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import DashboardApp from './App/DashboardApp';
 import SettingsApp from './App/SettingsApp';
-import AddonApp from './App/AddonApp';
+import FrontendMeetingsApp from './App/FrontendMeetingsApp';
 import IntegrationApp from './App/IntegrationApp';
 import { GoodmeetAdminProvider } from './App/GoodmeetAdminContext';
 import GetProModal from './components/common/GetProModal';
+
+/*
+ * Tailwind, for the revamped screens. Scoped behind `.gmt-tw` by
+ * tailwind.config.js, so loading it on every admin screen cannot reach
+ * wp-admin's chrome or the screens still written in SCSS.
+ */
+import './scss/tailwind.scss';
 
 document.addEventListener(
 	'DOMContentLoaded', function () {
@@ -15,7 +22,7 @@ document.addEventListener(
 		var rootElementWcfmDashboard    = document.getElementById('goodmeet_wcfm_dasboard');
 		var rootMultivendorXDashboard   = document.getElementById('goodmeet_multivendorX_dasboard');
 		const rootElementSettings       = document.getElementById('goodmeet_admin_settings');
-		const rootElementAddons         = document.getElementById('goodmeet_addons');
+		const rootFrontendMeetings      = document.getElementById('goodmeet_frontend_meetings');
 		const rootElementIntegrations   = document.getElementById('goodmeet_integrations');
 		const rootFrontendMeeting       = document.getElementById('goodmeet_frontend_meeting');
 
@@ -65,13 +72,14 @@ document.addEventListener(
 		}
 
 		
-		if (rootElementAddons) {
-			const addonsRoot = createRoot(rootElementAddons);
-			addonsRoot.render(
+		// The admin screen. Not to be confused with goodmeet_frontend_meeting,
+		// which is GoodMeet Pro's form on the public page.
+		if (rootFrontendMeetings) {
+			const frontendMeetingsRoot = createRoot(rootFrontendMeetings);
+			frontendMeetingsRoot.render(
 				<HashRouter>
 					<GoodmeetAdminProvider>
-						<AddonApp />
-						<GetProModal />
+						<FrontendMeetingsApp />
 					</GoodmeetAdminProvider>
 				</HashRouter>
 			);

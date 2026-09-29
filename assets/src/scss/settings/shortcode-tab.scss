@@ -1,97 +1,683 @@
 @import '../mixins';
+@import 'tw';
 
-.shortcodes-tab {
-    h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
+/*
+ * The Shortcodes tab on the five platform screens.
+ *
+ * It already sits inside `.form-wrapper`, the white 22px panel every other tab
+ * uses, so nothing here draws a card of its own. What it replaced did: a grey
+ * bordered card, a gradient bordered block inside it and a yellow bordered block
+ * under that, three nested boxes deep before the line you came to copy. The row
+ * holding that line is now the only box on the screen, and the parameters that
+ * explain it are folded away until asked for.
+ *
+ * Same tokens as the platform grid and the rest of the detail screens: -0.01em
+ * tracking, hairlines at 6-7% black, 999px capsules, #085DF2 for anything that
+ * acts.
+ */
+
+/* Mapped onto Tailwind's scale, so this screen agrees with the rest. */
+$sc-ink: $slate-900;      /* 17.85:1 on white. */
+$sc-muted: $slate-500;    /* 4.76:1 on white. */
+$sc-hairline: $ring;
+$sc-ground: #fff;
+$sc-link: $blue-600;      /* 5.17:1 on white. */
+$sc-link-deep: $blue-700;
+
+.gmt-sc {
+    box-sizing: border-box;
+    max-width: 100%;
+
+    /*
+     * Top is the target outright: the heading's line box starts on the padding
+     * edge, so 18 in gives 18 of ink.
+     *
+     * Bottom subtracts the 5px the last row's Parameters chip already carries
+     * below its own text. Measured before this: 11px, against 22 on the two
+     * settings tabs - the card looked like it had been cut off.
+     */
+    padding: $card-ink-top 0 ($card-ink-bottom - 5px);
+    border-radius: $radius-panel;
+    background: #fff;
+    box-shadow: $panel-shadow;
+    font-family: $font-sans;
+    color: $sc-ink;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
     }
-  
-    p {
-      font-size: 14px;
-      margin-bottom: 20px;
+
+    /* ------------------------------------------------------------- header -- */
+
+    .gmt-sc__head {
+        margin-bottom: 16px;
+        padding: 0 22px;
     }
-  
-    .shortcodes-list{
-        width: 60%;
-        .shortcode-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-            margin-top: 20px;
-        
-            h3 {
-              font-size: 18px;
-              margin: 0;
+
+    /*
+     * The same 15/600 every other section heading on these tabs uses.
+     *
+     * At 17/700 this was the only title on the four screens that shouted, so
+     * moving between tabs the reader got a heading that changed rank without
+     * anything changing rank underneath it.
+     */
+    .gmt-sc__title {
+        margin: 0 0 3px;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: $text-base-lh;
+        letter-spacing: -0.01em;
+        color: $sc-ink;
+    }
+
+    .gmt-sc__intro {
+        max-width: 72ch; /* Around 70 characters, where a line stops being easy to track. */
+        margin: 0;
+
+        /* 13px, the size every other section summary uses. 13.5 was a step
+           nothing else on these screens had. */
+        font-size: 13px;
+        line-height: 19px;
+        letter-spacing: 0;
+        color: $sc-muted;
+    }
+
+    /* --------------------------------------------------------------- list -- */
+
+    /*
+     * A list, because that is what it is. Rows are separated by a hairline
+     * rather than boxed: with the code row already carrying an edge, a box
+     * around each item put two borders 14px apart.
+     */
+    .gmt-sc__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid $sc-hairline;
+    }
+
+    .gmt-sc-item {
+        margin: 0;
+        padding: 14px 22px;
+        border-bottom: 1px solid $sc-hairline;
+
+        /*
+         * No tint on the row itself.
+         *
+         * The row and the code surface inside it were both answering the
+         * pointer, which is two things lighting up for one intention. The
+         * surface is the one worth pointing at - it is what the button takes -
+         * so the row keeps still and lets it.
+         */
+
+        /*
+         * The last row keeps its space but drops its rule. With it, the list
+         * closed on a hairline sitting 26px above the panel's own edge, which
+         * reads as a divider with nothing under it.
+         */
+        &:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+    }
+
+    /*
+     * One rank below the card's own heading.
+     *
+     * This was 15/600 in the card's darkest ink - the identical declaration to
+     * .gmt-sc__title above it, so "Shortcodes" and "Zoom Meeting List" were
+     * the same voice and the list read as a flat run of headings with no
+     * telling which one owned the others.
+     *
+     * It became identical when the card title came down from 17/700 to join the
+     * scale the other three tabs use; the size that had been doing the ranking
+     * went with it, and nothing took over. Size and ink both step down now, the
+     * way the section title and the setting label do on Configuration.
+     */
+    .gmt-sc-item__title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 0 8px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        letter-spacing: -0.005em;
+        color: $slate-800; /* 12.6:1 - a step back from the card's own ink. */
+    }
+
+    /*
+     * Not a flex row. As one, the info button was a flex item beside the whole
+     * sentence, so on any description that wrapped it was pushed onto a line of
+     * its own, floating under the text it belongs to. Inline flow keeps it
+     * against the last word, which is where a footnote mark goes.
+     */
+    .gmt-sc-item__desc {
+        max-width: 68ch;
+        margin: 0 0 12px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        letter-spacing: -0.01em;
+        color: $sc-muted;
+    }
+
+    /* --------------------------------------------------------------- info -- */
+
+    /*
+     * The tooltip trigger. It was a dashicon anchor with no href, which no
+     * keyboard could reach; this is a real button, and the 20px circle is the
+     * smallest thing on the screen that still reads as pressable next to 13.5px
+     * text. It is not a primary control - the sentence beside it already says
+     * what the shortcode does - so it is not padded out to 44px.
+     */
+    .gmt-sc-info {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin-left: 5px;
+        padding: 0;
+        vertical-align: -3px;
+        border: 1px solid rgba(8, 93, 242, 0.28);
+        border-radius: 50%;
+        background: transparent;
+        color: $sc-link;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 11px;
+        font-style: italic;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+
+        span {
+            /* The serif "i" hangs a pixel low in its own line box. */
+            transform: translateY(-0.5px);
+        }
+
+        &:hover {
+            border-color: $sc-link;
+            background: #E8F0FE;
+            color: $sc-link-deep;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $sc-link;
+            outline-offset: 2px;
+        }
+    }
+
+    /* --------------------------------------------------------------- code -- */
+
+/*
+     * The row: name and line on the left, the one control on the right - the
+     * same shape a settings row has, for the same reason. The eye reads down a
+     * column of names and every control sits on one edge.
+     */
+    .gmt-sc-item__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 10px;
+    }
+
+    /* The words. Capped so a long description wraps against the button rather
+       than running under it. */
+    .gmt-sc-item__name {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .gmt-sc-item__desc {
+        margin: 3px 0 0;
+        color: $sc-muted;
+        font-size: 12.5px;
+        line-height: 18px;
+    }
+
+    /*
+     * One surface. The code used to sit inside a bordered, tinted box that also
+     * held the Copy button - a box, inside a row, inside a card: three edges
+     * deep for one line of text. The tint alone says "code"; the ring was
+     * saying it twice.
+     */
+    /*
+     * One surface holding the code and its button.
+     *
+     * The ring only appears under the pointer. At rest the tint is enough to
+     * say "code"; on hover the row has to say "and this is the bit you take",
+     * which a static border cannot do because it is always on.
+     */
+    .gmt-sc-code {
+        /*
+         * Twice the control width, from the same token.
+         *
+         * It ran the row's full 916px, which put it in a size class nothing
+         * else on these four tabs uses - a select is 340 and a field is 340.
+         * Two of those is wide enough to hold both free shortcodes on one line
+         * and to wrap the long Pro ones into a block instead of a stripe.
+         */
+        max-width: calc(var(--gmt-control-w) * 2);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 8px 8px 12px;
+        border-radius: $rounded-lg;
+
+        /* Not $sc-ground - that token is #fff, so the code was sitting on the
+           card with nothing to say it was code until a pointer arrived. */
+        background: $slate-50;
+        box-shadow: inset 0 0 0 1px transparent;
+        transition: box-shadow $dur $ease, background-color $dur $ease;
+    }
+
+    .gmt-sc-item:hover .gmt-sc-code {
+        background: $slate-100;
+        box-shadow: inset 0 0 0 1px $slate-300;
+    }
+
+    .gmt-sc-code__text {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        white-space: pre-wrap;
+        word-break: break-word;
+        /*
+         * No pink. The colour was doing the work monospace already does, and at
+         * #D63384 on a grey ground it was the loudest thing on a page whose
+         * loudest thing should be the button.
+         */
+        color: $slate-700; /* 10.31:1 on white. */
+        font-family: $font-mono;
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.6;
+        letter-spacing: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    /* --------------------------------------------------------------- copy -- */
+
+    /*
+     * Copy is the only reason this screen exists, so it is the only filled
+     * control on it. Same capsule the platform cards use for Connect.
+     */
+    .gmt-sc-copy,
+    .gmt-sc-unlock {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: none;
+        min-width: 96px;
+        min-height: 34px;
+        padding: 8px 15px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+
+        svg {
+            flex: none;
+            width: 15px;
+            height: 15px;
+            margin-left: -3px;
+        }
+    }
+
+    .gmt-sc-copy {
+        background: $blue-50;
+        border-color: transparent;
+        color: $blue-700; /* 6.09:1 on blue-50. */
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.16);
+
+        &:hover {
+            background: $blue-100;
+            color: $blue-800;
+            box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.3);
+        }
+
+        &:active {
+            background: $blue-200;
+        }
+
+        &:focus-visible {
+            @include tw-ring-focus;
+        }
+    }
+
+    /*
+     * Copied. Green, and a tick instead of the two sheets, because a label that
+     * only changes its word is missed by anyone whose eye is on the line they
+     * just copied rather than on the button they just pressed.
+     */
+    .gmt-sc-copy.is-done,
+    .gmt-sc-copy.is-done:hover,
+    .gmt-sc-copy.is-done:active {
+        background: $emerald-50;
+        border-color: transparent;
+        color: $emerald-700; /* 5.24:1 on emerald-50. */
+        box-shadow: inset 0 0 0 1px rgba(4, 120, 87, 0.2);
+    }
+
+    /* ------------------------------------------------------------- locked -- */
+
+    /*
+     * A locked shortcode.
+     *
+     * The overlay this replaces only appeared on hover, so on a first visit the
+     * line looked copyable, the button looked live, and the lock was reachable
+     * only by chance and never by keyboard. Here the code is dimmed, the copy
+     * button is replaced by the upgrade one, and the row says what it is before
+     * anybody points at it.
+     */
+    /*
+     * A locked row: a blurred stand-in, with the way in drawn on top of it.
+     *
+     * Three shapes came before this one. A lock overlay that only appeared on
+     * hover, so on a first visit the line looked copyable and the lock was
+     * reachable by chance and never by keyboard. Then the real code dimmed to
+     * 4.93:1 with its selection killed - readable, unselectable, and still a
+     * complete working shortcode sitting beside a button saying you cannot have
+     * it. Then no code at all, which was honest but sold nothing: the row went
+     * quiet at exactly the moment it had something to offer.
+     *
+     * The blur works here because of what is behind it. Blurring the real line
+     * only hides a dead end; blurring a stand-in makes the block a picture of
+     * what Pro gives you, and the button on top is then the obvious next move
+     * rather than a consolation beside it. The row also keeps its rhythm - same
+     * surface, same height, same place on the page as the rows above it.
+     */
+    .gmt-sc-code.is-locked {
+        position: relative;
+
+        /* No pointer response: the surface is not the thing you press here, the
+           button on top of it is. */
+        background: $slate-50;
+        cursor: default;
+    }
+
+    .gmt-sc-item:hover .gmt-sc-code.is-locked {
+        background: $slate-50;
+        box-shadow: inset 0 0 0 1px transparent;
+    }
+
+    /*
+     * Enough blur to be unreadable, not so much that it stops reading as code.
+     *
+     * Measured at 12.5px mono: below about 3px the longer words resolve if you
+     * lean in, which invites exactly the squinting-and-retyping this replaces.
+     * At 3.5px the line keeps its word rhythm and its indentation and gives up
+     * its letters, which is the whole trick - the eye still says "shortcode".
+     */
+    .gmt-sc-code.is-locked .gmt-sc-code__text {
+        filter: blur(3.5px);
+        opacity: 0.55;
+        user-select: none;
+
+        /* Two lines of it at most, so a six-parameter stand-in cannot grow the
+           locked row taller than the real ones above it. */
+        max-height: 40px;
+        overflow: hidden;
+    }
+
+    /*
+     * The one control on the row, centred on what it unlocks.
+     *
+     * Centred rather than parked at the right edge, because it is not a control
+     * that belongs to the line - it is the reason the line is blurred, and the
+     * middle is where the eye lands when it stops trying to read.
+     */
+    .gmt-sc-lockover {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        /*
+         * A scrim, so the button's own contrast never depends on which
+         * characters happen to smear underneath it. The pill measures 6.84:1 on
+         * its amber ground and it keeps that number here.
+         */
+        background: rgba(255, 255, 255, 0.45);
+        border-radius: $rounded-lg;
+    }
+
+    .gmt-sc-lockover .gmt-sc-unlock {
+        box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.2), 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .gmt-sc-lockover .gmt-sc-unlock:hover {
+        box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.36), 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    @media ( prefers-reduced-transparency: reduce ) {
+
+        .gmt-sc-lockover {
+            background: rgba(255, 255, 255, 0.72);
+        }
+    }
+
+    .gmt-sc-unlock {
+        background: $amber-50;
+        border-color: transparent;
+        color: $amber-800; /* 7.63:1 on amber-50. */
+        box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.2);
+
+        &:hover {
+            background: $amber-100;
+            color: $amber-800;
+            box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.36);
+        }
+
+        &:active {
+            background: #FDE68A;
+        }
+
+        &:focus-visible {
+            @include tw-ring-focus($amber-700);
+        }
+    }
+
+    /* --------------------------------------------------------- parameters -- */
+
+    /*
+     * Attached to the code, not floating after it.
+     *
+     * These are that shortcode's own attributes, so the panel sits close under
+     * it and, once open, hangs off a rule down its left - the shape of a note
+     * about the thing above rather than a third item in the row.
+     */
+    .gmt-sc-params {
+        margin-top: 6px;
+    }
+
+    .gmt-sc-params__summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px 5px 8px;
+        border-radius: 8px;
+        color: $sc-muted;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        list-style: none;
+        transition: background-color 0.18s ease, color 0.18s ease;
+
+        /* Safari draws its own triangle unless this is said in its own dialect. */
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::marker {
+            content: '';
+        }
+
+        svg {
+            flex: none;
+            width: 14px;
+            height: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        &:hover {
+            background: #F0F0F3;
+            color: $sc-ink;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $sc-link;
+            outline-offset: 2px;
+        }
+    }
+
+    .gmt-sc-params[open] .gmt-sc-params__summary svg {
+        transform: rotate(90deg);
+    }
+
+    .gmt-sc-params__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #EBEBEF;
+        color: #5A5A60; /* 6.28:1 on the chip. */
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    /*
+     * The parameters themselves. A yellow bordered panel used to hold white
+     * bordered rows inside it - two frames around one sentence. A plain
+     * definition list on the page reads faster and weighs nothing.
+     */
+    .gmt-sc-params__list {
+        margin: 6px 0 2px 10px;
+        padding: 2px 0 2px 16px;
+        border-left: 2px solid $sc-hairline;
+    }
+
+    /*
+     * The attribute name, drawn the way it appears in the shortcode above.
+     * Mono and tinted, so the eye can match "available" here to available=
+     * up there without reading either.
+     */
+    .gmt-sc-params__row dt code {
+        padding: 1px 6px;
+        border-radius: $rounded-md;
+        background: $sc-ground;
+        color: $slate-700; /* 10.31:1. */
+        font-family: $font-mono;
+        font-size: 11px;
+    }
+
+    .gmt-sc-params__row {
+        display: grid;
+        grid-template-columns: minmax(88px, max-content) 1fr;
+        gap: 4px 14px;
+        padding: 7px 0;
+
+        + .gmt-sc-params__row {
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        dt {
+            margin: 0;
+
+            code {
+                display: inline-block;
+                padding: 2px 7px;
+                border-radius: 6px;
+                background: #F0F0F3;
+                color: #35353A; /* 9.20:1 on the chip. */
+                font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+                font-size: 11px;
+                font-weight: 600;
+                line-height: 1.5;
             }
-        
-            p {
-              font-size: 14px;
-              margin: 0;
-              margin-top: 5px;
-            }
-        
-            .copy-shortcode-btn {
-              padding: 8px 12px;
-              font-size: 14px;
-              color: #ffffff;
-              background-color: #00724A;
-              border: none;
-              border-radius: 8px;
-              cursor: pointer;
-              display: flex;
-              align-items: center;
-              width: 149px;
-              justify-content: center;
+        }
 
-              i{
-                font-size: 16px;
-                margin-right: 5px;
-                line-height: 1.4;
-              }
-        
-              &:hover {
-                background-color: #003B28;
-              }
-        
-            }
-          }
-
+        dd {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.55;
+            letter-spacing: -0.01em;
+            color: $sc-muted;
+        }
     }
 
-    @include respond-to('large') {
-      .shortcodes-list{
-        width: 70%;
-      }
-    }
-
-    @include respond-to('medium') {
-      .shortcodes-list{
-        width: 80%;
-      }
-    }
+    /* --------------------------------------------------------- responsive -- */
 
     @include respond-to('small') {
-      .shortcodes-list{
-        width: 90%;
-      }
+
+        .gmt-sc-copy,
+        .gmt-sc-unlock {
+            width: 100%;
+            /* 44px on touch, where the pointer is a fingertip. */
+            min-height: 44px;
+        }
+
+        .gmt-sc-params__row {
+            grid-template-columns: 1fr;
+            gap: 5px;
+        }
     }
 
     @include respond-to('xsmall') {
-      .shortcodes-list{
-        width: 100%;
-        .shortcode-item{
-          display: block;
-          .right-content{
-            margin-top: 10px;
-          }
-        }
-      }
-    }
-  
 
-  }
-  
+        /* Nothing: the title is 15px at every width now, like the section
+           headings on the other three tabs. This override predated that and
+           would have quietly restored 19px on a phone. */
+
+        .gmt-sc-code__text {
+            font-size: 12.5px;
+        }
+    }
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+
+    .gmt-sc * {
+        transition: none !important;
+    }
+}
+
+/*
+ * Phones: code above, Copy below.
+ *
+ * Side by side, the Copy button kept its width and the code was squeezed to one
+ * character per line - a shortcode printed vertically.
+ */
+@media ( max-width: 600px ) {
+
+    .gmt-sc .gmt-sc-code {
+        flex-wrap: wrap;
+    }
+
+    .gmt-sc .gmt-sc-code__text {
+        flex: 1 1 100%;
+        overflow-wrap: anywhere;
+    }
+}

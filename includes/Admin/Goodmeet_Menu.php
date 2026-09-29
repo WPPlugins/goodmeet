@@ -32,6 +32,7 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 		 */
 		public function __construct() {
 			add_action( 'admin_menu', array( $this, 'add_goodmeet_admin_menu' ) );
+			add_action( 'init', array( $this, 'redirect_legacy_slug' ) );
 		}
 
 		/**
@@ -85,11 +86,11 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 
 			add_submenu_page(
 				$parent_slug,
-				__( 'Add-ons', 'goodmeet' ),
-				__( 'Add-ons', 'goodmeet' ),
+				__( 'Frontend Meetings', 'goodmeet' ),
+				__( 'Frontend Meetings', 'goodmeet' ),
 				'manage_options',
-				'goodmeet-addons',
-				array( $this, 'addon_page_content' )
+				'goodmeet-frontend-meetings',
+				array( $this, 'frontend_meetings_page_content' )
 			);
 
 			add_submenu_page(
@@ -99,6 +100,16 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 				'manage_options',
 				'goodmeet-integrations',
 				array( $this, 'integrations_page_content' )
+			);
+
+			// Get Started, last, set apart by Goodmeet_Get_Started::enqueue_menu_accent_style().
+			add_submenu_page(
+				$parent_slug,
+				__( 'Get Started', 'goodmeet' ),
+				__( 'Get Started', 'goodmeet' ),
+				'manage_options',
+				'goodmeet-get-started',
+				array( Goodmeet_Get_Started::class, 'render' )
 			);
 		}
 
@@ -125,11 +136,41 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 
 
 		/**
-		 * Render the Addon page content.
+		 * Send retired admin slugs to the screen that replaced them.
+		 *
+		 * Add-ons held two switches: Frontend Meetings, which is now a screen of
+		 * its own, and Multivendor, which is now a card on Integrations. Old
+		 * bookmarks and links in support replies still point at the old slug.
+		 *
+		 * A 302 rather than a 301, so the browser does not cache the mapping and
+		 * the slug can be reused later.
 		 */
-		public function addon_page_content() {
+		public function redirect_legacy_slug() {
+			if ( ! is_admin() || wp_doing_ajax() ) {
+				return;
+			}
+
+			$retired = array(
+				'goodmeet-addons' => 'goodmeet-frontend-meetings',
+			);
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page-slug check, no state change.
+			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+			if ( ! isset( $retired[ $page ] ) || ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+
+			wp_safe_redirect( admin_url( 'admin.php?page=' . $retired[ $page ] ), 302 );
+			exit;
+		}
+
+		/**
+		 * Render the Frontend Meetings page content.
+		 */
+		public function frontend_meetings_page_content() {
 			?>
-				<div id="goodmeet_addons" class="goodmeet-admin-dasboard-bg">
+				<div id="goodmeet_frontend_meetings" class="goodmeet-admin-dasboard-bg">
 				</div>
 			<?php
 		}

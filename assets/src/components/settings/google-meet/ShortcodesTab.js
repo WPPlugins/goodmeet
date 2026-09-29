@@ -1,55 +1,24 @@
-import React, { useState } from "react";
-const { __ } = wp.i18n;
-import '../../../scss/settings/shortcode-tab.scss';
+import React from 'react';
+import { langString } from '../../../Helpers';
+import ShortcodeList from '../shortcodes/ShortcodeList';
 
+/*
+ * No `parameters` on this row, on purpose.
+ *
+ * MeetingHub documents an `available="true"` attribute for its equivalent
+ * shortcode. GoodMeet's `goodmeet-google-meeting-list` takes no attributes at
+ * all - the renderer in Goodmeet_Shortcodes prints a mount point and nothing
+ * else - so listing one here would teach people to type something that does
+ * nothing. ShortcodeList hides the Parameters disclosure when there are none.
+ */
 const shortcodes = [
-  { title: "Google Meeting List", description: "Embed a list of upcoming Google meetings", code: "[goodmeet-google-meeting-list]" },
+	{
+		title: langString( 'google_meeting_list' ),
+		description: langString( 'embed_meeting_list' ),
+		code: '[goodmeet-google-meeting-list]',
+	},
 ];
 
-const ShortcodesTab = () => {
-  const [copiedIndex, setCopiedIndex] = useState(null);
-
-  const handleCopyShortcode = (shortcode, index) => {
-    const tempTextArea = document.createElement('textarea');
-    tempTextArea.value = shortcode;
-    document.body.appendChild(tempTextArea);
-
-    tempTextArea.select();
-    document.execCommand('copy');
-
-    document.body.removeChild(tempTextArea);
-
-    setCopiedIndex(index);
-
-    // Reset copy status after a short delay
-    setTimeout(() => setCopiedIndex(null), 1500);
-  };
-
-  return (
-    <div className="shortcodes-tab">
-      <h2>{__('Shortcodes', 'goodmeet')}</h2>
-      <p>{__('Use these shortcodes to embed various functionalities into your pages with Elementor or Gutenberg', 'goodmeet')}</p>
-      <div className="shortcodes-list">
-        {shortcodes.map((shortcode, index) => (
-          <div key={index} className="shortcode-item">
-            <div className="left-content">
-              <h3>{__(shortcode.title, 'goodmeet')}</h3>
-              <p>{__(shortcode.description, 'goodmeet')}</p>
-            </div>
-            <div className="right-content">
-              <button 
-                onClick={() => handleCopyShortcode(shortcode.code, index)} 
-                className="copy-shortcode-btn"
-              >
-                
-                {copiedIndex === index ? (<span>Copied !</span>) : (<><i className='dashicons dashicons-admin-page'></i> <span>Copy Shortcode</span> </>)}
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+const ShortcodesTab = () => <ShortcodeList items={ shortcodes } />;
 
 export default ShortcodesTab;

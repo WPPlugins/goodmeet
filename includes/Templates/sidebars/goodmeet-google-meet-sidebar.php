@@ -56,7 +56,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="goodmeet-widget-inner">
 				<dl>
 					<dt><?php esc_html_e( 'Topic:', 'goodmeet' ); ?></dt>
-					<dd><?php echo esc_html( the_title() ); ?></dd>
+					<dd><?php echo esc_html( get_the_title() ); ?></dd>
 					<dt><?php esc_html_e( 'Hosted By:', 'goodmeet' ); ?></dt>
 					<dd>
 					<?php

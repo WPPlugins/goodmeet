@@ -1,23 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import "../../scss/settings/tab.scss";
-import Spinner from "../common/Spinner";
-import SettingIcons from "./SettingIcons";
 import ConnectTab from "./google-meet/ConnectTab";
 import ConfigTab from "./google-meet/ConfigTab";
 import ShortcodesTab from "./google-meet/ShortcodesTab";
 import AccessControlTab from "./google-meet/AccessControlTab";
 import { toast } from 'react-toastify';
 import axios from "axios";
+import { langString } from "../../Helpers";
+import MhPlatformScreen from '../common/MhPlatformScreen';
+import useStoredTab from '../common/useStoredTab';
+import { useGoodmeetAdmin } from "../../App/GoodmeetAdminContext";
 const { __ } = wp.i18n;
 
 function GoogleMeetSettings() {
+	const { updateConnectionStatus } = useGoodmeetAdmin();
 	const isVendor  = !! ( goodmeetMeetingsData && goodmeetMeetingsData.is_vendor );
-	const storedTab = localStorage.getItem("goodmeet_google_meet_settings_active_tab");
-	const [activeTab, setActiveTab] = useState(
-		storedTab ? storedTab : "ConnectTab"
-	);
-	
+	const [activeTab, handleTabClick] = useStoredTab("goodmeet_google_meet_settings_active_tab", "ConnectTab");
+
 	const [formData, setFormData] = useState({
 		meeting_timezone: goodmeetMeetingsData.goodmeet_timezone,
 		hide_sidebar: false,
@@ -32,25 +30,38 @@ function GoogleMeetSettings() {
 		allow_vendor_own_calendar: false,
 	});
 
-	const [isLoading, setIsLoading] = useState(false);
+	/*
+	 * True from the first render, not from inside the effect.
+	 *
+	 * The save bar takes its baseline on the first render where loading is
+	 * over, so starting at false hands it the empty defaults above and calls
+	 * them the saved state. Every stored value that differs from a default
+	 * then arrives as an unsaved change nobody made - visible here, because
+	 * Event status defaults to tentative and is usually stored as confirmed.
+	 * It also lets the form paint blank for a frame before the fetch lands.
+	 */
+	const [isLoading, setIsLoading] = useState(true);
 	const [isGoogleLoading, setIsGoogleLoading] = useState(true);
 	const [isSaving, setIsSaving] = useState(false);
-	const [saveButtonText, setSaveButtonText] = useState(__('Save Changes', 'goodmeet'));
-	const [saveButtonClass, setSaveButtonClass] = useState("");
+	/* Bumped when a save lands, so the bar knows to confirm and stand down. */
+	const [savedAt, setSavedAt] = useState(0);
 	const [fileName, setFileName] = useState("");
 	const [isUploading, setIsUploading] = useState(false);
-	const [isCredentialLoaded, setIsCredentialLoaded] = useState(false);
-	const [isPermitted, setIsPermitted] = useState(false);
+	/*
+	 * A marketplace vendor connects their own Google account, not the site's.
+	 *
+	 * GoodMeet Pro injects the vendor's state (vendor_credential_loaded,
+	 * vendor_permitted, vendor_connect_url, vendor_redirect_url) and nonces for
+	 * its own vendor_* ajax actions. The site's actions all require
+	 * manage_options, so reaching them from a vendor dashboard only ever
+	 * returned 403 and "Error fetching data".
+	 */
+	const vendor = isVendor ? goodmeetMeetingsData : null;
+	const [isCredentialLoaded, setIsCredentialLoaded] = useState(vendor ? !! vendor.vendor_credential_loaded : false);
+	const [isPermitted, setIsPermitted] = useState(vendor ? !! vendor.vendor_permitted : false);
 	const [error, setError] = useState(null);
-	const [link, setLink] = useState("");
-	const redirectUrl = goodmeetMeetingsData.google_meet_redirect_url;
-
-	useEffect(() => {
-		// Retrieve active tab from localStorage on component mount
-		if (storedTab) {
-			setActiveTab(storedTab);
-		}
-	}, []);
+	const [link, setLink] = useState(vendor ? vendor.vendor_connect_url || "" : "");
+	const redirectUrl = vendor ? vendor.vendor_redirect_url : goodmeetMeetingsData.google_meet_redirect_url;
 
 	useEffect(() => {
 		const fetchGoogleMeetSettings = async () => {
@@ -62,43 +73,39 @@ function GoogleMeetSettings() {
 			  method: 'GET',
 			});
 
-			if ( isVendor ) {
-				// Vendor: per-vendor settings from REST endpoint.
-				setFormData( ( prev ) => ( {
-					...prev,
-					meeting_timezone:        settingsResponse.meeting_timezone        || prev.meeting_timezone,
-					reminder_time:           settingsResponse.reminder_time           || prev.reminder_time,
-					enable_should_register:  settingsResponse.enable_should_register  ?? prev.enable_should_register,
-					enable_recurring_meeting: settingsResponse.enable_recurring_meeting ?? prev.enable_recurring_meeting,
-					event_status:            settingsResponse.event_status            || prev.event_status,
-				} ) );
-			} else {
-				setFormData({
-				  meeting_timezone: settingsResponse.meeting_timezone || formData.meeting_timezone,
-				  hide_sidebar: settingsResponse.hide_sidebar || formData.hide_sidebar,
-				  hide_header_footer: settingsResponse.hide_header_footer || formData.hide_header_footer,
-				  reminder_time: settingsResponse.reminder_time || formData.reminder_time,
-				  event_status: settingsResponse.event_status || formData.event_status,
-				  send_updates: settingsResponse.send_updates || formData.send_updates,
-				  transparency: settingsResponse.transparency || formData.transparency,
-				  event_visibility: settingsResponse.event_visibility || formData.event_visibility,
-				  enable_should_register: settingsResponse.enable_should_register || formData.enable_should_register,
-				  enable_recurring_meeting: settingsResponse.enable_recurring_meeting || formData.enable_recurring_meeting,
-				  allow_vendor_own_calendar: settingsResponse.allow_vendor_own_calendar !== undefined ? settingsResponse.allow_vendor_own_calendar : formData.allow_vendor_own_calendar,
-				});
-			}
+			setFormData((prev) => ({
+			  ...prev,
+			  meeting_timezone: settingsResponse.meeting_timezone || prev.meeting_timezone,
+			  hide_sidebar: settingsResponse.hide_sidebar || prev.hide_sidebar,
+			  hide_header_footer: settingsResponse.hide_header_footer || prev.hide_header_footer,
+			  reminder_time: settingsResponse.reminder_time || prev.reminder_time,
+			  event_status: settingsResponse.event_status || prev.event_status,
+			  send_updates: settingsResponse.send_updates || prev.send_updates,
+			  transparency: settingsResponse.transparency || prev.transparency,
+			  event_visibility: settingsResponse.event_visibility || prev.event_visibility,
+			  enable_should_register: settingsResponse.enable_should_register || prev.enable_should_register,
+			  enable_recurring_meeting: settingsResponse.enable_recurring_meeting || prev.enable_recurring_meeting,
+			  allow_vendor_own_calendar: settingsResponse.allow_vendor_own_calendar !== undefined ? settingsResponse.allow_vendor_own_calendar : prev.allow_vendor_own_calendar,
+			}));
 		  } catch (error) {
-			console.error('API Error:', error);
+			console.error("API Error:", error);
 		  } finally {
 			setIsLoading(false);
 		  }
 		};
 
 		fetchGoogleMeetSettings();
-	  }, []);
+	}, []);
 
 	// Fetching data
 	useEffect(() => {
+		// The vendor's state arrived with the page; there is nothing to ask for.
+		if (vendor) {
+			updateConnectionStatus('google_meet', vendor.vendor_permitted ? 'connected' : '');
+			setIsGoogleLoading(false);
+			return;
+		}
+
 		const fetchData = async () => {
 			try {
 				setIsGoogleLoading(true);
@@ -132,11 +139,10 @@ function GoogleMeetSettings() {
 						linkFormData
 					);
 					setLink(linkResponse.data.data?.link || "");
-					//setIsGoogleLoading(true);
 				}
 			} catch (err) {
 				console.error("Error fetching data:", err);
-				setError("An error occurred while fetching data.");
+				setError("Error fetching data.");
 			} finally {
 				setIsGoogleLoading(false);
 			}
@@ -150,19 +156,21 @@ function GoogleMeetSettings() {
 				setFileName(file.name);
 				const formData = new FormData();
 				formData.append("credential", file);
-				formData.append("action", "goodmeet_upload_google_meet_credential");
-				formData.append("_ajax_nonce", goodmeetMeetingsData.nonce);
+				formData.append("action", vendor ? "goodmeet_vendor_upload_credential" : "goodmeet_upload_google_meet_credential");
+				formData.append("_ajax_nonce", vendor ? vendor.vendor_upload_nonce : goodmeetMeetingsData.nonce);
 
 				setIsUploading(true);
 				try {
 					const response = await axios.post(goodmeetMeetingsData.ajax_url, formData);
 					if (response.data.success) {
-						if (!link) {
+						// A vendor's link was built from the site's client until now; rebuild it
+						// from the credential they just uploaded.
+						if (!link || vendor) {
 							// Fetch the link after a successful upload
 							try {
 									const linkFormData = new FormData();
-									linkFormData.append("action", "goodmeet_get_link");
-									linkFormData.append("nonce", goodmeetMeetingsData.nonce);
+									linkFormData.append("action", vendor ? "goodmeet_vendor_get_auth_link" : "goodmeet_get_link");
+									linkFormData.append("nonce", vendor ? vendor.vendor_pro_nonce : goodmeetMeetingsData.nonce);
 
 									const linkResponse = await axios.post(
 											goodmeetMeetingsData.ajax_url,
@@ -197,8 +205,8 @@ function GoogleMeetSettings() {
 		try {
 			setIsGoogleLoading(true);
 				const formData = new FormData();
-				formData.append("action", "goodmeet_reset_google_meet_credential");
-				formData.append("nonce", goodmeetMeetingsData.nonce);
+				formData.append("action", vendor ? "goodmeet_vendor_reset_credential" : "goodmeet_reset_google_meet_credential");
+				formData.append("nonce", vendor ? vendor.vendor_reset_nonce : goodmeetMeetingsData.nonce);
 
 				const response = await axios.post(goodmeetMeetingsData.ajax_url, formData);
 
@@ -206,6 +214,15 @@ function GoogleMeetSettings() {
 						setIsCredentialLoaded(false);
 						setIsPermitted(false);
 						setFileName("");
+
+						/*
+						 * Tell the rest of the screen the account is gone.
+						 * The hero's status pill and the connect gate both read
+						 * this, so without it a reset leaves the screen still
+						 * claiming to be connected until the next page load.
+						 */
+						updateConnectionStatus('google_meet', '');
+
 						toast.success(__('Credential reset successfully.', 'goodmeet'));
 				} else {
 						setError("Failed to reset credential. Please try again.");
@@ -216,13 +233,6 @@ function GoogleMeetSettings() {
 		} finally {
 			setIsGoogleLoading(false);
 		}
-	};
-
-
-	const handleTabClick = (tabName) => {
-		setActiveTab(tabName);
-		// Store active tab in localStorage
-		localStorage.setItem("goodmeet_google_meet_settings_active_tab", tabName);
 	};
 
 	const handleSubmit = async (event) => {
@@ -246,13 +256,8 @@ function GoogleMeetSettings() {
 				});
 
 				if ( response && response.vendor_settings_saved ) {
+					setSavedAt( Date.now() );
 					toast.success( __( 'Settings Saved Successfully.', 'goodmeet' ) );
-					setSaveButtonText( __( 'Saved', 'goodmeet' ) );
-					setSaveButtonClass( 'saved' );
-					setTimeout( () => {
-						setSaveButtonText( __( 'Save Changes', 'goodmeet' ) );
-						setSaveButtonClass( '' );
-					}, 2000 );
 				} else {
 					toast.error( __( 'Failed to Update Settings !', 'goodmeet' ) );
 				}
@@ -279,13 +284,8 @@ function GoogleMeetSettings() {
 				});
 
 				if (response && response.google_meet_settings_saved) {
+					setSavedAt( Date.now() );
 					toast.success(__('Settings Saved Successfully.', 'goodmeet'));
-					setSaveButtonText(__('Saved', 'goodmeet'));
-					setSaveButtonClass("saved");
-					setTimeout(() => {
-						setSaveButtonText(__('Save Changes', 'goodmeet'));
-						setSaveButtonClass("");
-					}, 2000);
 				} else {
 					toast.error(__('Failed to Update Settings !', 'goodmeet'));
 				}
@@ -297,127 +297,90 @@ function GoogleMeetSettings() {
 		}
 	};
 
-	const renderTabContent = () => {
-		// Map tab names to corresponding components
-		const tabComponents = {
-			Configurations: (
-				<ConfigTab formData={formData} setFormData={setFormData} isGoogleLoading={isGoogleLoading}
-				isLoading={isLoading} />
+	/*
+	 * Connect is `form: false`, and so are Shortcodes and Host Settings.
+	 *
+	 * Connect is a file upload with its own buttons and its own error line -
+	 * there is nothing on it for a save bar to save. Shortcodes is a read-only
+	 * list. Host Settings owns its own save, so offering a second one below it
+	 * would be two buttons writing two different things.
+	 *
+	 * `isLoading` is deliberately not passed to the screen. This one never
+	 * blanked its panels behind a spinner: the connect tab renders its own
+	 * loading state while the credential file is checked, and replacing it with
+	 * a spinner would hide the upload control at the moment somebody is waiting
+	 * to use it.
+	 */
+	const tabs = [
+		{
+			id: 'ConnectTab',
+			label: langString('connect'),
+			form: false,
+			panel: (
+				<ConnectTab
+					fileName={fileName}
+					isUploading={isUploading}
+					isCredentialLoaded={isCredentialLoaded}
+					isPermitted={isPermitted}
+					error={error}
+					link={link}
+					redirectUrl={redirectUrl}
+					onFileUpload={handleFileUpload}
+					onResetCredential={handleResetCredential}
+					formData={formData}
+					setFormData={setFormData}
+					isGoogleLoading={isGoogleLoading}
+					isLoading={isLoading}
+				/>
 			),
-		};
+		},
+		{
+			id: 'Configurations',
+			label: langString('configurations'),
+			panel: <ConfigTab formData={formData} setFormData={setFormData} isGoogleLoading={isGoogleLoading} isLoading={isLoading} />,
+		},
+	];
 
-		// Render the component for the active tab
-		return tabComponents[activeTab] || null;
-	};
-
+	/*
+	 * A vendor gets the two tabs above and no more. Shortcodes embed meetings
+	 * site-wide and Host Settings decides who may host at all; both are the
+	 * site owner's to set, which is the same rule the old screen applied.
+	 */
+	if ( ! isVendor ) {
+		tabs.push(
+			{
+				id: 'Shortcodes',
+				label: langString('shortcodes'),
+				panel: <ShortcodesTab />,
+				form: false,
+			},
+			{
+				id: 'AccessControl',
+				label: langString('host_settings'),
+				panel: <AccessControlTab />,
+				form: false,
+			}
+		);
+	}
 
 	return (
-		<div className="google-meet-settings-container">
-			<div className="main-wrapper">
-				<div className="header">
-					 {SettingIcons.config_setting}
-					<div className="title">{__('Settings', 'goodmeet')}</div>
-				</div>
-
-				<div className="tab-wrapper">
-					<div className="tab">
-						<div
-							className={`tab-item ${activeTab === "ConnectTab" ? "active" : ""
-								}`}
-							onClick={() => handleTabClick("ConnectTab")}
-						>
-						 {__('Connect', 'goodmeet')}
-
-						</div>
-						<div
-							className={`tab-item ${activeTab === "Configurations" ? "active" : ""
-								}`}
-							onClick={() => handleTabClick("Configurations")}
-						>
-							{__('Configurations', 'goodmeet')}
-						</div>
-
-						{ ! isVendor && (
-							<div
-								className={`tab-item ${activeTab === "Shortcodes" ? "active" : ""
-									}`}
-								onClick={() => handleTabClick("Shortcodes")}
-								>
-								{__('Shortcodes', 'goodmeet')}
-							</div>
-						) }
-
-						{ ! isVendor && (
-							<div
-								className={`tab-item ${activeTab === "AccessControl" ? "active" : ""
-									}`}
-								onClick={() => handleTabClick("AccessControl")}
-								>
-								{__('Host Settings', 'goodmeet')}
-							</div>
-						) }
-
-					</div>
-					{ ! isVendor && (
-						<a
-							className="create-meeting-btn"
-							href={goodmeetMeetingsData.createMeetingUrl}
-						>
-							<span className="dashicons dashicons-plus-alt2"></span>
-							{__('Create Meeting', 'goodmeet')}
-						</a>
-					) }
-				</div>
-
-				
-				<div className="google-meet-setting-form ">
-					<div className="form-wrapper">
-					{activeTab !== "ConnectTab" && activeTab !== "Shortcodes" && activeTab !== "AccessControl" && (
-							<form onSubmit={handleSubmit}>
-								{renderTabContent()}
-								<div className="goodmeet-save-actions">
-									<button
-										type="submit"
-										className={`setting-save-button ${saveButtonClass}`}
-										disabled={isSaving}
-									>
-										{isSaving ? __('Saving...', 'goodmeet') : saveButtonText}
-									</button>
-								</div>
-							</form>
-					)}
-
-					{activeTab === "ConnectTab" && (
-							<ConnectTab
-								fileName={fileName}
-								isUploading={isUploading}
-								isCredentialLoaded={isCredentialLoaded}
-								isPermitted={isPermitted}
-								error={error}
-								link={link}
-								redirectUrl={redirectUrl}
-								onFileUpload={handleFileUpload}
-								onResetCredential={handleResetCredential}
-								formData={formData}
-								setFormData={setFormData}
-								isGoogleLoading={isGoogleLoading}
-								isLoading={isLoading}
-							/>
-					)}
-
-					{activeTab === "Shortcodes" && (
-						<ShortcodesTab />
-					)}
-
-					{activeTab === "AccessControl" && (
-						<AccessControlTab />
-					)}
-
-					</div>
-				</div>
-				
-			</div>
-		</div>
+		<MhPlatformScreen
+			className="google-meet-settings-container"
+			platform="google_meet"
+			title={langString('google_meet')}
+			tabs={tabs}
+			active={activeTab}
+			onChange={handleTabClick}
+			connectTab="ConnectTab"
+			onSubmit={handleSubmit}
+			saveBar={{
+				formData,
+				isSaving,
+				isLoading,
+				savedAt,
+				onDiscard: (baseline) => setFormData(baseline),
+			}}
+		/>
 	);
 }
 

@@ -54,9 +54,9 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				// Extract shortcode attributes, including the 'id' attribute if provided.
 				$atts = shortcode_atts(
 					array(
-						'id'            => $atts['id'],
-						'hide_details'  => $atts['hide_details'],
-						'hide_timer'    => $atts['hide_timer'],
+						'id'            => isset( $atts['id'] ) ? $atts['id'] : 0,
+						'hide_details'  => isset( $atts['hide_details'] ) ? $atts['hide_details'] : '',
+						'hide_timer'    => isset( $atts['hide_timer'] ) ? $atts['hide_timer'] : '',
 						'hide_calendar' => apply_filters( 'goodmeet_shortcode_attr_hide_calendar', '', $atts ),
 					),
 					$atts,
@@ -77,16 +77,17 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$meeting_description  = get_post_meta( $atts['id'], 'meeting_description', true );
 				$thumbnail_html       = get_the_post_thumbnail( $atts['id'] );
 				$meeting_title        = get_the_title( $atts['id'] );
-				$hide_sidebar         = $options['hide_sidebar'];
-				$time_zone            = $options['meeting_timezone'];
+				$hide_sidebar         = isset( $options['hide_sidebar'] ) ? $options['hide_sidebar'] : '';
+				$time_zone            = ! empty( $options['meeting_timezone'] ) ? $options['meeting_timezone'] : wp_timezone_string();
 				$enable_user_zone     = isset( $options['display_time_user_zone'] ) ? $options['display_time_user_zone'] : '';
 
-				$gmt_array       = goodmeet_get_gmt_offset( $options['meeting_timezone'] );
+				$gmt_array       = goodmeet_get_gmt_offset( $time_zone );
 				$gmt_offset_val  = $gmt_array['gmt_offset_val'];
 				$gmt_offset      = $gmt_array['gmt_offset'];
 				$po_meeting_id = $atts['id'];
-				$hide_details  = $atts['hide_details'];
-				$hide_timer    = $atts['hide_timer'];
+				// "yes" is documented; 1 and true are what people type.
+				$hide_details  = wp_validate_boolean( $atts['hide_details'] ) ? 'yes' : '';
+				$hide_timer    = wp_validate_boolean( $atts['hide_timer'] ) ? 'yes' : '';
 				$hide_calendar = $atts['hide_calendar'];
 
 				/**
@@ -179,7 +180,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$attendee_login = apply_filters( 'goodmeet_meeting_attendee_login_status', false, $login_status );
 
 				?>
-					<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $options['meeting_timezone'] ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
+					<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $time_zone ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
 
 						<div class="goodmeet-col-12" style="float: none;">
 							<?php
@@ -280,7 +281,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 									<div class="goodmeet-widget-inner">
 										<dl>
 											<dt><?php esc_html_e( 'Topic:', 'goodmeet' ); ?></dt>
-											<dd><?php echo esc_html( the_title() ); ?></dd>
+											<dd><?php echo esc_html( $meeting_title ); ?></dd>
 											<dt><?php esc_html_e( 'Hosted By:', 'goodmeet' ); ?></dt>
 											<dd>
 											<?php

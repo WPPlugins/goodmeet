@@ -491,3 +491,108 @@ if ( ! function_exists( 'goodmeet_prepare_google_meet_data' ) ) {
 	}
 
 }
+
+if ( ! function_exists( 'goodmeet_pro_state' ) ) {
+	/**
+	 * Where this site stands with GoodMeet Pro.
+	 *
+	 *   pro      Pro is running on a live licence. Nothing to offer.
+	 *   license  Pro is running but not licensed, so it is locked.
+	 *   activate Pro is installed but switched off.
+	 *   install  A licence is active but Pro is not installed.
+	 *   buy      No Pro at all.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return string
+	 */
+	function goodmeet_pro_state() {
+		$running  = defined( 'GOODMEET_PRO_VERSION' );
+		$licensed = function_exists( 'goodmeet_fs' ) && goodmeet_fs()->can_use_premium_code();
+
+		if ( $running ) {
+			return $licensed ? 'pro' : 'license';
+		}
+
+		if ( goodmeet_pro_plugin_exists() ) {
+			return 'activate';
+		}
+
+		return $licensed ? 'install' : 'buy';
+	}
+}
+
+if ( ! function_exists( 'goodmeet_upgrade_url' ) ) {
+	/**
+	 * Where Upgrade goes: Freemius' own checkout when it is available.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return string
+	 */
+	function goodmeet_upgrade_url() {
+		return function_exists( 'goodmeet_fs' ) ? goodmeet_fs()->get_upgrade_url() : 'https://sovlix.com/goodmeet-pricing/';
+	}
+}
+
+if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
+	/**
+	 * What the Pro control on a screen should say, and where it goes.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $buy_label Optional label for the buy state.
+	 * @return array{state:string,heading:string,label:string,title:string,url:string}
+	 */
+	function goodmeet_pro_cta( $buy_label = '' ) {
+		$state = goodmeet_pro_state();
+
+		if ( 'pro' === $state ) {
+			return array(
+				'state'   => $state,
+				'heading' => '',
+				'label'   => '',
+				'title'   => '',
+				'url'     => '',
+			);
+		}
+
+		if ( 'license' === $state ) {
+			return array(
+				'state'   => $state,
+				'heading' => __( 'Activate your license', 'goodmeet' ),
+				'label'   => __( 'Activate license', 'goodmeet' ),
+				'title'   => __( 'GoodMeet Pro is active but has no license', 'goodmeet' ),
+				'url'     => goodmeet_fs()->is_registered() ? goodmeet_fs()->get_account_url() : goodmeet_fs()->get_activation_url(),
+			);
+		}
+
+		if ( 'activate' === $state ) {
+			return array(
+				'state'   => $state,
+				'heading' => __( 'Turn Pro on', 'goodmeet' ),
+				'label'   => __( 'Activate Pro', 'goodmeet' ),
+				'title'   => __( 'GoodMeet Pro is installed but not active', 'goodmeet' ),
+				'url'     => admin_url( 'plugins.php?s=' . rawurlencode( 'GoodMeet Pro' ) ),
+			);
+		}
+
+		if ( 'install' === $state ) {
+			return array(
+				'state'   => $state,
+				'heading' => __( 'Install Pro', 'goodmeet' ),
+				'label'   => __( 'Download Pro', 'goodmeet' ),
+				'title'   => __( 'Your license is active, but Pro is not installed', 'goodmeet' ),
+				'url'     => goodmeet_fs()->get_account_url(),
+			);
+		}
+
+		return array(
+			'state'   => $state,
+			'heading' => __( 'Unlock all features', 'goodmeet' ),
+			'label'   => $buy_label ? $buy_label : __( 'Upgrade', 'goodmeet' ),
+			'title'   => '',
+			'url'     => goodmeet_upgrade_url(),
+		);
+	}
+}

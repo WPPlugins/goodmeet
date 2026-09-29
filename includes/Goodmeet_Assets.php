@@ -74,6 +74,11 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'license'                       => goodmeet_fs()->can_use_premium_code__premium_only(),
 						'google_meet_redirect_url'      => admin_url( 'admin.php?page=goodmeet-settings&platform=google-meet' ),
 						'assets_path'                   => GOODMEET_ASSETS,
+						'host_plugins'                  => $this->get_host_plugin_status(),
+						// Read by the All Meetings "Live now" strip; the offset keeps its clock on the server's.
+						'meeting_stats'                 => array( 'live' => $this->get_live_meeting() ),
+						'server_now'                    => time(),
+						'plugin_install_url'            => admin_url( 'plugin-install.php' ),
 						'checkout_url'                  => goodmeet_fs()->get_upgrade_url(),
 						'is_paying'                     => goodmeet_fs()->is_paying(),
 						'ajax_url'                      => admin_url( 'admin-ajax.php' ),
@@ -83,12 +88,52 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'hide_floating_create_btn'      => false,
 						'hide_floating_update_btn'      => false,
 						'is_admin'                      => is_admin(),
+						// Site-owner lookups (all users, default co-hosts) are skipped without it.
+						'can_manage'                    => current_user_can( 'manage_options' ),
 						'strings'                       => Goodmeet_Translate::strings(),
 					)
 				);
 
 				wp_enqueue_style( 'goodmeet_admin-build-style', GOODMEET_ASSETS . '/dist/main.build.css', array(), GOODMEET_VERSION, 'all' );
 			}
+		}
+
+		/**
+		 * Which third-party plugins the integrations depend on are active.
+		 *
+		 * GoodMeet Pro loads each integration only when its saved flag is on AND
+		 * is_plugin_active() is true. Without this map the Integrations screen
+		 * knew only the first half, so a site with no Tutor LMS could switch the
+		 * Tutor card on, read "Settings updated", and get nothing. With it, the
+		 * card offers to install the plugin instead.
+		 *
+		 * The basenames are the ones in GoodMeet Pro's loader. If one changes
+		 * there it must change here, or the screen and the runtime disagree.
+		 *
+		 * @since 1.3.0
+		 * @return array Map of integration key to bool.
+		 */
+		private function get_host_plugin_status() {
+			// is_plugin_active() is not guaranteed to be loaded during enqueue.
+			if ( ! function_exists( 'is_plugin_active' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			return array(
+				'woocommerce'         => is_plugin_active( 'woocommerce/woocommerce.php' ),
+				'woocommerce_booking' => is_plugin_active( 'woocommerce-bookings/woocommerce-bookings.php' ),
+				'tutor_lms'           => is_plugin_active( 'tutor/tutor.php' ),
+				'academy_lms'         => is_plugin_active( 'academy/academy.php' ),
+				'learnpress_lms'      => is_plugin_active( 'learnpress/learnpress.php' ),
+				'elementor'           => is_plugin_active( 'elementor/elementor.php' ),
+				'dokan'               => class_exists( 'WeDevs_Dokan' )
+					|| is_plugin_active( 'dokan-lite/dokan.php' ),
+				'wcfm'                => is_plugin_active( 'wc-multivendor-marketplace/wc-multivendor-marketplace.php' )
+					|| class_exists( 'WCFMmp' ),
+				'multivendorx'        => is_plugin_active( 'dc-woocommerce-multi-vendor/dc_product_vendor.php' )
+					|| class_exists( 'MVX' )
+					|| class_exists( 'MultiVendorX' ),
+			);
 		}
 
 		/**
@@ -128,6 +173,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'hide_floating_update_btn'      => true,
 						'mce_btn_name'                  => __( 'Meeting', 'goodmeet' ),
 						'is_admin'                      => is_admin(),
+						// Site-owner lookups (all users, default co-hosts) are skipped without it.
+						'can_manage'                    => current_user_can( 'manage_options' ),
 						'ajax_url'                      => admin_url( 'admin-ajax.php' ),
 						'nonce'                         => wp_create_nonce( 'goodmeet_admin_nonce' ),
 						'strings'                       => Goodmeet_Translate::strings(),
@@ -172,6 +219,88 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 				)
 			);
 			wp_enqueue_style( 'goodmeet_meeting-css', GOODMEET_ASSETS . '/css/meeting-style.css', array(), GOODMEET_VERSION, 'all' );
+		}
+
+		/**
+		 * The meeting running right now, if any, for the Live now strip.
+		 *
+		 * @return array|null
+		 */
+		private function get_live_meeting() {
+			$ids = get_posts(
+				array(
+					'post_type'              => 'goodmeet_meeting',
+					'post_status'            => 'publish',
+					'posts_per_page'         => 100,
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_term_cache' => false,
+				)
+			);
+
+			$now  = time();
+			$live = null;
+
+			foreach ( $ids as $id ) {
+				$settings = maybe_unserialize( get_post_meta( $id, 'goodmeet__meeting_settings', true ) );
+
+				if ( ! is_array( $settings ) || empty( $settings['startDateTime'] ) ) {
+					continue;
+				}
+
+				$start = $this->meeting_start_timestamp( $settings );
+
+				if ( ! $start ) {
+					continue;
+				}
+
+				$duration = absint( isset( $settings['duration_hours'] ) ? $settings['duration_hours'] : 0 ) * 60
+					+ absint( isset( $settings['duration_minutes'] ) ? $settings['duration_minutes'] : 0 );
+				$end      = $start + max( $duration, 1 ) * MINUTE_IN_SECONDS;
+
+				// Several can overlap; the earliest start is the one people are most likely in.
+				if ( $start <= $now && $now < $end && ( null === $live || $start < $live['start'] ) ) {
+					$live = array(
+						'id'            => $id,
+						'title'         => get_the_title( $id ),
+						'platform'      => 'google_meet',
+						'platformLabel' => __( 'Google Meet', 'goodmeet' ),
+						'start'         => $start,
+						'end'           => $end,
+						'duration'      => $duration,
+						'url'           => get_permalink( $id ),
+					);
+				}
+			}
+
+			return $live;
+		}
+
+		/**
+		 * A meeting's start as a Unix timestamp.
+		 *
+		 * The wizard stores UTC with a zone designator; older meetings store a
+		 * bare wall-clock time in the meeting's own timezone. Both are read here,
+		 * the same way the list's startOf() reads them.
+		 *
+		 * @param array $settings Meeting settings.
+		 * @return int|false
+		 */
+		private function meeting_start_timestamp( $settings ) {
+			$raw = trim( (string) $settings['startDateTime'] );
+
+			if ( preg_match( '/(Z|[+-]\d{2}:?\d{2})$/i', $raw ) ) {
+				return strtotime( $raw );
+			}
+
+			try {
+				$zone = ! empty( $settings['meeting_timezone'] ) ? new \DateTimeZone( $settings['meeting_timezone'] ) : wp_timezone();
+				$date = new \DateTime( $raw, $zone );
+			} catch ( \Exception $e ) {
+				return false;
+			}
+
+			return $date->getTimestamp();
 		}
 	}
 }

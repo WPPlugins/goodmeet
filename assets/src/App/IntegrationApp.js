@@ -1,208 +1,544 @@
 import React, { useState, useEffect } from 'react';
 import '../scss/dashboard/_addon.scss';
-const { __ } = wp.i18n;
 import SettingIcons from '../components/settings/SettingIcons';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
+import MhubToaster from '../components/common/MhubToaster';
 import Spinner from "../components/common/Spinner";
 import { isProActive } from '../Helpers';
 import { useGoodmeetAdmin } from './GoodmeetAdminContext';
+import { langString } from '../Helpers';
+import PageHeader from '../components/common/PageHeader';
+import LockIcon from '../components/common/LockIcon';
+import RequestIntegrationCard from '../components/settings/RequestIntegrationCard';
 
-const FEATURES_DATA = [
-  {
-    key: "woocommerce",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "WooCommerce",
-    description: "Sell meetings as a product directly through WooCommerce. Customers can purchase and access meetings seamlessly after completing their orders.",
-    active: false,
-    pro: true,
-  },
-  {
-    key: "woocommerce_booking",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "WooCommerce Booking",
-    description: "Automatically create meetings when an appointment is booked through WooCommerce Bookings. Simplify scheduling and improve customer experience.",
-    active: false,
-    pro: true,
-  },
-  {
-    key: "tutor_lms",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "Tutor LMS",
-    description: "Enable instructors to create and manage meetings directly from the frontend. Easily attach meetings to lessons and courses for seamless online learning.",
-    active: false,
-    pro: true,
-  },
-  {
-    key: "academy_lms",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "Academy LMS",
-    description: "Enable instructors to schedule and host meetings from the frontend. Effortlessly link live sessions to courses and lessons for interactive online learning.",
-    active: false,
-    pro: true,
-  },
-  {
-    key: "learnpress_lms",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "LearnPress",
-    description: "Enable instructors to create and manage meetings directly from the frontend. Easily attach meetings to lessons and courses for seamless online learning.",
-    active: false,
-    pro: true,
-  },
-  {
-    key: "google_calendar",
-    icon: "",
-    iconBg: "#f0f2f5",
-    title: "Google Calendar",
-    description: "Easily add scheduled meetings to Google Calendar with a single click. A button redirects users to Google Calendar, making it simple to store and organize meetings.",
-    active: false,
-    pro: true,
-  },
+const config = ( typeof window !== 'undefined' && window.goodmeetMeetingsData ) || {};
+
+/*
+ * Which third-party plugins are present on this site, from PHP.
+ *
+ * The pro loader gates every integration on BOTH the saved flag and
+ * `is_plugin_active()`. Without this map the screen only knew the first half,
+ * so a user with no Tutor LMS installed could flip the Tutor toggle, see it
+ * turn green, read "Settings updated successfully" and get nothing at all.
+ */
+const hostPlugins = config.host_plugins || {};
+
+/*
+ * Vendor marks that ship as files rather than inline SVG components.
+ *
+ * They are each the vendor's own official mark, taken from the vendor's own
+ * site or their WordPress.org listing, and squared so they sit centred in the
+ * same tile the inline logos use:
+ *
+ *   dokan          dokan.co, brand mark lifted out of the full logo
+ *   wcfm           wclovers.com favicon
+ *   multivendorx   multivendorx.com site icon
+ *   elementor      elementor.com logo, mark only, in the brand's #92003B
+ *   block-editor   the WordPress mark, since the card is core, not a plugin
+ *   classic-editor the plugin's own WordPress.org icon
+ *
+ * Drawn substitutes were the previous pass and were the wrong call: a made-up
+ * glyph in the same tile as a real WooCommerce logo reads as a logo, so it
+ * quietly tells the reader something false about what they are looking at.
+ */
+const assetsPath = config.assets_path || '';
+
+function brandMark( file ) {
+	return (
+		<img
+			src={ `${ assetsPath }/img/integrations/${ file }` }
+			/* The card title names the product; the mark repeating it is noise to a screen reader. */
+			alt=""
+			aria-hidden="true"
+			width="30"
+			height="30"
+		/>
+	);
+}
+
+/*
+ * GoodMeet's integrations, grouped the way MeetingHub groups its own.
+ *
+ * Only keys GoodMeet stores and GoodMeet Pro reads are here.
+ *
+ * `store: 'addon'` marks a card whose flag lives in goodmeet_addons_settings
+ * rather than goodmeet_integration_settings. No card uses it today; it is
+ * kept for switches that belong to that option.
+ */
+const GROUPS = [
+	{
+		key: 'ecommerce',
+		title: 'group_ecommerce',
+		description: 'group_ecommerce_desc',
+		items: [
+			{ key: 'woocommerce', title: 'woocommerce', description: 'woocommerce_sell_msg', pro: true, host: 'woocommerce', hostName: 'WooCommerce', icon: SettingIcons.woocommerce },
+			{ key: 'woocommerce_booking', title: 'woocommerce_booking', description: 'booking_auto_meeting', pro: true, host: 'woocommerce_booking', hostName: 'WooCommerce Bookings', icon: SettingIcons.woo_booking },
+		],
+	},
+	{
+		key: 'marketplaces',
+		title: 'group_marketplaces',
+		description: 'group_marketplaces_desc',
+		items: [
+			/* A switch each. They replaced one Multivendor switch for all three;
+			   a marketplace never saved here inherits that switch's value. */
+			{ key: 'dokan', title: 'dokan', description: 'dokan_desc', pro: true, host: 'dokan', hostName: 'Dokan', icon: brandMark( 'dokan.svg' ) },
+			{ key: 'wcfm', title: 'wcfm', aliases: [ 'WCFM' ], description: 'wcfm_desc', pro: true, host: 'wcfm', hostName: 'WCFM Marketplace', icon: brandMark( 'wcfm.png' ) },
+			{ key: 'multivendorx', title: 'multivendorx', description: 'multivendorx_desc', pro: true, host: 'multivendorx', hostName: 'MultiVendorX', icon: brandMark( 'multivendorx.png' ) },
+		],
+	},
+	{
+		key: 'learning',
+		title: 'group_learning',
+		description: 'group_learning_desc',
+		items: [
+			{ key: 'tutor_lms', title: 'tutor_lms', description: 'tutor_lms_msg', pro: true, host: 'tutor_lms', hostName: 'Tutor LMS', icon: SettingIcons.tutor_lms },
+			{ key: 'academy_lms', title: 'academy_lms', description: 'academy_lms_msg', pro: true, host: 'academy_lms', hostName: 'Academy LMS', icon: SettingIcons.academy },
+			{ key: 'learnpress_lms', title: 'learnpress', description: 'learnpress_msg', pro: true, host: 'learnpress_lms', hostName: 'LearnPress', icon: <i className="dashicons-before dashicons-welcome-learn-more"></i> },
+		],
+	},
+	{
+		key: 'meeting_page',
+		title: 'group_calendars',
+		description: 'group_meeting_page_desc',
+		items: [
+			{ key: 'google_calendar', title: 'add_to_calendar', description: 'add_to_calendar_desc', pro: true, host: null, icon: SettingIcons.google_clender },
+		],
+	},
+	{
+		/* Reported, not switched: these work wherever the editor is present. The
+		   Classic Editor button is GoodMeet Pro's, so it is not claimed here. */
+		key: 'page_builders',
+		title: 'group_page_builders',
+		description: 'group_page_builders_desc',
+		layout: 'status',
+		items: [
+			{ key: 'gutenberg', title: 'gutenberg', aliases: [ 'Gutenberg' ], description: 'gutenberg_desc', host: null, alwaysOn: true, icon: brandMark( 'block-editor.svg' ) },
+			{ key: 'elementor', title: 'elementor', description: 'elementor_desc', host: 'elementor', icon: brandMark( 'elementor.svg' ) },
+		],
+	},
 ];
 
+/* Every item that owns a saved flag, flattened for the fetch and save calls. */
+const TOGGLEABLE = GROUPS.filter( ( group ) => 'status' !== group.layout ).flatMap( ( group ) => group.items );
+
+/*
+ * Which of the four states a card is in.
+ *
+ * Order matters. Locked is resolved before needs-plugin on purpose: telling a
+ * free user to go and install WooCommerce, for an integration that would not be
+ * theirs to use once they had, sends them down a path that ends in nothing.
+ */
+function resolveState( item, isActive ) {
+	if ( item.pro && ! isProActive() ) {
+		return 'locked';
+	}
+
+	if ( item.host && ! hostPlugins[ item.host ] ) {
+		return 'needs-plugin';
+	}
+
+	return isActive ? 'active' : 'inactive';
+}
+
+function installUrl( hostName ) {
+	const base = config.plugin_install_url || '';
+
+	return `${ base }?s=${ encodeURIComponent( hostName ) }&tab=search&type=term`;
+}
+
 const IntegrationApp = () => {
-  const [features, setFeatures] = useState(FEATURES_DATA);
-  const [copyStatus, setCopyStatus] = useState(null);
-  const [loadingKeys, setLoadingKeys] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { openProModal } = useGoodmeetAdmin();
+	const [ settings, setSettings ] = useState( {} );
+	const [ addonSettings, setAddonSettings ] = useState( {} );
+	const [ loadingKeys, setLoadingKeys ] = useState( [] );
+	const [ loading, setLoading ] = useState( true );
+	const [ query, setQuery ] = useState( '' );
+	const [ category, setCategory ] = useState( 'all' );
+	const { openProModal } = useGoodmeetAdmin();
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const response = await wp.apiFetch({
-          path: '/goodmeet/v2/settings/integration',
-          method: 'GET',
-        });
-  
-        if (response) {
-          const updatedFeatures = features.map(feature => ({
-            ...feature,
-            active: feature.pro && !isProActive() ? false : (response[feature.key] ?? feature.active),
-          }));
-          setFeatures(updatedFeatures);
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error('API Error:', error);
-      }
-    };
-  
-    fetchSettings();
-  }, []);
-  
-  const handleToggle = async (key,pro) => {
-    if (loadingKeys.includes(key)) return;
+	/*
+	 * Filter on the rendered name, not the key. `learnpress_lms` is what the
+	 * option is called; "LearnPress" is what the reader typed. Groups whose
+	 * every item is filtered out drop away with their heading, so the page
+	 * never shows a section title above nothing.
+	 *
+	 * `aliases` covers the names we do not print. A card can only carry one
+	 * title, and the accurate one is not always the one people type.
+	 */
+	const term = query.trim().toLowerCase();
+	const matches = ( item ) =>
+		[ langString( item.title ), ...( item.aliases || [] ) ].some( ( name ) =>
+			name.toLowerCase().includes( term )
+		);
 
-    if (!isProActive() && pro) {
-        openProModal();
-        return; // Prevent the toggle from proceeding
-      }
+	const searchedGroups = ! term
+		? GROUPS
+		: GROUPS
+			.map( ( group ) => ( {
+				...group,
+				items: group.items.filter( matches ),
+			} ) )
+			.filter( ( group ) => group.items.length > 0 );
 
-    const updatedFeatures = features.map(feature =>
-      feature.key === key ? { ...feature, active: !feature.active } : feature
-    );
+	/*
+	 * The two filters compose, and the order matters: search runs first, the
+	 * category narrows what it found. Counts are therefore counts of what a
+	 * click would actually show, not standing totals - a sidebar that still
+	 * says "Learning 4" while the search has left one match is lying about
+	 * where things are, which is the one job a sidebar has.
+	 */
+	const counts = searchedGroups.reduce(
+		( carry, group ) => ( { ...carry, [ group.key ]: group.items.length } ),
+		{}
+	);
 
-    setFeatures(updatedFeatures);
-    setLoadingKeys(prev => [...prev, key]);
+	const totalCount = searchedGroups.reduce( ( sum, group ) => sum + group.items.length, 0 );
 
-    const settings = {};
-    updatedFeatures.forEach(feature => {
-      settings[feature.key] = feature.active;
-    });
+	/*
+	 * Every category is listed whether or not it has matches, and empty ones
+	 * are disabled rather than dropped. A list that reorders and shrinks as you
+	 * type is a moving target: you lose the map of what the plugin supports at
+	 * exactly the moment you are looking for something in it.
+	 */
+	const categories = [
+		{ key: 'all', label: langString( 'all' ), count: totalCount },
+		...GROUPS.map( ( group ) => ( {
+			key: group.key,
+			label: langString( group.title ),
+			count: counts[ group.key ] || 0,
+		} ) ),
+	];
 
-    try {
-      const response = await wp.apiFetch({
-        path: '/goodmeet/v2/settings/integration',
-        method: 'POST',
-        data: { goodmeet_integration_settings: settings },
-      });
+	const visibleGroups = 'all' === category
+		? searchedGroups
+		: searchedGroups.filter( ( group ) => group.key === category );
 
-      if (response && response.integration_settings_saved) {
-        toast.success(__('Settings updated successfully.', 'goodmeet'));
-      } else {
-        throw new Error('Failed to save settings.');
-      }
-    } catch (error) {
-      console.error('API Error:', error);
-      toast.error(__('Failed to update settings.', 'goodmeet'));
+	useEffect( () => {
+		const fetchSettings = async () => {
+			try {
+				const [ response, addons ] = await Promise.all( [
+					wp.apiFetch( { path: '/goodmeet/v2/settings/integration', method: 'GET' } ),
+					wp.apiFetch( { path: '/goodmeet/v2/settings/addon', method: 'GET' } ),
+				] );
 
-      const revertedFeatures = features.map(feature =>
-        feature.key === key ? { ...feature, active: !feature.active } : feature
-      );
-      setFeatures(revertedFeatures);
-    } finally {
-      setLoadingKeys(prev => prev.filter(loadingKey => loadingKey !== key));
-    }
-  };
+				if ( response ) {
+					setSettings( response );
+				}
 
+				if ( addons ) {
+					setAddonSettings( addons );
+				}
+			} catch ( error ) {
+				toast.error( langString( 'error_fetching_data' ) );
+			} finally {
+				setLoading( false );
+			}
+		};
 
- if (loading) {
-    return <Spinner />;
- }
+		fetchSettings();
+	}, [] );
 
-  return (
-    <div className="goodmeet-grid-container">
-      {features.map(feature => (
-        <div key={feature.key} className="goodmeet-card">
-          <div className='goodmeet-ct-wrapper'>
-            <div className="goodmeet-icon" style={{ background: feature.iconBg }}>
-              {(() => {
-                switch (feature.key) {
-                  case "woocommerce":
-                    return SettingIcons.woocommerce;
-                  case "google_calendar":
-                    return SettingIcons.google_clender;
-                  case "tutor_lms":
-                    return SettingIcons.tutor_lms;
-                  case "woocommerce_booking":
-                    return SettingIcons.woo_booking;
-                  case "academy_lms":
-                    return SettingIcons.academy;
-                  case "learnpress_lms":
-                    return <i className="dashicons-before dashicons-welcome-learn-more"></i>;
-                  default:
-                    return null;
-                }
-              })()}
-            </div>
+	const isActive = ( key ) => {
+		const item = TOGGLEABLE.find( ( candidate ) => candidate.key === key );
 
-            <div className="goodmeet-title">{feature.title}</div>
-          </div>
+		if ( item && item.pro && ! isProActive() ) {
+			return false;
+		}
 
-          <div className="goodmeet-description">
-            {feature.description}
-          </div>
+		return Boolean( ( item && 'addon' === item.store ? addonSettings : settings )[ key ] );
+	};
 
-          <div className="goodmeet-toggle-container">
-            <span className="goodmeet-toggle-text">Toggle to enable/disable { feature.pro  && !isProActive() ? (<span className="goodmeet-pi-tag goodmeet_tag-addon" onClick={openProModal}>{__('Pro', 'goodmeet')}</span>) : ''}</span>
-            <div
-              className={`goodmeet-toggle ${feature.active ? 'active' : ''} ${loadingKeys.includes(feature.key) ? 'loading' : ''}`}
-              onClick={() => handleToggle(feature.key,feature.pro)}
-            />
-          </div>
-        </div>
-      ))}
+	const handleToggle = async ( item ) => {
+		if ( loadingKeys.includes( item.key ) ) {
+			return;
+		}
 
-        <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-            style={{ marginTop: '30px' }}
-        />	
-    </div>
-  );
+		const isAddon = 'addon' === item.store;
+		const current = isAddon ? addonSettings : settings;
+		const setCurrent = isAddon ? setAddonSettings : setSettings;
+		const next = { ...current, [ item.key ]: ! isActive( item.key ) };
+
+		setCurrent( next );
+		setLoadingKeys( ( keys ) => [ ...keys, item.key ] );
+
+		try {
+			/* The addon handler merges, so only this card's key is posted. */
+			const response = await wp.apiFetch(
+				isAddon
+					? {
+						path: '/goodmeet/v2/settings/addon',
+						method: 'POST',
+						data: { goodmeet_addons_settings: { [ item.key ]: next[ item.key ] } },
+					}
+					: {
+						path: '/goodmeet/v2/settings/integration',
+						method: 'POST',
+						data: { goodmeet_integration_settings: next },
+					}
+			);
+
+			if ( ! response || ! response[ isAddon ? 'addon_settings_saved' : 'integration_settings_saved' ] ) {
+				throw new Error( langString( 'settings_failed_save' ) );
+			}
+
+			toast.success( langString( 'settings_updated' ) );
+		} catch ( error ) {
+			// Put the switch back where the reader left it, then say so.
+			setCurrent( current );
+			toast.error( langString( 'settings_failed_update' ) );
+		} finally {
+			setLoadingKeys( ( keys ) => keys.filter( ( key ) => key !== item.key ) );
+		}
+	};
+
+	if ( loading ) {
+		return <Spinner />;
+	}
+
+	/*
+	 * The footer of a card that reports rather than switches. Colour and word
+	 * both carry the answer: a reader who cannot separate the green dot from the
+	 * grey one still reads "Not installed".
+	 */
+	const renderStatus = ( item ) => {
+		const present = item.alwaysOn || Boolean( hostPlugins[ item.host ] );
+
+		return (
+			<span className={ `gmt-state ${ present ? 'gmt-state--on' : 'gmt-state--off' }` }>
+				{ item.alwaysOn
+					? langString( 'state_always_on' )
+					: langString( present ? 'state_detected' : 'state_not_detected' ) }
+			</span>
+		);
+	};
+
+	const renderFooter = ( item ) => {
+		const state = resolveState( item, isActive( item.key ) );
+
+		switch ( state ) {
+			case 'locked':
+				return (
+					<button type="button" className="gmt-upgrade-btn" onClick={ openProModal }>
+						<LockIcon />
+						{ langString( 'upgrade_to_unlock' ) }
+					</button>
+				);
+
+			case 'needs-plugin':
+				return (
+					<a className="gmt-install-link" href={ installUrl( item.hostName ) }>
+						{ /* translators: %s is a plugin name, for example WooCommerce. */ }
+						{ langString( 'install_plugin' ).replace( '%s', item.hostName ) }
+					</a>
+				);
+
+			default:
+				return (
+					<>
+						<span className="gmt-toggle-text">
+							{ 'active' === state ? langString( 'state_active' ) : langString( 'state_inactive' ) }
+						</span>
+						<div
+							className={ `gmt-toggle ${ 'active' === state ? 'active' : '' } ${ loadingKeys.includes( item.key ) ? 'loading' : '' }` }
+							onClick={ () => handleToggle( item ) }
+							onKeyDown={ ( event ) => {
+								if ( 'Enter' === event.key || ' ' === event.key ) {
+									event.preventDefault();
+									handleToggle( item );
+								}
+							} }
+							role="switch"
+							aria-checked={ 'active' === state }
+							aria-label={ langString( item.title ) }
+							tabIndex={ 0 }
+						/>
+					</>
+				);
+		}
+	};
+
+	return (
+		<div className="settings-container">
+			<PageHeader
+				title={ langString( 'integrations_title' ) }
+				description={ langString( 'integrations_intro' ) }
+			/>
+
+			<div className="gmt-layout">
+				{ /*
+				  * Search and the category list are one rail because they do one
+				  * job: narrow the same set of cards. Search sat in the header's
+				  * action corner, which is where this admin puts what a screen
+				  * *does*, so the page offered two filters in two places and made
+				  * the reader learn both. Together they are one region to look at,
+				  * and the field is now the first thing under the heading rather
+				  * than diagonally opposite the list it filters.
+				  */ }
+				<div className="gmt-rail">
+					<div className={ `gmt-search ${ query ? 'is-filled' : '' }` }>
+						<label className="screen-reader-text" htmlFor="gmt-integration-search">
+							{ langString( 'search_integrations' ) }
+						</label>
+
+						<svg
+							className="gmt-search__icon"
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2.1"
+							strokeLinecap="round"
+							aria-hidden="true"
+							focusable="false"
+						>
+							<circle cx="11" cy="11" r="7" />
+							<path d="m20 20-3.6-3.6" />
+						</svg>
+
+						<input
+							id="gmt-integration-search"
+							type="search"
+							className="gmt-search__input"
+							value={ query }
+							onChange={ ( event ) => setQuery( event.target.value ) }
+							placeholder={ langString( 'search_integrations' ) }
+						/>
+
+						{ /*
+						  * Only rendered once there is something to clear. A dead
+						  * button sitting in the field at rest is one more thing to
+						  * read past before typing.
+						  */ }
+						{ query && (
+							<button
+								type="button"
+								className="gmt-search__clear"
+								onClick={ () => setQuery( '' ) }
+								aria-label={ langString( 'search_clear' ) }
+							>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true" focusable="false">
+									<path d="M18 6 6 18M6 6l12 12" />
+								</svg>
+							</button>
+						) }
+					</div>
+
+					{ /*
+					  * A nav, not a tablist. These filter one list that stays on
+					  * the page; they do not swap panels, and calling them tabs
+					  * would promise a screen reader an arrow-key model that is
+					  * not there. `aria-current` is what marks the chosen one.
+					  *
+					  * The search field is deliberately outside it: a nav landmark
+					  * announces a set of destinations, and a text input is not one.
+					  */ }
+					<nav className="gmt-cats" aria-label={ langString( 'categories' ) }>
+						<h2 className="gmt-cats__heading">{ langString( 'categories' ) }</h2>
+
+						<ul className="gmt-cats__list">
+							{ categories.map( ( item ) => {
+								const selected = category === item.key;
+								const empty = 0 === item.count;
+
+								return (
+									<li key={ item.key }>
+										<button
+											type="button"
+											className={ `gmt-cats__item ${ selected ? 'is-selected' : '' }` }
+											onClick={ () => setCategory( item.key ) }
+											aria-current={ selected ? 'true' : undefined }
+											aria-label={ 'all' === item.key
+												? undefined
+												: langString( 'show_category' ).replace( '%s', item.label ) }
+											disabled={ empty && ! selected }
+										>
+											<span className="gmt-cats__label">{ item.label }</span>
+											<span className="gmt-cats__count">{ item.count }</span>
+										</button>
+									</li>
+								);
+							} ) }
+						</ul>
+					</nav>
+				</div>
+
+				<div className="gmt-layout__main">
+					{ 0 === visibleGroups.length && (
+						<p className="gmt-search__empty">
+							{ langString( 'search_no_match' ).replace( '%s', query.trim() ) }
+						</p>
+					) }
+
+					{ visibleGroups.map( ( group ) => (
+						<section key={ group.key } className="gmt-group">
+							<div className="gmt-group__head">
+								<h2 className="gmt-group__title">{ langString( group.title ) }</h2>
+								<p className="gmt-group__desc">{ langString( group.description ) }</p>
+							</div>
+
+							{ /*
+							  * One card for every integration on the screen.
+							  * Every item now ships its own vendor mark, so the
+							  * only thing a group decides is whether the footer
+							  * carries a switch or reports a state.
+							  */ }
+							<div className="gmt-grid-container">
+								{ group.items.map( ( item ) => {
+									const isStatus = 'status' === group.layout;
+
+									return (
+										<div key={ item.key } className="gmt-card">
+											<div className="gmt-ct-wrapper">
+												<div className="gmt-icon">{ item.icon }</div>
+
+												{ /*
+												  * A heading, not a div.
+												  *
+												  * Each group already prints an h2, so before this
+												  * the thirteen integrations under those headings
+												  * had no heading of their own at any level.
+												  * Someone navigating this screen by heading, which
+												  * is how a screen reader user scans a page of
+												  * cards, could reach the five group names and
+												  * nothing inside them - the one screen whose whole
+												  * job is listing what GoodMeet connects to could
+												  * not be listed.
+												  */ }
+												<h3 className="gmt-title">{ langString( item.title ) }</h3>
+											</div>
+
+											<div className="gmt-description">{ langString( item.description ) }</div>
+
+											<div className="gmt-toggle-container">
+												{ isStatus ? renderStatus( item ) : renderFooter( item ) }
+											</div>
+										</div>
+									);
+								} ) }
+							</div>
+						</section>
+					) ) }
+
+					{ /*
+					  * Rendered whatever the filters are doing, including when a
+					  * search has emptied the page. That is the moment it earns
+					  * its place: someone has just typed the name of a tool we do
+					  * not support and been told "Nothing matches". Hiding the
+					  * one control that answers that would be perverse.
+					  */ }
+					<RequestIntegrationCard />
+				</div>
+			</div>
+
+			{ /*
+			  * openProModal was already wired to every Upgrade button here, but
+			  * nothing rendered the modal, so the buttons set a flag and did
+			  * nothing. Five dead controls on the screen that sells the upgrade.
+			  */ }
+			<MhubToaster />
+		</div>
+	);
 };
 
 export default IntegrationApp;

@@ -1,107 +1,177 @@
 import React from 'react';
-import '../../scss/dashboard/_admin_not_connected.scss';
+import SettingIcons from '../settings/SettingIcons';
+import { PANEL, R_CONTROL, MOTION_COLORS, RING } from '../common/tokens';
 const { __ } = wp.i18n;
 
+/*
+ * The first screen an admin sees before Google is connected.
+ *
+ * Same two panels as before, re-toned to the rest of the admin. What changed,
+ * and why:
+ *
+ *   Brand blue and navy, not violet. Every other screen now uses #085DF2 and
+ *   slate; a purple welcome page made the plugin's first impression belong to
+ *   a different product than the one behind it.
+ *
+ *   The steps describe the real flow - make an OAuth client, upload its JSON,
+ *   approve on Google - instead of opening with "go to Settings, click the
+ *   button below", which described the button rather than the setup.
+ *
+ *   One action, and it lands where the work is. The button stores the Connect
+ *   tab as the open one before leaving, so it cannot drop the reader on
+ *   whichever Settings tab they last had open.
+ *
+ *   Nothing meaningful is aria-hidden. "Setup required" and the note about
+ *   passwords were both hidden from screen readers while being the two lines
+ *   a sighted reader is shown first and last.
+ *
+ *   Contrast: every text colour here is 4.5:1 or better on its ground. The old
+ *   footnote was a pale grey on white.
+ */
+
+const SETTINGS_URL = 'admin.php?page=goodmeet-settings';
+const TAB_KEY = 'goodmeet_google_meet_settings_active_tab';
+const DOCS_URL = 'https://sovlix.com/docs/';
+
+function openConnectTab() {
+	try {
+		window.localStorage.setItem( TAB_KEY, 'ConnectTab' );
+	} catch ( e ) {
+		/* Blocked storage: the settings screen still opens, on its first tab,
+		   which is Connect. */
+	}
+}
+
+const Check = () => (
+	<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+		<path d="M20 6 9 17l-5-5" />
+	</svg>
+);
+
 function AdminNotConnected() {
-	const settingsUrl = 'admin.php?page=goodmeet-settings';
+	const features = [
+		__( 'A Google Meet link on every meeting, made for you', 'goodmeet' ),
+		__( 'The event added to Google Calendar automatically', 'goodmeet' ),
+		__( 'Reminders sent to attendees by Google', 'goodmeet' ),
+	];
+
+	const steps = [
+		{
+			title: __( 'Create an OAuth client', 'goodmeet' ),
+			detail: __( 'In Google Cloud, turn on the Calendar API and make a Web application client.', 'goodmeet' ),
+		},
+		{
+			title: __( 'Upload its JSON file', 'goodmeet' ),
+			detail: __( 'Drop the file Google gives you on the Connect tab.', 'goodmeet' ),
+		},
+		{
+			title: __( 'Approve access on Google', 'goodmeet' ),
+			detail: __( 'Allow calendar access, and Google sends you straight back here.', 'goodmeet' ),
+		},
+	];
 
 	return (
-		<div className="gm-admin-gate-wrap">
-			<div className="gm-admin-gate-shell" role="region" aria-label={ __( 'Google Calendar Setup', 'goodmeet' ) }>
-
-				{ /* LEFT: dark brand panel */ }
-				<div className="gm-admin-gate-left">
-					<div className="gm-admin-gate-left__logo">
-						<div className="gm-admin-gate-left__logo-icon" aria-hidden="true">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-								<path d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
-							</svg>
+		<div className="gmt-tw">
+			<div className="gmt-box-border gmt-max-w-[1040px] gmt-mx-auto gmt-px-[var(--gmt-page-gutter,24px)] gmt-py-10">
+				<section
+					aria-labelledby="gmt-gate-title"
+					className={ `${ PANEL } gmt-overflow-hidden gmt-grid gmt-grid-cols-1 md:gmt-grid-cols-[5fr_7fr]` }
+				>
+					{ /* Left: what connecting gives you. */ }
+					<div className="gmt-relative gmt-p-8 md:gmt-p-10 gmt-text-white gmt-bg-[#0B1733] gmt-bg-[radial-gradient(120%_80%_at_0%_0%,rgba(8,93,242,0.45),transparent_60%),radial-gradient(90%_70%_at_100%_100%,rgba(8,93,242,0.25),transparent_60%)]">
+						<div className="gmt-flex gmt-items-center gmt-gap-3">
+							<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-10 gmt-h-10 gmt-rounded-[10px] gmt-bg-white gmt-overflow-hidden [&>svg]:gmt-w-6 [&>svg]:gmt-h-6" aria-hidden="true">
+								{ SettingIcons.google_meet }
+							</span>
+							<span className="gmt-text-[15px] gmt-font-semibold">GoodMeet</span>
 						</div>
-						<span className="gm-admin-gate-left__logo-name">GoodMeet</span>
-					</div>
 
-					<div className="gm-admin-gate-left__body">
-						<div className="gm-admin-gate-left__eyebrow" aria-hidden="true">
-							<span className="gm-admin-gate-left__eyebrow-dot"></span>
-							{ __( 'Setup Required', 'goodmeet' ) }
-						</div>
-						<h2 className="gm-admin-gate-left__title">
-							{ __( 'Power your meetings with', 'goodmeet' ) }{ ' ' }
-							<span>{ __( 'Google Calendar', 'goodmeet' ) }</span>
+						<p className="gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-mt-8 gmt-mb-0 gmt-px-2.5 gmt-py-1 gmt-rounded-full gmt-bg-[#FEF3C7] gmt-text-[#92400E] gmt-text-[12px] gmt-font-semibold">
+							<span className="gmt-w-1.5 gmt-h-1.5 gmt-rounded-full gmt-bg-[#D97706]" aria-hidden="true" />
+							{ __( 'Setup required', 'goodmeet' ) }
+						</p>
+
+						<h2 id="gmt-gate-title" className="gmt-mt-4 gmt-mb-0 gmt-text-[26px] gmt-leading-[1.2] gmt-font-bold gmt-text-white">
+							{ __( 'Run your meetings on Google Meet, from WordPress', 'goodmeet' ) }
 						</h2>
-						<p className="gm-admin-gate-left__desc">
-							{ __( 'Connect your Google account once — then create, schedule, and manage video meetings for your entire site.', 'goodmeet' ) }
+
+						<p className="gmt-mt-3 gmt-mb-0 gmt-text-[14px] gmt-leading-relaxed gmt-text-[#CBD5E1]">
+							{ __( 'Connect your Google account once. After that, every meeting you create here gets its Meet link and calendar event on its own.', 'goodmeet' ) }
 						</p>
 
-						<div className="gm-admin-gate-left__features" aria-label={ __( 'Features', 'goodmeet' ) }>
-							{ [
-								__( 'Instant Google Meet link generation', 'goodmeet' ),
-								__( 'Automatic calendar event creation', 'goodmeet' ),
-								__( 'Email reminders sent to attendees', 'goodmeet' ),
-							].map( ( text ) => (
-								<div className="gm-admin-gate-feat" key={ text }>
-									<div className="gm-admin-gate-feat__check" aria-hidden="true">
-										<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-											<path d="M2 5l2 2 4-4"/>
-										</svg>
-									</div>
-									<span className="gm-admin-gate-feat__text">{ text }</span>
-								</div>
+						<ul className="gmt-list-none gmt-m-0 gmt-mt-7 gmt-p-0 gmt-flex gmt-flex-col gmt-gap-3">
+							{ features.map( ( text ) => (
+								<li key={ text } className="gmt-flex gmt-items-start gmt-gap-2.5 gmt-m-0 gmt-text-[13.5px] gmt-leading-5 gmt-text-[#E2E8F0]">
+									<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-5 gmt-h-5 gmt-mt-px gmt-rounded-full gmt-bg-[rgba(8,93,242,0.35)] gmt-text-[#BFDBFE]">
+										<Check />
+									</span>
+									{ text }
+								</li>
 							) ) }
+						</ul>
+					</div>
+
+					{ /* Right: how to connect, and the one action. */ }
+					<div className="gmt-p-8 md:gmt-p-10 gmt-bg-white">
+						<p className="gmt-m-0 gmt-text-[12px] gmt-font-semibold gmt-tracking-[0.08em] gmt-uppercase gmt-text-[#0A52D0]">
+							{ __( 'Quick setup', 'goodmeet' ) }
+						</p>
+						<h3 className="gmt-mt-2 gmt-mb-0 gmt-text-[22px] gmt-leading-tight gmt-font-bold gmt-text-slate-900">
+							{ __( 'Connect Google in three steps', 'goodmeet' ) }
+						</h3>
+						<p className="gmt-mt-2 gmt-mb-0 gmt-text-[14px] gmt-text-slate-600">
+							{ __( 'About five minutes, most of it in Google Cloud.', 'goodmeet' ) }
+						</p>
+
+						<ol className="gmt-list-none gmt-m-0 gmt-mt-7 gmt-p-0">
+							{ steps.map( ( step, i ) => (
+								<li key={ step.title } className="gmt-relative gmt-flex gmt-gap-3.5 gmt-m-0 gmt-pb-6 last:gmt-pb-0">
+									{ i < steps.length - 1 && (
+										<span className="gmt-absolute gmt-left-[13px] gmt-top-8 gmt-bottom-1 gmt-w-px gmt-bg-slate-200" aria-hidden="true" />
+									) }
+									<span className="gmt-relative gmt-grid gmt-place-items-center gmt-flex-none gmt-w-7 gmt-h-7 gmt-rounded-full gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-text-[13px] gmt-font-bold gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
+										{ i + 1 }
+									</span>
+									<div className="gmt-min-w-0">
+										<p className="gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-text-slate-900">{ step.title }</p>
+										<p className="gmt-m-0 gmt-mt-1 gmt-text-[13px] gmt-leading-5 gmt-text-slate-600">{ step.detail }</p>
+									</div>
+								</li>
+							) ) }
+						</ol>
+
+						<div className="gmt-flex gmt-flex-wrap gmt-items-center gmt-gap-3 gmt-mt-8">
+							<a
+								href={ SETTINGS_URL }
+								onClick={ openConnectTab }
+								className={ `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-h-11 gmt-px-5 ${ R_CONTROL } gmt-bg-brand hover:gmt-bg-brand-hover gmt-text-white hover:gmt-text-white focus:gmt-text-white gmt-text-[14px] gmt-font-semibold gmt-no-underline gmt-shadow-brand ${ MOTION_COLORS } ${ RING }` }
+							>
+								{ __( 'Connect Google Meet', 'goodmeet' ) }
+								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+									<path d="M5 12h14M13 6l6 6-6 6" />
+								</svg>
+							</a>
+
+							<a
+								href={ DOCS_URL }
+								target="_blank"
+								rel="noopener noreferrer"
+								className={ `gmt-inline-flex gmt-items-center gmt-h-11 gmt-px-3 ${ R_CONTROL } gmt-text-[14px] gmt-font-medium gmt-text-[#0A52D0] hover:gmt-text-[#08409E] gmt-no-underline hover:gmt-underline ${ RING }` }
+							>
+								{ __( 'Read the setup guide', 'goodmeet' ) }
+								<span className="screen-reader-text">{ __( '(opens in a new tab)', 'goodmeet' ) }</span>
+							</a>
 						</div>
-					</div>
-				</div>
 
-				{ /* RIGHT: action panel */ }
-				<div className="gm-admin-gate-right">
-					<p className="gm-admin-gate-right__heading">{ __( 'Quick Setup', 'goodmeet' ) }</p>
-					<h3 className="gm-admin-gate-right__title">{ __( '3 steps to get started', 'goodmeet' ) }</h3>
-					<p className="gm-admin-gate-right__sub">{ __( 'Takes less than a minute. No technical knowledge needed.', 'goodmeet' ) }</p>
-
-					<div className="gm-admin-gate-steps" aria-label={ __( 'Setup steps', 'goodmeet' ) }>
-						{ [
-							{
-								label: __( 'Go to GoodMeet Settings', 'goodmeet' ),
-								desc:  __( 'Click the button below to open the settings page.', 'goodmeet' ),
-							},
-							{
-								label: __( 'Upload credentials & connect', 'goodmeet' ),
-								desc:  __( 'Upload your Google API JSON and authorize via OAuth.', 'goodmeet' ),
-							},
-							{
-								label: __( 'Start creating meetings', 'goodmeet' ),
-								desc:  __( 'Return here — your dashboard will be ready.', 'goodmeet' ),
-							},
-						].map( ( step, i ) => (
-							<div className="gm-admin-gate-step-item" key={ i }>
-								<div className="gm-admin-gate-step-item__left">
-									<div className="gm-admin-gate-step-item__num" aria-hidden="true">{ i + 1 }</div>
-								</div>
-								<div className="gm-admin-gate-step-item__right">
-									<p className="gm-admin-gate-step-item__label">{ step.label }</p>
-									<p className="gm-admin-gate-step-item__desc">{ step.desc }</p>
-								</div>
-							</div>
-						) ) }
-					</div>
-
-					<div className="gm-admin-gate-cta-row">
-						<a href={ settingsUrl } className="gm-admin-gate-cta">
-							<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-								<path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/>
-								<path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/>
+						<p className="gmt-flex gmt-items-center gmt-gap-2 gmt-mt-6 gmt-mb-0 gmt-text-[12.5px] gmt-text-slate-600">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+								<rect x="3" y="11" width="18" height="11" rx="2" />
+								<path d="M7 11V7a5 5 0 0 1 10 0v4" />
 							</svg>
-							{ __( 'Go to GoodMeet Settings', 'goodmeet' ) }
-						</a>
-						<p className="gm-admin-gate-note" aria-hidden="true">
-							<svg viewBox="0 0 16 16" fill="currentColor">
-								<path fillRule="evenodd" d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm8-2.75a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 018 5.25zm0 6.5a.875.875 0 100-1.75.875.875 0 000 1.75z" clipRule="evenodd"/>
-							</svg>
-							{ __( 'Secure OAuth 2.0 — we never store your password.', 'goodmeet' ) }
+							{ __( 'You sign in on Google\'s own page. GoodMeet never sees your password.', 'goodmeet' ) }
 						</p>
 					</div>
-				</div>
-
+				</section>
 			</div>
 		</div>
 	);

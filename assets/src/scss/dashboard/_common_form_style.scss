@@ -18,7 +18,18 @@
   }
 }
 
-.goodmeet-form-group {
+/*
+ * Two names for one layout, on purpose and not for long.
+ *
+ * The screens ported from MeetingHub emit `.gmt-form-group`; the wizard and
+ * meeting forms this plugin already had emit `.goodmeet-form-group`. Both are
+ * live while the revamp is in flight, and a field that matches neither renders
+ * its label and its description on one line, running the two together.
+ *
+ * The `.goodmeet-` half stays while ImageUploader still emits it.
+ */
+.goodmeet-form-group,
+.gmt-form-group {
   display: flex;
   width: 100%;
 
@@ -587,7 +598,8 @@
 }
 
 @include respond-to('small') {
-  .goodmeet-form-group {
+  .goodmeet-form-group,
+  .gmt-form-group {
     display: inline-block;
     width: 100%;
   

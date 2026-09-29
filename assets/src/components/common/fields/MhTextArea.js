@@ -2,7 +2,7 @@ const { __ } = wp.i18n;
 
 const MhTextArea = ({ label, description, value, onChange, name}) => {
 	return (
-		<div className="goodmeet-form-group">
+		<div className="gmt-form-group">
 			<label>
 				{label}
 				<small className="description">

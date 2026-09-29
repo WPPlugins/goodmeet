@@ -30,6 +30,9 @@ if ( ! class_exists( 'Goodmeet_Admin' ) ) {
 		 */
 		public function __construct() {
 			new Admin\Goodmeet_Menu();
+			new Admin\Goodmeet_Help_Links();
+			new Admin\Goodmeet_Get_Started();
+			new Admin\Goodmeet_Upgrade_Card();
 
 			// Get raw inputs with FILTER_UNSAFE_RAW (no filtering by PHP).
 			$code_raw     = filter_input( INPUT_GET, 'code', FILTER_UNSAFE_RAW );

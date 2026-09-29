@@ -1,69 +1,42 @@
-import React from 'react';
 import CreatableSelect from 'react-select/creatable';
 import { useGoodmeetAdmin } from '../../../App/GoodmeetAdminContext';
-import { select2Styles, isValidEmail } from '../../../Helpers';
-const { __ } = wp.i18n;
+import { langString, select2Styles } from '../../../Helpers';
+import MhProBadge from '../MhProBadge';
 
-const MhCreatableSelect = ({
-	label,
-	description,
-	value = [],
-	onChange,
-	name,
+const MhCreatableSelect = ({ 
+	label, 
+	description, 
+	value, 
+	onChange, 
 	placeholder,
-	disabled,
-	isLocked,
+	disabled, 
+	isLocked, 
+	isNew = false,
+	isMulti = true,
+	styles = select2Styles()
 }) => {
 	const { openProModal } = useGoodmeetAdmin();
 
-	const optionObjects = (Array.isArray(value) ? value : [])
-		.filter(Boolean)
-		.map((v) => ({ value: v, label: v }));
-
-	const handleChange = (selected) => {
-		if (disabled) {
-			return;
-		}
-		const out = (Array.isArray(selected) ? selected : [])
-			.map((opt) => (opt && opt.value ? opt.value : ''))
-			.map((s) => s.trim().toLowerCase())
-			.filter((s) => isValidEmail(s));
-		onChange(name, Array.from(new Set(out)));
-	};
-
-	const isValidNewOption = (input) => {
-		if (!input) return false;
-		return isValidEmail(input.trim());
-	};
-
 	return (
-		<div className="goodmeet-form-group">
+		<div className="gmt-form-group">
 			<label>
 				{label}
 				{description && <small className="description">{description}</small>}
 			</label>
 			<div className="input-wrapper">
-				<div className={`goodmeet-select2-wrapper ${disabled ? 'disabled' : ''}`}>
+				<div className={`gmt-select2-wrapper ${disabled ? 'disabled' : ''}`}>
 					<CreatableSelect
-						isMulti
-						placeholder={placeholder || __('Type an email and press Enter…', 'goodmeet')}
-						value={optionObjects}
-						onChange={handleChange}
-						isValidNewOption={isValidNewOption}
-						formatCreateLabel={(input) => `${__('Add', 'goodmeet')} "${input}"`}
-						styles={select2Styles()}
+						isMulti={isMulti}
+						placeholder={placeholder}
+						value={value}
+						onChange={onChange}
+						styles={styles}
 						isDisabled={disabled}
-						classNamePrefix="goodmeet-select2"
-						className={disabled ? 'goodmeet-select2-field goodmeet_locked' : 'goodmeet-select2-field'}
+						className={disabled ? 'gmt-select2-field gmt-locked' : 'gmt-select2-field'}
 					/>
-					{disabled && (
-						<div className="goodmeet-disabled" onClick={openProModal}></div>
-					)}
-					{isLocked && (
-						<span className="goodmeet-pi-tag select-pro" onClick={openProModal}>
-							{__('Pro', 'goodmeet')}
-						</span>
-					)}
+					{disabled && <div className="goodmeet_disabled" onClick={openProModal}></div>}
+					{isLocked && <MhProBadge onClick={openProModal} />}
+					{isNew && <span className="gmt-new-tag" style={{ marginLeft: isLocked ? '10px' : '0px' }}>{langString('new')}</span>}
 				</div>
 			</div>
 		</div>

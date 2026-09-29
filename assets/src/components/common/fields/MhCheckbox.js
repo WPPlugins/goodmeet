@@ -14,7 +14,7 @@ const MhCheckbox = ({ label, description, options, onChange }) => {
     };
 
     return (
-        <div className="goodmeet-form-group">
+        <div className="gmt-form-group">
             <label>
                 {label}
                 <small className="description">

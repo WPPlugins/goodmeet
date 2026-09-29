@@ -1,14 +1,17 @@
 @import '../mixins';
+@import 'tw';
 
 .goodmeet-connect-tab-content {
   .accordion {
-    .goodmeet-section-pannel {
+    .gmt-section-pannel {
       padding: 40px 20px 10px 30px;
       background: #fff;
       border-radius: 15px;
       width: 65%;
-      .goodmeet-renew-oauth-button{
-        background-color: #00724A;
+      box-sizing: border-box;
+
+      .gmt-renew-oauth-button {
+        background-color: #085df2;
         border: none;
         border-radius: 8px;
         color: #fff;
@@ -18,7 +21,7 @@
         float: right;
       }
 
-      &.goodmeet-zoon-connect-pannel{
+      &.gmt-zoon-connect-pannel {
         padding-bottom: 80px;
       }
 
@@ -26,13 +29,16 @@
 
     margin-bottom: 20px;
 
-    .server-auth-credentials-info, .webex-credentials-info {
+    .server-auth-credentials-info,
+    .webex-credentials-info {
       margin-bottom: 20px;
 
       .title {
         font-size: 20px;
         font-weight: 700;
-        line-height: 0;
+        line-height: 1.4;
+        display: flex;
+        align-items: center;
       }
 
       .description {
@@ -40,17 +46,19 @@
         color: #000000;
 
         a {
-          color: #00724A;
+          color: #085df2;
           text-decoration: none;
           font-weight: 500;
           font-size: 16px;
-          &:hover{
-             color: #003B28;
-             text-decoration: underline;
+
+          &:hover {
+            color: #004dd6;
+            text-decoration: underline;
           }
-          &:focus{
+
+          &:focus {
             outline: none;
-            box-shadow:none;
+            box-shadow: none;
           }
         }
       }
@@ -77,17 +85,18 @@
           border: 1px solid #ddd;
           border-radius: 8px;
           width: 67%;
-          &:focus{
-              box-shadow: none;
-              outline: none;
-              border: 1px solid #997eff;
+
+          &:focus {
+            box-shadow: none;
+            outline: none;
+            border: 1px solid #1c6dff;
           }
         }
 
         .toggle-trigger {
           display: block;
           margin-left: 5px;
-          color: #00724A;
+          color: #085df2;
           text-decoration: none;
           font-size: 16px;
 
@@ -98,7 +107,7 @@
 
           &:hover {
             text-decoration: underline;
-            color:#003B28;
+            color: #004dd6;
           }
         }
       }
@@ -110,8 +119,9 @@
     margin-top: 50px;
   }
 
-  .goodmeet-save-actions {
+  .gmt-save-actions {
     text-align: left;
+
     .setting-save-button {
       margin-top: 20px;
     }
@@ -120,7 +130,7 @@
       padding: 10px 16px;
       /* Adjusted padding for better spacing */
       font-size: 16px;
-      background-color: #00724A;
+      background-color: #085df2;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -128,7 +138,7 @@
       //margin-top: 50px;
 
       &:hover {
-        background-color: #003B28;
+        background-color: #004dd6;
       }
     }
 
@@ -138,126 +148,434 @@
     }
   }
 
+  .webx-btn-wrapper {
+    width: 65%;
+    margin-bottom: 20px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    box-sizing: border-box;
+
+    .gmt-connect-webex {
+      padding: 10px 16px;
+      font-size: 16px;
+      background-color: #085df2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: fit-content;
+      text-decoration: none;
+      display: inline-block;
+
+      &:hover {
+        background-color: #004dd6;
+      }
+
+      &.disconnect {
+        background-color: #dc3545;
+
+        &:hover {
+          background-color: #c82333;
+        }
+      }
+    }
+  }
+
+  // New Connect Button Design - Matches mockup exactly
+  .msteams-connect-button-wrapper {
+    width: 65%;
+    margin-bottom: 20px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    box-sizing: border-box;
+
+    .gmt-connect-msteams-btn {
+      padding: 10px 16px;
+      font-size: 16px;
+      background-color: #085df2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: fit-content;
+      text-decoration: none;
+      display: inline-block;
+
+      &:hover {
+        background-color: #004dd6;
+      }
+
+      &.disconnect {
+        background-color: #dc3545;
+
+        &:hover {
+          background-color: #c82333;
+        }
+      }
+    }
+  }
+
+  // Notice shown when credentials are typed but not yet saved
+  .msteams-save-notice {
+    width: 65%;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: flex-end;
+    box-sizing: border-box;
+
+    p {
+      font-size: 13px;
+      color: #856404;
+      background-color: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 8px 14px;
+      margin: 0;
+    }
+  }
+
+  .msteams-credentials-info {
+    margin-bottom: 20px;
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+    }
+
+    .description {
+      font-size: 14px;
+      color: #000000;
+
+      a {
+        color: #085df2;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 16px;
+
+        &:hover {
+          color: #004dd6;
+          text-decoration: underline;
+        }
+
+        &:focus {
+          outline: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+
+  .gmt-status-connected {
+    background-color: #ecfdf5;
+    color: #065f46;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-left: 12px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #a7f3d0;
+    line-height: 1;
+    text-transform: capitalize;
+    margin-top: 5px;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background-color: #10b981;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+  }
+
+  .msteams-redirect-url-section {
+    margin-bottom: 30px;
+    padding: 25px 30px;
+    background: #f0f2f5;
+    border-radius: 12px;
+    border: 1px solid #dde1e6;
+    width: 65%;
+    box-sizing: border-box;
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #1a1a1a;
+      line-height: 1.4;
+    }
+
+    .description {
+      font-size: 14px;
+      color: #5f6368;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .url-copy {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #d0d5dd;
+      padding: 4px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: #085df2;
+        box-shadow: 0 0 0 3px rgba(120, 86, 251, 0.08);
+      }
+
+      &:focus-within {
+        border-color: #085df2;
+        box-shadow: 0 0 0 3px rgba(120, 86, 251, 0.12);
+      }
+
+      input {
+        flex: 1;
+        padding: 10px 12px;
+        border: none;
+        border-radius: 6px;
+        outline: none;
+        width: 100%;
+        font-size: 13px;
+        background: transparent;
+        color: #333;
+        font-family: 'Courier New', Courier, monospace;
+        line-height: 1.5;
+
+        &:focus {
+          outline: none;
+        }
+      }
+
+      button,
+      .copy-button {
+        padding: 9px 18px;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: #085df2;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 8px;
+
+        &:hover {
+          background-color: #1a5ac3;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(120, 86, 251, 0.3);
+        }
+
+        &:active {
+          transform: translateY(0);
+          box-shadow: 0 2px 6px rgba(120, 86, 251, 0.3);
+        }
+      }
+    }
+  }
+
+
   @include respond-to('seventeen_hundread') {
-    .accordion{
-      .goodmeet-section-pannel{
+    .accordion {
+      .gmt-section-pannel {
         width: 75%;
       }
 
-      .webx-btn-wrapper{
+      .webx-btn-wrapper {
         width: 75%;
+        display: flex;
+        justify-content: flex-end;
       }
     }
-    
+
+    .msteams-redirect-url-section {
+      width: 75%;
+    }
+
+    .msteams-connect-button-wrapper {
+      width: 75%;
+    }
+
   }
 
   @include respond-to('xlarge') {
-    .accordion{
-      .goodmeet-section-pannel{
+    .accordion {
+      .gmt-section-pannel {
         width: 90%;
       }
 
-      .webx-btn-wrapper{
+      .webx-btn-wrapper {
         width: 90%;
+        display: flex;
+        justify-content: flex-end;
       }
     }
-    
+
+    .msteams-redirect-url-section {
+      width: 90%;
+    }
+
+    .msteams-connect-button-wrapper {
+      width: 90%;
+    }
+
   }
 
   @include respond-to('large') {
-    .accordion{
+    .accordion {
       .input-container {
         .input-field {
           label {
             width: 35%;
           }
-    
+
           input {
             width: 65%;
           }
         }
       }
 
-      .textarea-field{
+      .textarea-field {
         width: 100%;
+
         label {
           width: 35%;
         }
-    
+
         textarea {
           width: 65%;
           margin-right: 45px;
         }
-    
+
       }
     }
   }
 
   @include respond-to('xsmall') {
-    .accordion{
+    .accordion {
       .input-container {
         .input-field {
           display: inline-block;
           width: 100%;
+
           label {
             width: 100%;
           }
-    
+
           input {
             width: 100%;
           }
-          .toggle-trigger{
+
+          .toggle-trigger {
             margin-top: 10px;
           }
         }
       }
 
-      .textarea-field{
+      .textarea-field {
         display: inline-block;
         width: 100%;
+
         label {
           width: 100%;
         }
-    
+
         textarea {
           width: 100%;
         }
-    
+
       }
 
-      .server-auth-credentials-info {
+      .server-auth-credentials-info,
+      .webex-credentials-info {
         margin-bottom: 20px;
+
         .title {
           line-height: 25px;
         }
       }
-      
+
     }
   }
 
   @include respond-to('four_hundread') {
-    .accordion{
-      .goodmeet-section-pannel{
+    .accordion {
+      .gmt-section-pannel {
         width: 85%;
+      }
+
+      .webx-btn-wrapper {
+        width: 85%;
+      }
+
+      .msteams-connect-button-wrapper {
+        width: 85%;
+      }
+    }
+
+    .msteams-redirect-url-section {
+      padding: 15px;
+      width: 85%;
+
+      .url-copy {
+        flex-direction: column;
+        padding: 8px;
+
+        input {
+          padding: 10px 12px;
+          font-size: 12.5px;
+          margin-bottom: 8px;
+        }
+
+        button {
+          width: 100%;
+          margin-left: 0;
+          justify-content: center;
+
+          \u0026:hover {
+            transform: translateY(0);
+          }
+
+          \u0026:active {
+            transform: scale(0.98);
+          }
+        }
       }
     }
   }
 
 }
 
-.goodmeet-google-meet-connect-tab {
-  .goodmeet-section-pannel {
+.gmt-google-meet-connect-tab {
+  .gmt-section-pannel {
     background: #ffffff;
     padding: 20px;
     border-color: rgba(0, 0, 0, 0);
     width: auto;
     border-radius: 10px;
-    &.additional-info-section{
+
+    &.additional-info-section {
       margin-bottom: 30px;
       position: relative;
     }
 
-    &.google-meet-credentainal-pannel{
+    &.google-meet-credentainal-pannel {
       width: auto;
     }
 
@@ -267,44 +585,46 @@
       padding: 20px;
       background-color: #ffffff;
       border-radius: 10px;
-    
+
       .integration-content {
         // width: 50%;
         padding-right: 20px;
 
-    
-        .title{
+
+        .title {
           font-size: 2rem;
           font-weight: 500;
           margin-top: 0;
-          span{
+
+          span {
             font-weight: 700;
           }
         }
-    
+
         h3 {
           font-size: 18px;
           font-weight: normal;
         }
-    
+
         p {
           margin: 10px 0;
           font-size: 16px;
           line-height: 1.6;
-    
+
           a {
             color: #007bff;
             text-decoration: none;
+
             &:hover {
               color: #0056b3;
             }
           }
         }
-    
+
         .url-copy {
           margin-top: 10px;
           position: relative;
-    
+
           input {
             flex: 1;
             padding: 8px;
@@ -313,10 +633,10 @@
             outline: none;
             width: 100%;
           }
-    
+
           button {
             padding: 8px 16px;
-            color: #00724A;
+            color: #085df2;
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -327,17 +647,17 @@
             transform: translateY(-50%);
             font-size: 14px;
             padding: 5px 12px;
-            border: 1px solid #00724A;
+            border: 1px solid #085df2;
             font-weight: 600;
-    
+
             &:hover {
-              background-color: #00724A;
+              background-color: #085df2;
               color: #ffff;
             }
           }
         }
       }
-    
+
       .integration-image {
         img {
           max-width: 100%;
@@ -349,12 +669,12 @@
         }
       }
     }
-    
+
     .upload-section {
       display: flex;
       justify-content: center;
       align-items: center;
-      
+
       .drop-zone {
         display: flex;
         flex-direction: column;
@@ -367,7 +687,7 @@
         border-radius: 8px;
         text-align: center;
 
-        .goodmeet-round-box {
+        .gmt-round-box {
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -388,15 +708,16 @@
           .button-style {
             display: inline-block;
             padding: 10px 20px;
-            background-color: #00724A;
+            background-color: #085df2;
             color: #fff;
             border-radius: 8px;
             font-weight: 600;
             font-size: 16px;
             line-height: 162%;
             cursor: pointer;
+
             &:hover {
-              background-color: #003B28;
+              background-color: #004dd6;
             }
           }
         }
@@ -412,32 +733,33 @@
         }
       }
 
-      .goodmeet-spinner{
+      .goodmeet-spinner {
         margin-top: 2rem;
 
       }
     }
-  
-    .credential-status{
+
+    .credential-status {
       text-align: center;
       padding: 30px 100px;
 
-      .top-content{
-        h3{
-          color:#212327;
+      .top-content {
+        h3 {
+          color: #212327;
           font-size: 1.7rem;
         }
 
-        p{
+        p {
           color: #757c8e;
           font-size: 1rem;
         }
 
       }
 
-      .middle-content{
+      .middle-content {
         padding: 40px 0;
-        .img-wrapper{
+
+        .img-wrapper {
           border-radius: 80px;
           background: #eff1f7;
           border-radius: 80px;
@@ -448,14 +770,14 @@
           justify-content: center;
         }
 
-        h3{
+        h3 {
           font-size: 1.25rem;
           color: #3c434a;
           font-weight: 500;
         }
       }
 
-      .bottom-content{
+      .bottom-content {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -463,65 +785,107 @@
       }
     }
 
-    .goodmeet-meet-connected-wrapper{
+    .gmt-meet-connected-wrapper {
       display: flex;
       justify-content: space-between;
       padding: 20px;
       align-items: center;
-      .connected-left{
-        h3{
-          color:#212327;
+
+      .connected-left {
+        h3 {
+          color: #212327;
           font-size: 1.5rem;
           font-weight: 500;
 
         }
-        p{
+
+        p {
           color: #757c8e;
           font-size: 0.875rem;
         }
 
       }
 
-      .connected-right{
-        .goodmeet-reset-credential-btn{
+      .connected-right {
+        .gmt-reset-credential-btn {
           margin-right: 10px;
         }
       }
     }
 
-    .goodmeet-consent-screen-btn{
+    .gmt-consent-screen-btn {
       color: #fff;
-      background: #00724A;
+      background: #085df2;
       border-radius: 8px;
       cursor: pointer;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #00724A;
+      border: 1px solid #085df2;
       font-weight: 600;
       text-decoration: none;
+
       &:hover {
-        background-color: #003B28;
+        background-color: #004dd6;
         color: #ffff;
       }
 
     }
 
-    .goodmeet-reset-credential-btn, .goodmeet-change-account-btn{
-      color: #00724A;
+    .gmt-reset-credential-btn,
+    .gmt-change-account-btn {
+      color: #085df2;
       border-radius: 8px;
       cursor: pointer;
       background: #ffff;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #00724A;
+      border: 1px solid #085df2;
       font-weight: 600;
       text-decoration: none;
       margin-top: 20px;
+
       &:hover {
-        background-color: #00724A;
+        background-color: #085df2;
         color: #ffff;
       }
     }
   }
 
 }
+/* ----------------------------------------------------- google meet body -- */
+
+/*
+ * Google's card has a body that changes with the step you are on, rather than
+ * the fixed pair of password rows the other platforms carry. These three shapes
+ * are what sits where those rows would be.
+ *
+ * They replace three panels that each drew their own card, their own heading
+ * scale and their own pair of anchors dressed as buttons - so connecting Google
+ * looked like three different screens instead of one card moving through three
+ * states.
+ */
+.gmt-gm-state {
+    padding: 2px 0 4px;
+}
+
+.gmt-gm-state__title {
+    margin: 0;
+    color: $slate-800; /* 12.6:1 on the card. */
+    font-family: $font-sans;
+    font-size: $text-sm;
+    font-weight: 600;
+    line-height: $text-sm-lh;
+}
+
+.gmt-gm-state__note {
+    max-width: 68ch;
+    margin: 4px 0 0;
+    color: $slate-600; /* 6.65:1. */
+    font-family: $font-sans;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+}
+
+
+

@@ -1,389 +1,357 @@
-import React, { useState } from "react";
-import axios from "axios";
+import React, { useRef, useState } from "react";
 import "../../../scss/settings/connect-tab.scss";
 import Spinner from "../../common/Spinner";
-import { toast } from 'react-toastify';
-const { __ } = wp.i18n;
+import MhCredentialGroup from '../../common/MhCredentialGroup';
+import { langString, copyToClipboard } from "../../../Helpers";
 
-// ─── Vendor Connect UI ────────────────────────────────────────────────────────
+/*
+ * Google's credentials file, on the card the other platforms use.
+ *
+ * What this replaces: a 30px heading reading "Setup your Google Meet
+ * Integration" - bigger than the platform's own name at the top of the screen -
+ * followed by a three-line paragraph with two links buried mid-sentence, one
+ * called "Link" and one called "tutorial", then the redirect URL in a row of
+ * its own, then a second card holding the drop zone. Two cards and 43 words to
+ * say what the other four platforms say with a title, one line, and a button.
+ *
+ * The sequence behind those two buried links is now the same numbered
+ * disclosure Zoom, Webex and Teams use, and the redirect URL sits inside the
+ * step that tells you to paste it.
+ *
+ * THREE STATES, ONE CARD. Google's connection is not a pair of keys but a file
+ * followed by a consent screen, so the card's body changes with where you are:
+ * drop the file, then grant access, then you are connected. Each state names
+ * its own next move in the footer, and the card is the same object throughout -
+ * which is the point, because it used to be a different-looking screen at every
+ * step.
+ */
+const ConnectTab = ( {
+	fileName,
+	isUploading,
+	isCredentialLoaded,
+	isPermitted,
+	error,
+	link,
+	redirectUrl,
+	onFileUpload,
+	onResetCredential,
+	isGoogleLoading,
+} ) => {
+	const [ copied, setCopied ] = useState( false );
 
-const VendorConnectTab = () => {
-	const ajaxUrl       = goodmeetMeetingsData.ajax_url        || '';
-	const redirectUrl   = goodmeetMeetingsData.vendor_redirect_url || '';
-	const uploadNonce   = goodmeetMeetingsData.vendor_upload_nonce  || '';
-	const resetNonce    = goodmeetMeetingsData.vendor_reset_nonce   || '';
-	const proNonce      = goodmeetMeetingsData.vendor_pro_nonce     || '';
+	/*
+	 * Whether a file is currently over the zone.
+	 *
+	 * The zone had no drag state at all: `onDragOver` called preventDefault and
+	 * nothing else, so dragging a file across it produced exactly the same
+	 * picture as not dragging one. A drop target that does not react is a drop
+	 * target people do not trust, and they go and hunt for the button instead.
+	 */
+	const [ dragging, setDragging ] = useState( false );
 
-	const [isCredentialLoaded, setIsCredentialLoaded] = useState( !! goodmeetMeetingsData.vendor_credential_loaded );
-	const [isPermitted, setIsPermitted]               = useState( !! goodmeetMeetingsData.vendor_permitted );
-	const [vendorEmail, setVendorEmail]               = useState( goodmeetMeetingsData.vendor_email || '' );
-	const [link, setLink]                             = useState( goodmeetMeetingsData.vendor_connect_url || '' );
-	const [fileName, setFileName]                     = useState( '' );
-	const [isUploading, setIsUploading]               = useState( false );
-	const [isResetting, setIsResetting]               = useState( false );
-	const [buttonText, setButtonText]                 = useState( __( 'Copy', 'goodmeet' ) );
+	/* Something the browser will not tell you: dragenter and dragleave both
+	   fire for every child element the pointer crosses, so a plain boolean
+	   flickers off the moment the cursor passes over the icon. Counting the
+	   enters and leaves is the standard way out. */
+	const dragDepth = useRef( 0 );
+
+	const [ typeError, setTypeError ] = useState( '' );
 
 	const handleCopy = () => {
-		if ( navigator.clipboard ) {
-			navigator.clipboard.writeText( redirectUrl ).then( () => {
-				setButtonText( __( 'Copied', 'goodmeet' ) );
-				setTimeout( () => setButtonText( __( 'Copy', 'goodmeet' ) ), 2000 );
-			} ).catch( ( err ) => console.error( 'Failed to copy:', err ) );
-		} else {
-			const ta = document.createElement( 'textarea' );
-			ta.value = redirectUrl;
-			document.body.appendChild( ta );
-			ta.select();
-			try {
-				document.execCommand( 'copy' );
-				setButtonText( __( 'Copied', 'goodmeet' ) );
-				setTimeout( () => setButtonText( __( 'Copy', 'goodmeet' ) ), 2000 );
-			} catch ( err ) {
-				console.error( 'Fallback copy failed:', err );
-			}
-			document.body.removeChild( ta );
-		}
+		const input = document.getElementById( 'google-redirect-url' );
+		copyToClipboard( input ? input.value : redirectUrl );
+		setCopied( true );
+		setTimeout( () => setCopied( false ), 1800 );
 	};
 
-	const handleFileUpload = async ( file ) => {
-		if ( ! file || file.type !== 'application/json' ) {
-			toast.error( __( 'Please upload a valid JSON file.', 'goodmeet' ) );
+	/*
+	 * One place decides whether a file is worth handing on.
+	 *
+	 * `accept=".json"` filters the file picker and does nothing at all for a
+	 * drop, so before this a dragged .png went to the server to be rejected
+	 * there - a round trip, and an error written in the language of the API
+	 * rather than of the person who just dropped it.
+	 */
+	const accept = ( file ) => {
+		if ( ! file ) {
 			return;
 		}
-		setFileName( file.name );
-		setIsUploading( true );
-		const fd = new FormData();
-		fd.append( 'action', 'goodmeet_vendor_upload_credential' );
-		fd.append( '_ajax_nonce', uploadNonce );
-		fd.append( 'credential', file );
-		try {
-			const res = await axios.post( ajaxUrl, fd );
-			if ( res.data.success ) {
-				setIsCredentialLoaded( true );
-				toast.success( __( 'Credential uploaded successfully.', 'goodmeet' ) );
-				// Fetch the consent screen link now that credential is stored.
-				const fd2 = new FormData();
-				fd2.append( 'action', 'goodmeet_vendor_get_auth_link' );
-				fd2.append( 'nonce', proNonce );
-				const linkRes = await axios.post( ajaxUrl, fd2 );
-				setLink( linkRes.data.data?.link || '' );
-			} else {
-				toast.error( res.data.data || __( 'Upload failed.', 'goodmeet' ) );
-			}
-		} catch ( e ) {
-			toast.error( __( 'Upload error. Please try again.', 'goodmeet' ) );
-			console.error( 'Vendor credential upload error:', e );
-		} finally {
-			setIsUploading( false );
+
+		const isJson = 'application/json' === file.type
+			|| String( file.name || '' ).toLowerCase().endsWith( '.json' );
+
+		if ( ! isJson ) {
+			setTypeError( langString( 'gm_drop_wrong_type' ) );
+
+			return;
 		}
-	};
 
-	const handleReset = async () => {
-		setIsResetting( true );
-		const fd = new FormData();
-		fd.append( 'action', 'goodmeet_vendor_reset_credential' );
-		fd.append( 'nonce', resetNonce );
-		try {
-			const res = await axios.post( ajaxUrl, fd );
-			if ( res.data.success ) {
-				setIsCredentialLoaded( false );
-				setIsPermitted( false );
-				setVendorEmail( '' );
-				setLink( '' );
-				setFileName( '' );
-				toast.success( __( 'Credential reset successfully.', 'goodmeet' ) );
-			} else {
-				toast.error( __( 'Reset failed. Please try again.', 'goodmeet' ) );
-			}
-		} catch ( e ) {
-			toast.error( __( 'Reset error. Please try again.', 'goodmeet' ) );
-			console.error( 'Vendor credential reset error:', e );
-		} finally {
-			setIsResetting( false );
-		}
-	};
-
-	const handleDrop        = ( e ) => { e.preventDefault(); handleFileUpload( e.dataTransfer.files[0] ); };
-	const handleDragOver    = ( e ) => e.preventDefault();
-	const handleInputChange = ( e ) => handleFileUpload( e.target.files[0] );
-
-	if ( isResetting ) {
-		return <Spinner />;
-	}
-
-	return (
-		<div className="goodmeet-google-meet-connect-tab">
-
-			{ /* Redirect URI — copy and paste into Google Cloud Console */ }
-			{ ( ! isPermitted || ( isCredentialLoaded && isPermitted ) ) && (
-				<div className="goodmeet-section-pannel additional-info-section">
-					<div className="google-meet-integration">
-						<div className="integration-content">
-							<h2 className="title">
-								{ __( 'Setup your', 'goodmeet' ) } <span>{ __( 'Google Meet', 'goodmeet' ) }</span> { __( 'Integration', 'goodmeet' ) }
-							</h2>
-							<p>
-								{ __( 'To integrate with Google Meet, go to', 'goodmeet' ) }{ ' ' }
-								<a href="https://console.cloud.google.com/apis/dashboard" target="_blank" rel="noopener noreferrer">
-									{ __( 'Google Cloud Console', 'goodmeet' ) }
-								</a>{ ' ' }
-								{ __( 'to create your OAuth Access Credentials. During this process, copy the link below and paste it as your Redirect URI.', 'goodmeet' ) }
-							</p>
-							<div className="url-copy">
-								<input type="text" value={ redirectUrl } readOnly />
-								<button onClick={ handleCopy }>{ buttonText }</button>
-							</div>
-						</div>
-					</div>
-				</div>
-			) }
-
-			<div>
-				{ ! isPermitted && (
-					isCredentialLoaded ? (
-						<div className="goodmeet-section-pannel google-meet-credentainal-pannel">
-							<div className="credential-status">
-								<div className="top-content">
-									<h3>{ __( 'The app is not permitted yet!', 'goodmeet' ) }</h3>
-									<p>{ __( 'Press the button to grant access to your Google Calendar. Please allow all required permissions to make this app work properly.', 'goodmeet' ) }</p>
-								</div>
-								<div className="middle-content">
-									<div className="img-wrapper">
-										<img src={ `${ goodmeetMeetingsData.assets_path }/img/google-calender-icon.svg` } alt="Google Calendar" />
-									</div>
-									<h3>{ __( 'Google Calendar', 'goodmeet' ) }</h3>
-								</div>
-								<div className="bottom-content">
-									{ link && (
-										<a className="goodmeet-consent-screen-btn" href={ link } role="button" tabIndex="0">
-											{ __( "Go To Google's Consent Screen", 'goodmeet' ) }
-										</a>
-									) }
-									<a
-										className="goodmeet-reset-credential-btn"
-										onClick={ handleReset }
-										role="button"
-										style={ { cursor: 'pointer' } }
-										tabIndex="0"
-										onKeyPress={ ( e ) => e.key === 'Enter' && handleReset() }
-									>
-										{ __( 'Reset Credential', 'goodmeet' ) }
-									</a>
-								</div>
-							</div>
-						</div>
-					) : (
-						<div className="goodmeet-section-pannel">
-							<div className="upload-section">
-								<div
-									className="drop-zone"
-									onDrop={ handleDrop }
-									onDragOver={ handleDragOver }
-									aria-label={ __( 'Drag & Drop your JSON File here, or click to select.', 'goodmeet' ) }
-								>
-									<div className="goodmeet-round-box">
-										<svg xmlns="http://www.w3.org/2000/svg" width="50px" version="1.2" viewBox="0 0 512 512" id="json-file">
-											<path fill="#FFF" d="M422.3 477.9c0 7.6-6.2 13.8-13.8 13.8h-305c-7.6 0-13.8-6.2-13.8-13.8V34.1c0-7.6 6.2-13.8 13.8-13.8h230.1V109h88.7v368.9z"></path>
-											<path fill="#2B669F" d="M333.6 6H103.5C88 6 75.4 18.6 75.4 34.1v443.8c0 15.5 12.6 28.1 28.1 28.1h305c15.5 0 28.1-12.6 28.1-28.1V109.1L333.6 6zm88.7 471.9c0 7.6-6.2 13.8-13.8 13.8h-305c-7.6 0-13.8-6.2-13.8-13.8V34.1c0-7.6 6.2-13.8 13.8-13.8h230.1V109h88.7v368.9z"></path>
-											<path fill="#084272" d="M333.6 6v103.1h103zM465.9 450.8H46.1V308c0-9.8 7.9-17.7 17.7-17.7h384.3c9.8 0 17.7 7.9 17.7 17.7v142.8z"></path>
-											<path fill="#1A252D" d="M436.6 450.8v19.5l29.3-19.5zM75.4 450.8v19.5l-29.3-19.5z"></path>
-											<path fill="#2B669F" d="M64.1 308.4h383.7v124.5H64.1z"></path>
-										</svg>
-									</div>
-									<div className="upload-instruction">
-										{ __( 'Drag & Drop your JSON File here, or ', 'goodmeet' ) }
-									</div>
-									<label className="file-upload-label">
-										<input type="file" accept=".json" onChange={ handleInputChange } style={ { display: 'none' } } />
-										<span className="button-style">{ __( 'Choose a file', 'goodmeet' ) }</span>
-									</label>
-									{ fileName && <div className="file-info">{ __( 'File attached - ', 'goodmeet' ) }{ fileName }</div> }
-									{ isUploading && <Spinner /> }
-								</div>
-							</div>
-						</div>
-					)
-				) }
-			</div>
-
-			{ isPermitted && (
-				<div className="goodmeet-section-pannel">
-					<div className="goodmeet-meet-connected-wrapper">
-						<div className="connected-left">
-							<h3>{ __( 'Google Meet Account Activated', 'goodmeet' ) }</h3>
-							{ vendorEmail && <p>{ vendorEmail }</p> }
-						</div>
-						<div className="connected-right">
-							<a
-								className="goodmeet-reset-credential-btn"
-								onClick={ handleReset }
-								role="button"
-								style={ { cursor: 'pointer' } }
-								tabIndex="0"
-								onKeyPress={ ( e ) => e.key === 'Enter' && handleReset() }
-							>
-								{ __( 'Reset Credential', 'goodmeet' ) }
-							</a>
-							{ link && (
-								<a className="goodmeet-change-account-btn" href={ link } role="button" tabIndex="0">
-									{ __( 'Change Account', 'goodmeet' ) }
-								</a>
-							) }
-						</div>
-					</div>
-				</div>
-			) }
-
-		</div>
-	);
-};
-
-// ─── Admin Connect UI (unchanged) ─────────────────────────────────────────────
-
-const AdminConnectTab = ( { fileName, isUploading, isCredentialLoaded, isPermitted, error, link, redirectUrl, onFileUpload, onResetCredential, isGoogleLoading } ) => {
-	const [buttonText, setButtonText] = useState( 'Copy' );
-
-	const handleCopy = () => {
-		if ( navigator.clipboard ) {
-			navigator.clipboard.writeText( redirectUrl ).then( () => {
-				setButtonText( 'Copied' );
-				setTimeout( () => setButtonText( 'Copy' ), 2000 );
-			} ).catch( ( err ) => console.error( 'Failed to copy: ', err ) );
-		} else {
-			const textArea = document.createElement( 'textarea' );
-			textArea.value = redirectUrl;
-			document.body.appendChild( textArea );
-			textArea.select();
-			try {
-				document.execCommand( 'copy' );
-				setButtonText( 'Copied' );
-				setTimeout( () => setButtonText( 'Copy' ), 2000 );
-			} catch ( err ) {
-				console.error( 'Fallback: Failed to copy text: ', err );
-			}
-			document.body.removeChild( textArea );
-		}
+		setTypeError( '' );
+		onFileUpload( file );
 	};
 
 	const handleDrop = ( e ) => {
 		e.preventDefault();
-		onFileUpload( e.dataTransfer.files[0] );
+		dragDepth.current = 0;
+		setDragging( false );
+		accept( e.dataTransfer.files[ 0 ] );
 	};
 
-	const handleFileInputChange = ( e ) => onFileUpload( e.target.files[0] );
+	const handleDragEnter = ( e ) => {
+		e.preventDefault();
+		dragDepth.current += 1;
+		setDragging( true );
+	};
+
+	const handleDragLeave = ( e ) => {
+		e.preventDefault();
+		dragDepth.current -= 1;
+
+		if ( 0 >= dragDepth.current ) {
+			dragDepth.current = 0;
+			setDragging( false );
+		}
+	};
+
+	const handleFileInputChange = ( e ) => accept( e.target.files[ 0 ] );
 
 	if ( isGoogleLoading ) {
 		return <Spinner />;
 	}
 
-	return (
-		<div className="goodmeet-google-meet-connect-tab">
-			{ ( ( ! isCredentialLoaded && ! isPermitted ) || ( isCredentialLoaded && isPermitted ) ) && (
-				<div className="goodmeet-section-pannel additional-info-section">
-					<div className="google-meet-integration">
-						<div className="integration-content">
-							<h2 className="title">Setup your <span>Google Meet</span> Integration</h2>
-							<p>
-								To integrate with Google Meet, go to this
-								<a href="https://console.cloud.google.com/apis/dashboard" target="_blank" rel="noopener noreferrer"> link </a>
-								to create your OAuth Access Credentials. During this process, copy the link below and paste it as your Redirect URI.
-								For a more detailed guide, please refer to our
-								<a href="https://youtu.be/LY73Y70-4LU" target="_blank" rel="noopener noreferrer"> tutorial</a>.
-							</p>
-							<div className="url-copy">
-								<input type="text" value={ redirectUrl } readOnly />
-								<button onClick={ handleCopy }>{ buttonText }</button>
-							</div>
+	const docsUrl = ( typeof goodmeetMeetingsData !== 'undefined' && goodmeetMeetingsData.docs_url ) || 'https://sovlix.com/docs/';
+	const consoleUrl = 'https://console.cloud.google.com/apis/credentials';
+
+	/*
+	 * The footer follows the state.
+	 *
+	 * Nothing while the file is still wanted: the drop zone is the act, and a
+	 * button beside it would be a second one that does the same job worse.
+	 */
+	const commit = ! isCredentialLoaded ? null : {
+		label: isPermitted ? langString( 'change_account' ) : langString( 'go_to_consent_screen' ),
+		onClick: () => {
+			window.location.href = link;
+		},
+	};
+
+	const body = ( () => {
+		/*
+		 * After the file: a two-step checklist instead of a sentence.
+		 *
+		 * Connecting Google is two acts - upload the JSON, then approve on Google -
+		 * and the old copy for the second half opened with "The app is not
+		 * permitted yet!", told the reader to grant access to their "google
+		 * classroom" (copied from another product), and never said the upload had
+		 * already worked. The list says what is done, what is left, and the
+		 * button in the footer does the part that is left.
+		 */
+		const Tick = () => (
+			<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+				<path d="M20 6 9 17l-5-5" />
+			</svg>
+		);
+
+		const step = ( done, n, title, note ) => (
+			<li className="gmt-flex gmt-items-start gmt-gap-3 gmt-m-0">
+				<span
+					className={ `gmt-grid gmt-place-items-center gmt-flex-none gmt-w-6 gmt-h-6 gmt-mt-px gmt-rounded-full gmt-text-[12px] gmt-font-bold ${ done ? 'gmt-bg-[#ECFDF3] gmt-text-[#067647] gmt-shadow-[inset_0_0_0_1px_#ABEFC6]' : 'gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]' }` }
+				>
+					{ done ? <Tick /> : n }
+				</span>
+				<div className="gmt-min-w-0">
+					<p className={ `gmt-m-0 gmt-text-[14px] gmt-font-semibold ${ done ? 'gmt-text-slate-600' : 'gmt-text-slate-900' }` }>
+						{ title }
+						{ done && <span className="screen-reader-text"> { langString( 'conn_step_done' ) }</span> }
+					</p>
+					<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-slate-600">{ note }</p>
+				</div>
+			</li>
+		);
+
+		if ( isPermitted ) {
+			return (
+				<div className="gmt-tw">
+					<div role="status" className="gmt-flex gmt-items-start gmt-gap-3 gmt-mx-[18px] gmt-my-4 gmt-p-4 gmt-rounded-[10px] gmt-bg-[#ECFDF3] gmt-shadow-[inset_0_0_0_1px_#ABEFC6]">
+						<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-8 gmt-h-8 gmt-rounded-full gmt-bg-[#067647] gmt-text-white"><Tick /></span>
+						<div className="gmt-min-w-0">
+							<p className="gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-text-[#054F31]">{ langString( 'meet_account_activated' ) }</p>
+							<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-[#085D3A]">{ langString( 'meet_connected' ) }</p>
 						</div>
 					</div>
 				</div>
-			) }
+			);
+		}
 
-			<div>
-				{ ! isPermitted && (
-					isCredentialLoaded ? (
-						<div className="goodmeet-section-pannel google-meet-credentainal-pannel">
-							<div className="credential-status">
-								<div className="top-content">
-									<h3>{ __( 'The app is not permitted yet!', 'goodmeet' ) }</h3>
-									<p>{ __( 'Press the button to grant access to your google classroom. Please allow all required permission to make this app working perfectly.', 'goodmeet' ) }</p>
-								</div>
-								<div className="middle-content">
-									<div className="img-wrapper">
-										<img src={ `${ goodmeetMeetingsData.assets_path }/img/google-calender-icon.svg` } />
-									</div>
-									<h3>Google Calender</h3>
-								</div>
-								<div className="bottom-content">
-									<a className="goodmeet-consent-screen-btn" role="button" tabIndex="0" href={ link }>
-										{ __( 'Go To Google\'s Consent Screen', 'goodmeet' ) }
-									</a>
-									<a className="goodmeet-reset-credential-btn" onClick={ onResetCredential } role="button" style={ { cursor: 'pointer' } } tabIndex="0" onKeyPress={ ( e ) => e.key === 'Enter' && onResetCredential() }>
-										{ __( 'Reset Credential', 'goodmeet' ) }
-									</a>
-								</div>
-							</div>
-						</div>
-					) : (
-						<div className="goodmeet-section-pannel">
-							<div className="upload-section">
-								<div className="drop-zone" onDrop={ handleDrop } onDragOver={ ( e ) => e.preventDefault() } aria-label={ __( 'Drag & Drop your JSON File here, or click to select.', 'goodmeet' ) }>
-									<div className="goodmeet-round-box">
-										<svg xmlns="http://www.w3.org/2000/svg" width="50px" version="1.2" viewBox="0 0 512 512" id="json-file">
-											<path fill="#FFF" d="M422.3 477.9c0 7.6-6.2 13.8-13.8 13.8h-305c-7.6 0-13.8-6.2-13.8-13.8V34.1c0-7.6 6.2-13.8 13.8-13.8h230.1V109h88.7v368.9z"></path>
-											<path fill="#2B669F" d="M333.6 6H103.5C88 6 75.4 18.6 75.4 34.1v443.8c0 15.5 12.6 28.1 28.1 28.1h305c15.5 0 28.1-12.6 28.1-28.1V109.1L333.6 6zm88.7 471.9c0 7.6-6.2 13.8-13.8 13.8h-305c-7.6 0-13.8-6.2-13.8-13.8V34.1c0-7.6 6.2-13.8 13.8-13.8h230.1V109h88.7v368.9z"></path>
-											<path fill="#084272" d="M333.6 6v103.1h103zM465.9 450.8H46.1V308c0-9.8 7.9-17.7 17.7-17.7h384.3c9.8 0 17.7 7.9 17.7 17.7v142.8z"></path>
-											<path fill="#1A252D" d="M436.6 450.8v19.5l29.3-19.5zM75.4 450.8v19.5l-29.3-19.5z"></path>
-											<path fill="#2B669F" d="M64.1 308.4h383.7v124.5H64.1z"></path>
-										</svg>
-									</div>
-									<div className="upload-instruction">
-										{ __( 'Drag & Drop your JSON File here, or ', 'goodmeet' ) }
-									</div>
-									<label className="file-upload-label">
-										<input type="file" accept=".json" onChange={ handleFileInputChange } style={ { display: 'none' } } />
-										<span className="button-style">{ __( 'Choose a file', 'goodmeet' ) }</span>
-									</label>
-									{ fileName && <div className="file-info">{ __( 'File attached - ', 'goodmeet' ) } { fileName }</div> }
-									{ isUploading && <Spinner /> }
-									{ error && <div className="error-message">{ error }</div> }
-								</div>
-							</div>
-						</div>
-					)
+		if ( isCredentialLoaded ) {
+			return (
+				<div className="gmt-tw">
+					<ol className="gmt-list-none gmt-flex gmt-flex-col gmt-gap-4 gmt-mx-[18px] gmt-my-4 gmt-p-0">
+						{ step( true, 1, langString( 'cred_uploaded' ), fileName || langString( 'cred_uploaded_note' ) ) }
+						{ step( false, 2, langString( 'app_not_permitted' ), langString( 'grant_access_instruction' ) ) }
+					</ol>
+				</div>
+			);
+		}
+
+		return (
+			<div className="gmt-tw">
+				{ /*
+				  * The drop zone, with the three things it was missing: a state
+				  * while a file is over it, a name for the file it wants, and a
+				  * refusal it can give without a round trip to the server.
+				  *
+				  * It is a label, so the whole 420px box is the file picker -
+				  * clicking anywhere in it opens the dialog. That is what the
+				  * dashed rectangle has promised on every site for a decade, and
+				  * before this only the small blue button delivered it.
+				  */ }
+				<label
+					htmlFor="gmt-google-json"
+					onDrop={ handleDrop }
+					onDragOver={ ( e ) => e.preventDefault() }
+					onDragEnter={ handleDragEnter }
+					onDragLeave={ handleDragLeave }
+					className={
+						'gmt-flex gmt-cursor-pointer gmt-flex-col gmt-items-center gmt-gap-1 ' +
+						'gmt-rounded-xl gmt-border-2 gmt-px-5 gmt-py-8 gmt-text-center ' +
+						'gmt-transition-colors gmt-duration-200 motion-reduce:gmt-transition-none ' +
+						/*
+						 * Dashed at rest, solid once a file is over it.
+						 *
+						 * The dashes are the thing every drop target on the web has
+						 * used for a decade, and this box had a plain solid hairline
+						 * - which reads as a container rather than as somewhere to
+						 * drop something. Going solid on drag is the same border
+						 * saying it has hold of you now.
+						 */
+						( dragging
+							? 'gmt-border-solid gmt-border-brand gmt-bg-brand-50'
+							: 'gmt-border-dashed gmt-border-slate-300 gmt-bg-slate-50 hover:gmt-border-slate-400 hover:gmt-bg-slate-100' )
+					}
+				>
+					<input
+						id="gmt-google-json"
+						type="file"
+						accept="application/json,.json"
+						onChange={ handleFileInputChange }
+						className="gmt-sr-only gmt-peer"
+					/>
+
+					{ /* An arrow into a tray: the act, not the file. A picture of a
+					     JSON document is a picture of the thing already in your
+					     hand. */ }
+					<span
+						aria-hidden="true"
+						className={
+							'gmt-mb-1 gmt-inline-flex gmt-h-11 gmt-w-11 gmt-items-center ' +
+							'gmt-justify-center gmt-rounded-full gmt-transition-colors gmt-duration-200 ' +
+							'motion-reduce:gmt-transition-none ' +
+							( dragging ? 'gmt-bg-brand gmt-text-white' : 'gmt-bg-white gmt-text-brand gmt-shadow-[inset_0_0_0_1px_#E2E8F0]' )
+						}
+					>
+						<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+							<path d="M10 13V3.5M10 3.5 6.4 7.1M10 3.5l3.6 3.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+							<path d="M3.5 12.5v2.2a1.8 1.8 0 0 0 1.8 1.8h9.4a1.8 1.8 0 0 0 1.8-1.8v-2.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+						</svg>
+					</span>
+
+					<span className="gmt-font-sans gmt-text-sm gmt-font-semibold gmt-leading-5 gmt-text-slate-900">
+						{ dragging ? langString( 'gm_drop_release' ) : langString( 'gm_drop_t' ) }
+					</span>
+
+					{ ! dragging && (
+						<span className="gmt-font-sans gmt-text-[13px] gmt-leading-5 gmt-text-slate-500">
+							{ langString( 'gm_drop_or' ) }{ ' ' }
+							{ /* Not a nested button - that cannot live inside a label.
+							     It reads as the link it behaves like, and the whole
+							     box is the target anyway. */ }
+							<span className="gmt-font-medium gmt-text-brand gmt-underline gmt-underline-offset-[3px] peer-focus-visible:gmt-outline peer-focus-visible:gmt-outline-2 peer-focus-visible:gmt-outline-offset-2 peer-focus-visible:gmt-outline-brand">
+								{ langString( 'choose_file' ) }
+							</span>
+						</span>
+					) }
+
+					{ /* The filename Google actually gives it. Recognition beats
+					     recall, and this is the line that stops somebody uploading
+					     their service-account key by mistake. */ }
+					{ ! dragging && (
+						<span className="gmt-mt-2 gmt-font-mono gmt-text-[12px] gmt-leading-4 gmt-text-slate-500">
+							{ langString( 'gm_drop_hint' ) }
+						</span>
+					) }
+				</label>
+
+				{ isUploading && (
+					<p className="gmt-mt-3 gmt-mb-0 gmt-flex gmt-items-center gmt-gap-2 gmt-font-sans gmt-text-[13px] gmt-text-slate-600" role="status">
+						<Spinner />
+						{ langString( 'gm_drop_checking' ) }
+					</p>
+				) }
+
+				{ ! isUploading && fileName && (
+					<p className="gmt-mt-3 gmt-mb-0 gmt-font-sans gmt-text-[13px] gmt-leading-5 gmt-text-slate-600" role="status">
+						{ langString( 'file_attached' ) } { fileName }
+					</p>
+				) }
+
+				{ ( typeError || error ) && (
+					<p className="gmt-mt-3 gmt-mb-0 gmt-font-sans gmt-text-[13px] gmt-font-medium gmt-leading-5 gmt-text-[#B42318]" role="alert">
+						{ typeError || error }
+					</p>
 				) }
 			</div>
+		);
+	} )();
 
-			{ isPermitted && (
-				<div className="goodmeet-section-pannel">
-					<div className="goodmeet-meet-connected-wrapper">
-						<div className="connected-left">
-							<h3>Google Meet Account Activated</h3>
-							<p>You are currently connected to Meet</p>
-						</div>
-						<div className="connected-right">
-							<a className="goodmeet-reset-credential-btn" onClick={ onResetCredential } role="button" style={ { cursor: 'pointer' } } tabIndex="0" onKeyPress={ ( e ) => e.key === 'Enter' && onResetCredential() }>
-								{ __( 'Reset Credential', 'goodmeet' ) }
-							</a>
-							<a className="goodmeet-change-account-btn" role="button" tabIndex="0" href={ link }>
-								{ __( 'Change Account', 'goodmeet' ) }
-							</a>
-						</div>
-					</div>
-				</div>
-			) }
+	return (
+		<div className="goodmeet-connect-tab-content">
+			<MhCredentialGroup
+				title={ langString( 'google_credentials' ) }
+				storageKey="gmt-google-oauth"
+				requirement="required"
+				summary={ langString( 'sum_google' ) }
+				/* The console button is the next step only while the file is wanted.
+				   After the upload it sat beside Continue to Google as a second dark
+				   primary; the guide above still links there for a redo. */
+				action={ isCredentialLoaded ? undefined : { label: langString( 'out_google' ), href: consoleUrl } }
+				connected={ !! isPermitted }
+				commit={ commit }
+				secondary={ isCredentialLoaded && (
+					<button
+						type="button"
+						className="gmt-cred__minor"
+						onClick={ onResetCredential }
+					>
+						{ langString( 'reset_credential' ) }
+					</button>
+				) }
+				guide={ {
+					label: langString( 'guide_google' ),
+					steps: [
+						{ title: langString( 'gg1_t' ), detail: langString( 'gg1_d' ), href: consoleUrl },
+						{ title: langString( 'gg2_t' ), detail: langString( 'gg2_d' ) },
+						{
+							title: langString( 'gg3_t' ),
+							detail: langString( 'gg3_d' ),
+							slot: (
+								<div className="gmt-cred__copy">
+									<input type="text" readOnly value={ redirectUrl } id="google-redirect-url" aria-label={ langString( 'conn_redirect_url' ) } />
+									<button type="button" onClick={ handleCopy }>
+										{ copied ? langString( 'sc_copied' ) : langString( 'sc_copy' ) }
+									</button>
+								</div>
+							),
+						},
+						{ title: langString( 'gg4_t' ), detail: langString( 'gg4_d' ), watchOut: langString( 'gg4_w' ) },
+					],
+					links: [ { label: langString( 'guide_with_screenshots' ), href: docsUrl } ],
+				} }
+			>
+				{ body }
+			</MhCredentialGroup>
 		</div>
 	);
-};
-
-// ─── Entry point — routes admin vs vendor ─────────────────────────────────────
-
-const ConnectTab = ( props ) => {
-	const isVendor = !! ( goodmeetMeetingsData && goodmeetMeetingsData.is_vendor );
-	if ( isVendor ) {
-		return <VendorConnectTab />;
-	}
-	return <AdminConnectTab { ...props } />;
 };
 
 export default ConnectTab;

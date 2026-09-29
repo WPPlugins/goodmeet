@@ -56,6 +56,7 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 			if ( ! wp_verify_nonce( $nonce, 'goodmeet_frontend_nonce' ) ) {
 				wp_send_json_error( 'Invalid nonce.' );
+				return;
 			}
 
 			$meetings = goodmeet_meetings();
@@ -78,10 +79,12 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 			if ( ! wp_verify_nonce( $nonce, 'goodmeet_admin_nonce' ) ) {
 				wp_send_json_error( 'Invalid nonce.' );
+				return;
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( 'You are not allowed to view this data.' );
+				return;
 			}
 
 			$google_api = new \SOVLIX\GOODMEET\Googlemeet\Goodmeet_Events();
@@ -99,6 +102,7 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 			if ( ! wp_verify_nonce( $nonce, 'goodmeet_frontend_nonce' ) ) {
 				wp_send_json_error( 'Invalid nonce.' );
+				return;
 			}
 
 			$response = '';
@@ -112,10 +116,12 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 
 			if ( ! $post || 'goodmeet_meeting' !== $post->post_type ) {
 				wp_send_json_error( 'Meeting not found.' );
+				return;
 			}
 
 			if ( ! current_user_can( 'manage_options' ) && get_current_user_id() !== (int) $post->post_author ) {
 				wp_send_json_error( 'You are not allowed to manage this meeting.' );
+				return;
 			}
 
 			if ( 'end' === $meeting_status ) {

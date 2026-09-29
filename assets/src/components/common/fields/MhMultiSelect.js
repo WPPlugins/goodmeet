@@ -2,10 +2,13 @@ import React from 'react';
 import Select from 'react-select';
 import { useGoodmeetAdmin } from '../../../App/GoodmeetAdminContext';
 import { select2Styles } from '../../../Helpers';
+import MhProBadge from '../MhProBadge';
+import MhHint from '../MhHint';
 const { __ } = wp.i18n;
 
 const MhMultiSelect = ({
 	label,
+	hint,
 	description,
 	options = [],
 	value = [],
@@ -35,9 +38,10 @@ const MhMultiSelect = ({
 	};
 
 	return (
-		<div className="goodmeet-form-group">
+		<div className="gmt-form-group">
 			<label>
 				{label}
+				{hint && <MhHint text={hint} />}
 				{description && <small className="description">{description}</small>}
 			</label>
 			<div className="input-wrapper">
@@ -54,13 +58,17 @@ const MhMultiSelect = ({
 						className={disabled ? 'goodmeet-select2-field goodmeet_locked' : 'goodmeet-select2-field'}
 					/>
 					{disabled && (
-						<div className="goodmeet-disabled" onClick={openProModal}></div>
+						<div className="goodmeet_disabled" onClick={openProModal}></div>
 					)}
-					{isLocked && (
-						<span className="goodmeet-pi-tag select-pro" onClick={openProModal}>
-							{__('Pro', 'goodmeet')}
-						</span>
-					)}
+					{/*
+					  * MhProBadge, the same mark every other field uses.
+					  *
+					  * This field is GoodMeet's own, so it kept a purple `Pro` pill
+					  * from before the revamp while the fields beside it carried the
+					  * dark lock badge. Two badges meaning the same thing, a row
+					  * apart, reads as two different kinds of restriction.
+					  */}
+					{isLocked ? <MhProBadge onClick={openProModal} className="select-pro" /> : ''}
 				</div>
 			</div>
 		</div>

@@ -146,7 +146,14 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 					$this->client->setRedirectUri( $this->google_callback_url );
 					$this->client->addScope( $this->required_scopes );
 					$this->client->setAccessType( 'offline' );
-					$this->client->setApprovalPrompt( 'force' );
+					/*
+					 * prompt=consent, not approval_prompt=force. Google's current
+					 * OAuth endpoint ignores the legacy approval_prompt, so an
+					 * account that had approved the app before skipped consent and
+					 * came back without a refresh_token - and the connection died
+					 * when the one-hour access token expired.
+					 */
+					$this->client->setPrompt( 'consent' );
 
 					if ( $this->assign_token_to_client() ) {
 						$this->service = new \Google_Service_Calendar( $this->client );
@@ -210,6 +217,25 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		 * @return bool True on success, false on failure
 		 */
 		private function save_token_to_database( $token ) {
+			if ( is_string( $token ) ) {
+				$decoded = json_decode( $token, true );
+				$token   = is_array( $decoded ) ? $decoded : $token;
+			}
+
+			/*
+			 * Keep the refresh token when a new token arrives without one.
+			 * Without it the next expiry cannot be renewed and the site drops
+			 * back to "not connected" an hour later.
+			 */
+			if ( is_array( $token ) && empty( $token['refresh_token'] ) ) {
+				$stored = $this->get_token_from_database();
+				$stored = is_string( $stored ) ? json_decode( $stored, true ) : $stored;
+
+				if ( is_array( $stored ) && ! empty( $stored['refresh_token'] ) ) {
+					$token['refresh_token'] = $stored['refresh_token'];
+				}
+			}
+
 			if ( is_array( $token ) ) {
 				$token = wp_json_encode( $token );
 			}

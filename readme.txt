@@ -2,9 +2,9 @@
 **Contributors:** sovlix  
 **Tags:** google meet, video conference, virtual meetings, online classes, calendar sync  
 **Requires at least:** 5.0  
-**Tested up to:** 7.0
+**Tested up to:** 7.1
 **Requires PHP:** 7.4
-**Stable tag:** 1.2.5
+**Stable tag:** 2.0.0
 **License:** GPL-2.0+  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
 
@@ -287,6 +287,18 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 
 
 == Changelog ==
+
+= 2.0.0 - 29 Sep, 2026 =
+* **New:** Fully redesigned admin: All Meetings, Settings, Integrations and a new Get Started page.
+* **New:** Step-by-step meeting wizard for creating and editing meetings.
+* **New:** Frontend Meetings screen replaces Add-ons, with a guided setup for the members page.
+* **New:** Dokan, WCFM and MultiVendorX each have their own switch under Integrations.
+* **New:** Live now banner on All Meetings while a meeting is running.
+* **Improvement:** Every screen works on phones and tablets, and meets WCAG 2.2 AA.
+* **Fix:** Google connection no longer drops after one hour.
+* **Fix:** Meeting shortcode showed PHP warnings and the wrong topic.
+* **Fix:** Meeting list shortcode showed nothing when there were no meetings.
+* **Fix:** Vendors can connect their own Google account from every supported marketplace.
 
 = 1.2.5 - 19 Aug, 2026 =
 * **Security:** Update security.

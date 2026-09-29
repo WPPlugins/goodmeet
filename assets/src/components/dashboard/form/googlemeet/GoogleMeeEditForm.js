@@ -1,4 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
+import apiError from '../kit/apiError';
+import Notice from '../kit/Notice';
+import googleMeetGroups from './GoogleMeetFields';
+import useGoodmeetAccess from './useGoodmeetAccess';
+import MeetingIdentity from '../kit/MeetingIdentity';
+import StepCard from '../kit/StepCard';
+import Wizard from '../kit/Wizard';
+import zoneOf from '../kit/zone';
+import RichText from '../kit/RichText';
 import Datetime from 'react-datetime';
 import 'react-datetime/css/react-datetime.css';
 import DatePicker from 'react-datepicker';
@@ -11,18 +20,27 @@ import TimezoneList from '../../../common/fields/TimezoneList';
 import MhDurationSelect from '../../../common/fields/MhDurationSelect';
 import MhTextArea from '../../../common/fields/MhTextArea';
 import MhCheckbox from '../../../common/fields/MhCheckbox';
-import MhMultiSelect from '../../../common/fields/MhMultiSelect';
-import MhCreatableSelect from '../../../common/fields/MhCreatableSelect';
-import Editor from 'react-simple-wysiwyg';
 import { isProActive } from '../../../../Helpers';
 import { toast } from 'react-toastify';
 const { __ } = wp.i18n;
 import ImageUploader from '../../../common/ImageUploader';
 import moment from 'moment-timezone';
+import { langString } from '../../../../Helpers';
 
 const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	const navigate = useNavigate();
 	const [formData, setFormData] = useState({});
+	const lookups = useGoodmeetAccess( formData, setFormData );
+	/* True once somebody has pressed the primary with something missing. Until
+	   then a blank required field is simply blank, not an error - the same rule
+	   the create screen follows.
+
+	   This declaration was missing while both `showErrors` and `setShowErrors`
+	   were already being used below, so the component threw "showErrors is not
+	   defined" on its first render and this screen was blank: no rail, no
+	   fields, nothing. Editing a Google Meet meeting was not possible at all.
+	   The other three edit shells each carry the same two lines. */
+	const [ showErrors, setShowErrors ] = useState( false );
 	const [errorMessage, setErrorMessage] = useState('');
 	const [loading, setLoading] = useState(true);
 	const [isSaving, setIsSaving] = useState(false);
@@ -31,87 +49,20 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	const [imageId, setImageID] = useState('');
 
 	const [meetingDescription, setMeetingDescription] = useState('');
-	const [roleOptions, setRoleOptions] = useState([]);
-	const [userOptions, setUserOptions] = useState([]);
-	const [globalCohostDefaults, setGlobalCohostDefaults] = useState({ user_ids: [], emails: [] });
 
 	function handleMeetingDescription(e) {
 		setMeetingDescription(e.target.value);
 	}
 
-	useEffect(() => {
-		const fetchLookups = async () => {
-			try {
-				const [roles, users, defaults] = await Promise.all([
-					wp.apiFetch({ path: 'goodmeet/v2/settings/roles', method: 'GET' }),
-					wp.apiFetch({ path: 'goodmeet/v2/settings/users', method: 'GET' }),
-					wp.apiFetch({ path: 'goodmeet/v2/settings/global_cohost_defaults', method: 'GET' }),
-				]);
-				if (Array.isArray(roles)) setRoleOptions(roles);
-				if (Array.isArray(users)) setUserOptions(users);
-				if (defaults && typeof defaults === 'object') {
-					setGlobalCohostDefaults({
-						user_ids: Array.isArray(defaults.user_ids) ? defaults.user_ids : [],
-						emails: Array.isArray(defaults.emails) ? defaults.emails : [],
-					});
-				}
-			} catch (error) {
-				console.error('Roles/Users/Defaults fetch error:', error);
-			}
-		};
-		fetchLookups();
-	}, []);
-
-	// Sync Custom Select2 fields with mode:
-	//  - custom_extra: merge globals into custom lists (deduped).
-	//  - custom_only:  strip global entries so only user-added extras remain.
-	useEffect(() => {
-		const globalUserIds = (globalCohostDefaults.user_ids || []).map((v) => parseInt(v, 10)).filter(Boolean);
-		const globalEmails  = (globalCohostDefaults.emails || []).map((e) => String(e).toLowerCase());
-
-		if (formData.cohost_mode === 'custom_extra') {
-			const currentUsers  = (formData.cohost_users_custom || []).map((v) => parseInt(v, 10)).filter(Boolean);
-			const currentEmails = (formData.cohost_emails_custom || []).map((e) => String(e).toLowerCase());
-			const mergedUsers   = Array.from(new Set([...globalUserIds, ...currentUsers]));
-			const mergedEmails  = Array.from(new Set([...globalEmails, ...currentEmails]));
-			if (mergedUsers.length !== currentUsers.length || mergedEmails.length !== currentEmails.length) {
-				setFormData((prev) => ({
-					...prev,
-					cohost_users_custom: mergedUsers,
-					cohost_emails_custom: mergedEmails,
-				}));
-			}
-			return;
-		}
-
-		if (formData.cohost_mode === 'custom_only') {
-			const globalUserSet  = new Set(globalUserIds);
-			const globalEmailSet = new Set(globalEmails);
-			const filteredUsers  = (formData.cohost_users_custom || [])
-				.map((v) => parseInt(v, 10))
-				.filter((v) => v && !globalUserSet.has(v));
-			const filteredEmails = (formData.cohost_emails_custom || [])
-				.filter((e) => !globalEmailSet.has(String(e).toLowerCase()));
-			if (filteredUsers.length !== (formData.cohost_users_custom || []).length ||
-				filteredEmails.length !== (formData.cohost_emails_custom || []).length) {
-				setFormData((prev) => ({
-					...prev,
-					cohost_users_custom: filteredUsers,
-					cohost_emails_custom: filteredEmails,
-				}));
-			}
-		}
-	}, [formData.cohost_mode, globalCohostDefaults]);
-
 	// Define default weekdays array
 	const defaultWeekdays = [
-		{ label: __('Sunday', 'goodmeet'), value: 1, checked: false },
-		{ label: __('Monday', 'goodmeet'), value: 2, checked: false },
-		{ label: __('Tuesday', 'goodmeet'), value: 3, checked: false },
-		{ label: __('Wednesday', 'goodmeet'), value: 4, checked: false },
-		{ label: __('Thursday', 'goodmeet'), value: 5, checked: false },
-		{ label: __('Friday', 'goodmeet'), value: 6, checked: false },
-		{ label: __('Saturday', 'goodmeet'), value: 7, checked: false },
+		{ label: langString('sunday'), value: 1, checked: false },
+		{ label: langString('monday'), value: 2, checked: false },
+		{ label: langString('tuesday'), value: 3, checked: false },
+		{ label: langString('wednesday'), value: 4, checked: false },
+		{ label: langString('thursday'), value: 5, checked: false },
+		{ label: langString('friday'), value: 6, checked: false },
+		{ label: langString('saturday'), value: 7, checked: false },
 	];
 
 	const handleWeekdays = (updatedOptions) => {
@@ -123,7 +74,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	};
 
 	const formatDate = (dateString, timezone) => {
-		return dateString ? moment.tz(dateString, timezone).format() : null;
+		return dateString ? moment.tz(dateString, zoneOf(timezone)).format() : null;
 	};
 
 	useEffect(() => {
@@ -178,6 +129,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 				transparency: meetingDetails.settings.transparency,
 				event_visibility: meetingDetails.settings.event_visibility,
 				display_time_user_zone: meetingDetails.settings?.display_time_user_zone || 0,
+				/* GoodMeet only. See useGoodmeetAccess. */
 				meeting_visibility: meetingDetails.settings?.meeting_visibility || 'inherit',
 				visibility_roles_custom: Array.isArray(meetingDetails.settings?.visibility_roles_custom)
 					? meetingDetails.settings.visibility_roles_custom
@@ -204,8 +156,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 		if (formData.meeting_timezone) {
 			setFormData((prev) => ({
 				...prev,
-				startDateTime: moment.tz(prev.startDateTime, prev.meeting_timezone).tz(formData.meeting_timezone).format(),
-				end_date_time: moment.tz(prev.end_date_time, prev.meeting_timezone).tz(formData.meeting_timezone).format(),
+				startDateTime: moment.tz(prev.startDateTime, zoneOf(prev.meeting_timezone)).tz(zoneOf(formData.meeting_timezone)).format(),
+				end_date_time: moment.tz(prev.end_date_time, zoneOf(prev.meeting_timezone)).tz(zoneOf(formData.meeting_timezone)).format(),
 			}));
 		}
 	}, [formData.meeting_timezone]);
@@ -216,7 +168,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 		// Convert only `startDateTime` to the specified timezone
 		if (name === 'startDateTime') {
 			// Keep the same local time but assign the timezone
-			updatedValue = moment.tz(value, formData.meeting_timezone).format();
+			updatedValue = moment.tz(value, zoneOf(formData.meeting_timezone)).format();
 		}
 
 		setFormData({ ...formData, [name]: updatedValue });
@@ -277,24 +229,24 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 			});
 
 			if (response.hasOwnProperty("id")) {
-				toast.success(__('Meeting Updated Successfully.', 'goodmeet'));
+				toast.success( langString('meeting_updated') );
 				setErrorMessage('');
 				navigate('/');
 			}
 
 			if (response && response.error ) {
-				toast.error(__('Failed to Update Meeting!', 'goodmeet'));
+				toast.error(langString('failed_update_meeting'));
 				setErrorMessage(response.error);
 			}
 
 			if (!response) {
-				toast.error(__('Failed to Update Meeting!', 'goodmeet'));
-				setErrorMessage(__('Check your Google Meet settings and ensure your credentials are set up properly.', 'goodmeet'));
+				toast.error(langString('failed_update_meeting'));
+				setErrorMessage(langString('check_google_meet_settings') );
 			}
 
 		} catch (error) {
 			// Handle errors
-			console.error('API Error:', error);
+			console.error(langString('api_error'), error);
 		} finally {
 			// Enable the button after API request is complete (success or error)
 			setIsSaving(false);
@@ -317,60 +269,60 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	};
 	
 	const defaultReminderOptions = [
-		{ value: '1', label: __('1 Minutes Before', 'goodmeet') },
-		{ value: '5', label: __('5 Minutes Before', 'goodmeet') },
-		{ value: '15', label: __('15 Minutes Before', 'goodmeet') },
-		{ value: '30', label: __('30 Minutes Before', 'goodmeet') },
+		{ value: '1', label: langString('minutes_before_1') },
+		{ value: '5', label: langString('minutes_before_5') },
+		{ value: '15', label: langString('minutes_before_15')},
+		{ value: '30', label: langString('minutes_before_30') },
 	];
 
 	const defaultEventStatusOptions = [
-		{ value: 'confirmed', label: __('Confirmed', 'goodmeet') },
-		{ value: 'tentative', label: __('Tentative', 'goodmeet') },
+		{ value: 'confirmed', label: langString('confirmed') },
+		{ value: 'tentative', label: langString('tentative') },
 	];
 
 	const sendStatusOptions = [
-		{ value: 'all', label: __('All', 'goodmeet') },
-		{ value: 'externalOnly', label: __('External Only', 'goodmeet') },
-		{ value: 'none', label: __('None', 'goodmeet') },
+		{ value: 'all', label: langString('all') },
+		{ value: 'externalOnly', label: langString('external_only') },
+		{ value: 'none', label: langString('none') },
 	];
 
 	const transparencyOptions = [
-		{ value: 'opaque', label: __('Opaque, Blocks Time on the Calendar', 'goodmeet') },
-		{ value: 'transparent', label: __('Transparent, does not Blocks Time', 'goodmeet') },
+		{ value: 'opaque', label: langString('opaque_block') },
+		{ value: 'transparent', label: langString('transparent_not_block') },
 	];
 
 	const eventVisibilityOptions = [
-		{ value: 'default', label: __('Default', 'goodmeet') },
-		{ value: 'public', label: __('Public', 'goodmeet') },
-		{ value: 'private', label: __('Private', 'goodmeet') },
+		{ value: 'default', label: langString('default') },
+		{ value: 'public', label: langString('public') },
+		{ value: 'private', label: langString('private') },
 	];
 
 	// Recurrence Options
 	const recurrenceOptions = [
-		{ value: '1', label: __('Daily', 'goodmeet') },
-		{ value: '2', label: __('Weekly', 'goodmeet') },
-		{ value: '3', label: __('Monthly', 'goodmeet') },
-		{ value: '4', label: __('Yearly', 'goodmeet') },
+		{ value: '1', label: langString('daily') },
+		{ value: '2', label: langString('weekly') },
+		{ value: '3', label: langString('monthly') },
+		{ value: '4', label: langString('yearly') },
 	];
 
 	// set_month_order
 	const monthOrder = [
-		{ value: 1, label: __('First week of the month', 'goodmeet') },
-		{ value: 2, label: __('Second week of the month', 'goodmeet') },
-		{ value: 3, label: __('Third week of the month', 'goodmeet') },
-		{ value: 4, label: __('Fourth week of the month', 'goodmeet') },
-		{ value: -1, label: __('Last week of the month', 'goodmeet') },
+		{ value: 1, label: langString('first_week') },
+		{ value: 2, label: langString('second_week') },
+		{ value: 3, label: langString('third_week') },
+		{ value: 4, label: langString('fourth_week') },
+		{ value: -1, label: langString('last_week') },
 	];
 
 	// set_monthly_weekday
 	const monthlyWeekdays = [
-		{ value: 'MO', label: __('Monday', 'goodmeet') },
-		{ value: 'TU', label: __('Tuesday', 'goodmeet') },
-		{ value: 'WE', label: __('Wednesday', 'goodmeet') },
-		{ value: 'TH', label: __('Thursday', 'goodmeet') },
-		{ value: 'FR', label: __('Friday', 'goodmeet') },
-		{ value: 'SA', label: __('Saturday', 'goodmeet') },
-		{ value: 'SU', label: __('Sunday', 'goodmeet') },
+		{ value: 'MO', label: langString('monday') },
+		{ value: 'TU', label: langString('tuesday') },
+		{ value: 'WE', label: langString('wednesday') },
+		{ value: 'TH', label: langString('thursday')},
+		{ value: 'FR', label: langString('friday') },
+		{ value: 'SA', label: langString('saturday') },
+		{ value: 'SU', label: langString('sunday') },
 	];
 
 	// Repeat monthly
@@ -400,15 +352,15 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 
 	// End Type
 	const endType = [
-		{ value: 'date', label: __('By date', 'goodmeet') },
-		{ value: 'occurrences', label: __('By occurrences', 'goodmeet') },
-		{ value: 'never', label: __('Never', 'goodmeet') },
+		{ value: 'date', label: langString('by_date') },
+		{ value: 'occurrences', label: langString('by_occurrences') },
+		{ value: 'never', label: langString('never')},
 	];
 
 	// Occurs Monthly
 	const occursMonthly = [
-		{ value: 'day', label: __('Day', 'goodmeet') },
-		{ value: 'weekdays', label: __('Weekdays', 'goodmeet') },
+		{ value: 'day', label: langString('day') },
+		{ value: 'weekdays', label: langString('weekdays') },
 	];
 
 	// Repeat Weekly 
@@ -417,546 +369,95 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 		repeatWeekly.push({ value: String(i), label: String(i) });
 	}
 
+	/*
+	 * The wizard, the same one Create walks and the same one the other three
+	 * edit screens moved onto.
+	 *
+	 * What was here was the pre-kit form: every field written out again in
+	 * `gmt-form-group` markup, a floating save button pinned to the corner and
+	 * a second one at the foot, and its own copy of the option lists. The
+	 * fields it drew and the fields `googleMeetGroups` draws are the same
+	 * fields - that module is what the create screen has used since this
+	 * platform moved - so this shell keeps its loading, its state and its
+	 * submit, and stops drawing anything.
+	 *
+	 * One save button, in the bar, where the other four screens keep it.
+	 */
+	const groups = googleMeetGroups( {
+		formData,
+		handleChange,
+		showErrors,
+		meetingDescription,
+		handleMeetingDescription,
+		imageUrl,
+		setImageUrl,
+		setImageID,
+		handleWeekdays,
+		lookups,
+	} );
+
 	return (
-		<div>
-			{errorMessage && (
-				<div className="goodmeet-googlem_error error">
-					<h3>{errorMessage}</h3>
-					<span className="close-icon" onClick={handleCloseError}>✕</span>
-				</div>
-			)}
-			<div className="goodmeet-googlem-meeting-form">
-				{ ! goodmeetMeetingsData.hide_floating_update_btn  && (
-					<div className='goodmeet_col-lg-12'>
-						<div className="goodmeet-form-actions sticky-save-btn">
-							<button type="button" className="save-meeting" disabled={isSaving} onClick={handleStickySaveClick}>
-								{isSaving ? __('Updating...', 'goodmeet') : __('Update Meeting', 'goodmeet')}
-							</button>
-						</div>
-					</div>
-				)}
+		<div className="gmt-tw">
+			{ errorMessage && (
+				<Notice
+					{ ...apiError( errorMessage, { label: langString( 'google_meet' ) }, 'edit' ) }
+					onDismiss={ handleCloseError }
+				/>
+			) }
 
-				<div className="form-wrapper">
-					<form className="form" onSubmit={handleSubmit}>
-
-					<div className="goodmeet-col-lg-12">
-							<MhInput
-								label={__('Meeting Name', 'goodmeet')}
-								description={__('Please enter the meeting name', 'goodmeet')}
-								type="text"
-								value={formData.title}
-								onChange={(name, value) => handleChange(name, value)}
-								name="title"
-								required="yes"
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<div className="goodmeet-form-group">
-								<label>Meeting Description<small className="description">Provide the details for your meeting here</small></label>
-								<div className="editor-wrapper">
-									<Editor
-										value={meetingDescription}
-										onChange={handleMeetingDescription}
-										containerProps={{ style: { resize: 'both' } }}
-									/>
-								</div>
-							</div>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhTextArea
-								label={__('Meeting Summary', 'goodmeet')}
-								description={__('Write summary for your meeting', 'goodmeet')}
-								value={formData.meeting_summary}
-								onChange={(name, value) => handleChange(name, value)}
-								name="meeting_summary"
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<ImageUploader
-								imageUrl={imageUrl}
-								setImageUrl={setImageUrl}
-								setImageID={setImageID}
-								label={__('Meeting Thumbnail', 'goodmeet')}
-								description={__('Upload an image to represent your meeting visually', 'goodmeet')}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<div className="goodmeet-form-group">
-								<label>
-									{__('Start Date & Time', 'goodmeet')}
-									<small className="description">{__('Starting date and time of the meeting', 'goodmeet')}</small>
-								</label>
-
-								<div className="input-wrapper">
-									<Datetime
-										value={moment.tz(formData.startDateTime, formData.meeting_timezone)}
-										onChange={(date) => handleChange('startDateTime', date)}
-										isValidDate={(current) => {
-											return current.isAfter(moment().subtract(1, 'day'), 'day');
-										}}
-									/>
-								</div>
-							</div>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhDurationSelect
-								label={__('Duration', 'goodmeet')}
-								description={__('Select meeting duration.', 'goodmeet')}
-								hours={formData.duration_hours}
-								minutes={formData.duration_minutes}
-								onChangeHours={(value) => handleChange('duration_hours', value)}
-								onChangeMinutes={(value) => handleChange('duration_minutes', value)}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSwitcher
-								label={__('Recurring Meeting', 'goodmeet')}
-								description={__('Enable recurring meeting.', 'goodmeet')}
-								checked={formData.enable_recurring_meeting}
-								onChange={(name, value) => handleChange(name, value)}
-								name="enable_recurring_meeting"
-								disabled={!isProActive()}
-								isLocked={!isProActive()}
-								isProActive={isProActive()}
-							/>
-						</div>
-
-						{
-							formData.enable_recurring_meeting && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Recurrence', 'goodmeet')}
-										description={__('Select recurrence option.', 'goodmeet')}
-										options={recurrenceOptions}
-										value={formData.recurrence_option}
-										onChange={(name, value) => handleChange(name, value)}
-										name="recurrence_option"
-									/>
-								</div>
-							)
-						}
-
-
-						{
-							formData.enable_recurring_meeting && 1 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Repeat Every', 'goodmeet')}
-										description={__('Define the interval at which the meeting/webinar should recur.', 'goodmeet')}
-										options={repeatDay}
-										value={formData.repeat_day}
-										onChange={(name, value) => handleChange(name, value)}
-										name="repeat_day"
-										SelectClass="zoom-recurrence-repeat"
-										rightLabel="Day"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 4 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Repeat Every', 'goodmeet')}
-										description={__('Define the interval at which the meeting/webinar should recur.', 'goodmeet')}
-										options={repeatYear}
-										value={formData.repeat_year}
-										onChange={(name, value) => handleChange(name, value)}
-										name="repeat_year"
-										SelectClass="zoom-recurrence-repeat"
-										rightLabel="Years"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Repeat Every', 'goodmeet')}
-										description={__('Define the interval at which the meeting/webinar should recur.', 'goodmeet')}
-										options={repeatWeekly}
-										value={formData.repeat_weekly}
-										onChange={(name, value) => handleChange(name, value)}
-										name="repeat_weekly"
-										SelectClass="zoom-recurrence-repeat"
-										rightLabel="Week"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Repeat Every', 'goodmeet')}
-										description={__('Define the interval at which the meeting/webinar should recur.', 'goodmeet')}
-										options={repeatMonthly}
-										value={formData.repeat_monthly}
-										onChange={(name, value) => handleChange(name, value)}
-										name="repeat_monthly"
-										SelectClass="zoom-recurrence-repeat"
-										rightLabel="Month"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Occurs On', 'goodmeet')}
-										description={__('Select Occurs type.', 'goodmeet')}
-										options={occursMonthly}
-										value={formData.occurs_on_monthly}
-										onChange={(name, value) => handleChange(name, value)}
-										name="occurs_on_monthly"
-									/>
-								</div>
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Set Order', 'goodmeet')}
-										description={__('Set Order for the month.', 'goodmeet')}
-										options={monthOrder}
-										value={formData.set_month_order}
-										onChange={(name, value) => handleChange(name, value)}
-										name="set_month_order"
-									/>
-								</div>
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 3 == formData.recurrence_option && 'weekdays' == formData.occurs_on_monthly && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Set weekday', 'goodmeet')}
-										description={__('Select weekday.', 'goodmeet')}
-										options={monthlyWeekdays}
-										value={formData.set_monthly_weekday}
-										onChange={(name, value) => handleChange(name, value)}
-										name="set_monthly_weekday"
-									/>
-								</div>
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 2 == formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhCheckbox
-										label={__('Occurs On', 'goodmeet')}
-										description={__('Select weekdays.', 'goodmeet')}
-										options={formData.weekdays || defaultWeekdays}
-										onChange={handleWeekdays}
-									/>
-								</div>
-
-							)
-						}
-
-
-						{
-							formData.enable_recurring_meeting && 5 != formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Ends', 'goodmeet')}
-										description={__('Select end type.', 'goodmeet')}
-										options={endType}
-										value={formData.end_type}
-										onChange={(name, value) => handleChange(name, value)}
-										name="end_type"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 'occurrences' == formData.end_type && 5 != formData.recurrence_option && isProActive() && (
-
-								<div className="goodmeet-col-lg-12">
-									<MhSelect
-										label={__('Set Number Of Occurrences', 'goodmeet')}
-										description={__('Select how many times the meeting/webinar should recur before it is canceled.', 'goodmeet')}
-										options={numberOfOccurrences}
-										value={formData.set_number_of_occurrences}
-										onChange={(name, value) => handleChange(name, value)}
-										name="set_number_of_occurrences"
-									/>
-								</div>
-
-							)
-						}
-
-						{
-							formData.enable_recurring_meeting && 'date' == formData.end_type && 5 != formData.recurrence_option && isProActive() && (
-								<div className="goodmeet-col-lg-12">
-									<div className="goodmeet-form-group">
-										<label>
-											{__('Set End Date', 'goodmeet')}
-											<small className="description">{__('Select the final date on which meeting/webinar will recur before it is canceled.', 'goodmeet')}</small>
-										</label>
-
-										<div className="input-wrapper">
-											<DatePicker
-												selected={formData.end_date_time}
-												onChange={(date) => handleChange('end_date_time', date)}
-												dateFormat="MM/dd/yyyy"
-												minDate={new Date()}
-											/>
-										</div>
-									</div>
-								</div>
-
-							)
-						}
-
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Timezone', 'goodmeet')}
-								description={__('Meeting Timezone.', 'goodmeet')}
-								options={Timezones}
-								value={formData.meeting_timezone}
-								onChange={(name, value) => handleChange(name, value)}
-								name="meeting_timezone"
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSwitcher
-								label={__('Show Event Time in User’s Timezone', 'goodmeet')}
-								description={__('Enable this option to display meeting and webinar times in the user’s local timezone on the meeting page and within shortcodes.', 'goodmeet')}
-								checked={formData.display_time_user_zone}
-								onChange={(name, value) => handleChange(name, value)}
-								name="display_time_user_zone"
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSwitcher
-								label={__('Should Register', 'goodmeet')}
-								description={__('If user should be register to join the meeting', 'goodmeet')}
-								checked={formData.enable_should_register}
-								onChange={(name, value) => handleChange(name, value)}
-								name="enable_should_register"
-								disabled={!isProActive()}
-								isLocked={!isProActive()}
-								isProActive={isProActive()}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhInput
-								label={__('Password', 'goodmeet')}
-								description={__('Set a password (max 10 characters, [a-zA-Z0-9])', 'goodmeet')}
-								type="text"
-								value={formData.password}
-								onChange={(name, value) => handleChange(name, value)}
-								name="password"
-								required="no"
-								maxLength={10}
-								disabled={!isProActive()}
-          						isLocked={ !isProActive()}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Co-Host Mode', 'goodmeet')}
-								description={__('How co-hosts are decided for this meeting (Google Meet co-host roles).', 'goodmeet')}
-								options={[
-									{ value: 'inherit', label: __('Inherit (use global defaults only)', 'goodmeet') },
-									{ value: 'custom_extra', label: __('Custom + Global defaults', 'goodmeet') },
-									{ value: 'custom_only', label: __('Custom only (ignore global defaults)', 'goodmeet') },
-								]}
-								value={formData.cohost_mode}
-								onChange={(name, value) => handleChange(name, value)}
-								name="cohost_mode"
-								disabled={!isProActive()}
-								isLocked={!isProActive()}
-							/>
-						</div>
-
-						{(formData.cohost_mode === 'custom_extra' || formData.cohost_mode === 'custom_only') && (
-							<>
-								<div className="goodmeet-col-lg-12">
-									<MhMultiSelect
-										label={__('Co-Host Users (WP)', 'goodmeet')}
-										description={__('Pick existing WordPress users; their account email is added as Google Meet co-host.', 'goodmeet')}
-										options={userOptions}
-										value={formData.cohost_users_custom}
-										onChange={(name, value) => handleChange(name, value)}
-										name="cohost_users_custom"
-										placeholder={__('Select users…', 'goodmeet')}
-										disabled={!isProActive()}
-										isLocked={!isProActive()}
-									/>
-								</div>
-
-								<div className="goodmeet-col-lg-12">
-									<MhCreatableSelect
-										label={__('Co-Host Emails', 'goodmeet')}
-										description={__('Add external emails. Up to 25 total co-hosts per meeting.', 'goodmeet')}
-										value={formData.cohost_emails_custom}
-										onChange={(name, value) => handleChange(name, value)}
-										name="cohost_emails_custom"
-										placeholder={__('Type an email and press Enter…', 'goodmeet')}
-										disabled={!isProActive()}
-										isLocked={!isProActive()}
-									/>
-								</div>
-							</>
-						)}
-
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Meeting Visibility', 'goodmeet')}
-								description={__('Control who can access the single meeting page.', 'goodmeet')}
-								options={[
-									{ value: 'inherit', label: __('Inherit from Global Settings', 'goodmeet') },
-									{ value: 'public', label: __('Public', 'goodmeet') },
-									{ value: 'logged_in', label: __('Logged-in Users Only', 'goodmeet') },
-									{ value: 'role_based', label: __('Role-Based Access', 'goodmeet') },
-								]}
-								value={formData.meeting_visibility}
-								onChange={(name, value) => handleChange(name, value)}
-								name="meeting_visibility"
-								disabled={!isProActive()}
-								isLocked={!isProActive()}
-							/>
-						</div>
-
-						{formData.meeting_visibility === 'role_based' && (
-							<div className="goodmeet-col-lg-12">
-								<MhMultiSelect
-									label={__('Visibility Roles', 'goodmeet')}
-									description={__('Choose which WordPress roles can access this meeting page.', 'goodmeet')}
-									options={roleOptions}
-									value={formData.visibility_roles_custom}
-									onChange={(name, value) => handleChange(name, value)}
-									name="visibility_roles_custom"
-									placeholder={__('Select roles…', 'goodmeet')}
-									disabled={!isProActive()}
-									isLocked={!isProActive()}
+			<Wizard
+				title={ langString( 'edit_meeting' ) }
+				action={ langString( 'update_meeting' ) }
+				savingLabel={ langString( 'updating' ) }
+				isSaving={ isSaving }
+				onSubmit={ handleSubmit }
+				onInvalid={ () => setShowErrors( true ) }
+				steps={ [
+					{
+						key: 'basics',
+						content: (
+							<StepCard
+								title={ langString( 'cm_q_basics' ) }
+								summary={ langString( 'cm_q_basics_sub_edit' ) }
+							>
+								{ /*
+								  * What it is and where it runs, both stated, neither
+								  * changeable. See MeetingIdentity for why the rows are
+								  * chips rather than controls.
+								  */ }
+								<MeetingIdentity
+									platform="google_meet"
+									isWebinar={ false }
 								/>
-							</div>
-						)}
 
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Default Reminder Time', 'goodmeet')}
-								description={__('Set a default reminder time to get an email notification.', 'goodmeet')}
-								options={defaultReminderOptions}
-								value={formData.reminder_time}
-								onChange={(name, value) => handleChange(name, value)}
-								name="reminder_time"
-								disabled={!isProActive()} 
-          						isLocked={ !isProActive()}
-							/>
-						</div>
-						
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Set Default Event Status', 'goodmeet')}
-								description={__('Set a default status for Google Meet event', 'goodmeet')}
-								options={defaultEventStatusOptions}
-								value={formData.event_status}
-								onChange={(name, value) => handleChange(name, value)}
-								name="event_status"
-								disabled={!isProActive()} 
-          						isLocked={ !isProActive()}
-							/>
-						</div>
+								{ groups.basicsRows }
 
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Send Updates', 'goodmeet')}
-								description={__('Select how to send notifications about the creation of the new event. Note that some emails might still be sent.', 'goodmeet')}
-								options={sendStatusOptions}
-								value={formData.send_updates}
-								onChange={(name, value) => handleChange(name, value)}
-								name="send_updates"
-								disabled={!isProActive()} 
-          						isLocked={ !isProActive()}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Transparency', 'goodmeet')}
-								description={__('Select if the events block time on the calendar by default.', 'goodmeet')}
-								options={transparencyOptions}
-								value={formData.transparency}
-								onChange={(name, value) => handleChange(name, value)}
-								name="transparency"
-								disabled={!isProActive()} 
-          						isLocked={ !isProActive()}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSelect
-								label={__('Visibility on Calendar', 'goodmeet')}
-								description={__('Set the default visibility of the event on the calendar.', 'goodmeet')}
-								options={eventVisibilityOptions}
-								value={formData.event_visibility}
-								onChange={(name, value) => handleChange(name, value)}
-								name="event_visibility"
-								disabled={!isProActive()} 
-          						isLocked={ !isProActive()}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSwitcher
-								label={__('Hide Sidebar', 'goodmeet')}
-								description={__('Hide meeting page right sidebar', 'goodmeet')}
-								name="hide_sidebar"
-								checked={formData.hide_sidebar}
-								onChange={(name, value) => handleChange(name, value)}
-							/>
-						</div>
-
-						<div className="goodmeet-col-lg-12">
-							<MhSwitcher
-								label={__('Hide Header & Footer', 'goodmeet')}
-								description={__('Hide header & footer on meeting page', 'goodmeet')}
-								name="hide_header_footer"
-								checked={formData.hide_header_footer}
-								onChange={(name, value) => handleChange(name, value)}
-							/>
-						</div>
-
-						<button type="submit" style={{ display: 'none' }} ref={hiddenSubmitRef} />
-
-						<div className="goodmeet-form-actions">
-							<button type="submit" className="save-meeting" disabled={isSaving}>
-								{isSaving ? __('Updating...', 'goodmeet') : __('Update Meeting', 'goodmeet')}
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
+								{ groups.basicsMore }
+							</StepCard>
+						),
+					},
+					{ key: 'schedule', content: groups.schedule },
+					{
+						/*
+						 * The door and what happens through it, one step, with
+						 * both cards keeping their own headings - the same step
+						 * in the same place as the create screen.
+						 *
+						 * These were two steps here. A meeting was made in four
+						 * and changed in five, so the map you learn on the way
+						 * in is not the map you get on the way back.
+						 */
+						key: 'people',
+						content: (
+							<>
+							{ groups.access }
+							{ groups.inmeeting }
+							</>
+						),
+					},
+					{ key: 'page', content: groups.page },
+				] }
+			/>
 		</div>
 	);
 };
