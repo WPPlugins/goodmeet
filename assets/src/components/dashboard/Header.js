@@ -1,6 +1,7 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { langString } from '../../Helpers';
+import { isProActive, langString } from '../../Helpers';
 
 const { __ } = wp.i18n;
 
@@ -19,6 +20,15 @@ const { __ } = wp.i18n;
  */
 
 export default function Header() {
+	const navigate = useNavigate();
+
+	/*
+	 * Instructors on a frontend dashboard reach their Classroom screens from
+	 * here. In wp-admin the Classroom page has its own menu item.
+	 */
+	const user = window.goodmeetClassroomUser;
+	const classroom = isProActive() && user && user.can_teach && user.enabled && ! user.embedded && ! ( window.goodmeetMeetingsData && window.goodmeetMeetingsData.is_admin );
+
 	return (
 		<div className="gmt-am-header">
 			<div className="gmt-am-header__bar">
@@ -33,10 +43,16 @@ export default function Header() {
 					<p className="gmt-am-header__desc">
 						{ /* A vendor or instructor sees only their own meetings, not the site's. */ }
 						{ window.goodmeetMeetingsData && ( window.goodmeetMeetingsData.is_vendor || ! window.goodmeetMeetingsData.is_admin )
-							? __( 'Your Google Meet meetings, with what is coming up first.', 'goodmeet' )
-							: __( 'Every Google Meet on this site, with what is coming up first.', 'goodmeet' ) }
+							? __( 'Your meetings, soonest first.', 'goodmeet' )
+							: __( 'Every meeting on this site, soonest first.', 'goodmeet' ) }
 					</p>
 				</div>
+
+				{ classroom && (
+					<button type="button" className="gmt-am-header__classroom" onClick={ () => navigate( '/classroom' ) }>
+						{ __( 'Live classes', 'goodmeet' ) }
+					</button>
+				) }
 			</div>
 		</div>
 	);

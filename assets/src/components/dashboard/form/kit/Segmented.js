@@ -87,13 +87,22 @@ export default function Segmented( { name, options = [], value, onChange, label,
 		return null;
 	}
 
+	/*
+	 * Equal tiles read as one even control, but every tile then takes the
+	 * widest label's width. Only do it when that still fits the 340px control
+	 * column, with the same estimate fitsSegmented() uses; otherwise each tile
+	 * keeps its own width.
+	 */
+	const longest = options.reduce( ( max, option ) => Math.max( max, String( option.label || '' ).length ), 0 );
+	const even = ( options.length * ( 28 + ( 7.2 * longest ) ) ) + 8 + ( 2 * ( options.length - 1 ) ) <= 340;
+
 	return (
 		<div
 			role="radiogroup"
 			aria-label={ labelledBy ? undefined : label }
 			aria-labelledby={ labelledBy }
 			aria-disabled={ disabled || undefined }
-			className={ `gmt-seg gmt-inline-flex gmt-items-center gmt-gap-0.5 gmt-p-1 gmt-rounded-[12px] ${ disabled ? 'gmt-bg-slate-50' : 'gmt-bg-slate-100' }` }
+			className={ `gmt-seg ${ even ? 'gmt-inline-grid gmt-grid-flow-col gmt-auto-cols-fr' : 'gmt-inline-flex' } gmt-items-center gmt-gap-0.5 gmt-p-1 gmt-rounded-[12px] ${ disabled ? 'gmt-bg-slate-50' : 'gmt-bg-slate-100' }` }
 		>
 			{ options.map( ( option ) => {
 				/*

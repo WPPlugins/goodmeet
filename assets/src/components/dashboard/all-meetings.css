@@ -3522,3 +3522,141 @@
 		display: none;
 	}
 }
+
+/* "Live classes" on a frontend dashboard (GoodMeet Pro, Google Classroom). */
+.gmt-am-header__classroom {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 10px;
+	background: #085df2;
+	color: #fff;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	box-shadow: 0 1px 2px rgba(8, 93, 242, 0.22), 0 4px 10px -3px rgba(8, 93, 242, 0.38);
+	transition: background-color 0.15s ease;
+}
+
+.gmt-am-header__classroom:hover,
+.gmt-am-header__classroom:focus {
+	background: #0a52d0;
+	color: #fff;
+}
+
+.gmt-am-header__classroom:focus-visible {
+	outline: 2px solid #085df2;
+	outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Host theme guard (LMS and vendor dashboards)
+ *
+ * Astra gives every <button> a 1px drop shadow, which drew a line under each
+ * row title and a pill behind "All Meetings" and "Back". `html` + an element
+ * selector is 0,0,2: it beats the theme's bare `button` and still loses to any
+ * class rule of ours that sets a real shadow.
+ *
+ * `.ast-single-post .entry-content a` (0,2,1) underlined the "Add new" and
+ * "Join" links on LearnPress and Academy pages; 0,2,3 here wins it back.
+ * -------------------------------------------------------------------------- */
+html :where( #goodmeet_lms_dashboard, #goodmeet_dokan_dasboard, #goodmeet_wcfm_dasboard, #goodmeet_multivendorX_dasboard ) button {
+	box-shadow: none;
+}
+
+html body .gmt-am a.gmt-am-btn,
+html body .gmt-am a.gmt-am-btn:hover,
+html body .gmt-am a.gmt-am-btn:focus {
+	text-decoration: none;
+}
+
+/* "Live classes" is a way out of this screen, not its main action: quiet
+   secondary, so "Add new" stays the one thing that stands out. */
+.gmt-am-header__classroom {
+	flex: none;
+	min-height: 44px;
+	border: 1px solid #d5dbe5;
+	background: #fff;
+	color: #0f172a;
+	box-shadow: none;
+}
+
+.gmt-am-header__classroom:hover,
+.gmt-am-header__classroom:focus {
+	border-color: #b6c0cf;
+	background: #f8fafc;
+	color: #0f172a;
+}
+
+/* On a phone the one-line description was cut mid-word; it wraps instead. */
+@container gmt-am ( max-width: 600px ) {
+
+	.gmt-am-header__desc {
+		white-space: normal;
+	}
+}
+
+@media ( max-width: 600px ) {
+
+	.gmt-am-header__desc {
+		white-space: normal;
+	}
+
+	.gmt-am-header__bar {
+		flex-wrap: wrap;
+		align-items: flex-start;
+	}
+}
+
+/*
+ * Phones: the time line spans the row.
+ *
+ * With the actions cell spanning both rows the time had only the title's
+ * column, so "Today, 10:40 AM" broke over two lines beside "Live now". The
+ * actions sit beside the title only; the time takes the full width under it,
+ * and a long title wraps to two lines instead of being cut to a few words.
+ */
+@media ( max-width: 600px ) {
+
+	.gmt-am-row {
+		grid-template-areas:
+			'main actions'
+			'when when';
+	}
+
+	.gmt-am-row .gmt-am-cell--when {
+		flex-wrap: wrap;
+	}
+
+	.gmt-am .gmt-am-row .gmt-am-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+@container gmt-am ( max-width: 600px ) {
+
+	.gmt-am-row {
+		grid-template-areas:
+			'main actions'
+			'when when';
+	}
+
+	.gmt-am-row .gmt-am-cell--when {
+		flex-wrap: wrap;
+	}
+
+	.gmt-am .gmt-am-row .gmt-am-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}

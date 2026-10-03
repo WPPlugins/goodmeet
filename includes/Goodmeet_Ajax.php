@@ -59,7 +59,8 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				return;
 			}
 
-			$meetings = goodmeet_meetings();
+			// Public endpoint: list fields only, filtered by what this viewer may see.
+			$meetings = goodmeet_public_meetings();
 
 			wp_send_json_success( $meetings );
 		}
@@ -222,7 +223,7 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			}
 
 			$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
-			$link        = $google_meet->get_consent_screen_url();
+			$link        = $google_meet->get_connect_url();
 
 			if ( ! empty( $link ) ) {
 				wp_send_json_success( array( 'link' => $link ) );

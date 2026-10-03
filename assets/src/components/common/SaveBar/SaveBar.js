@@ -235,11 +235,17 @@ export default function SaveBar( {
 	const style = accent ? { '--savebar-accent': accent } : undefined;
 
 	return (
-		<>
-			{ /* The list rides above the island and shares its material, so the two
-			     read as one object that opened rather than two that overlap. */ }
+		<div
+			className={ `savebar savebar--${ align }${ showingFlash ? ' is-' + flash.tone : '' }${ leaving ? ' is-leaving' : '' } ${ className }`.trim() }
+			style={ style }
+			role="status"
+		>
+			{ /* The list rides above the island, anchored to it, so it opens
+			     upward and can never sit over Discard or Save. It is a child of
+			     the island for that anchor, with live announcements switched off
+			     so editing the list does not read out through the status role. */ }
 			{ dirty && open && (
-				<div className={ `savebar-list savebar--${ align }` } style={ style } role="region" aria-label={ labels.listTitle }>
+				<div className="savebar-list" role="region" aria-label={ labels.listTitle } aria-live="off">
 					<ul>
 						{ changes.map( ( change ) => (
 							<li key={ change.key }>
@@ -253,59 +259,53 @@ export default function SaveBar( {
 				</div>
 			) }
 
-			<div
-				className={ `savebar savebar--${ align }${ showingFlash ? ' is-' + flash.tone : '' }${ leaving ? ' is-leaving' : '' } ${ className }`.trim() }
-				style={ style }
-				role="status"
-			>
-				{ showingFlash ? (
-					<p className="savebar__flash">
-						<span className={ `savebar__badge is-${ flash.tone }` }>
-							<Glyph name={ flash.tone } />
-						</span>
-						{ flash.message }
-					</p>
-				) : (
-					<>
-						{ /* A quiet pulse rather than a static dot: the island has just
-						     arrived and the eye should land on it once, not be nagged. */ }
-						<span className="savebar__dot" aria-hidden="true">
-							<span className="savebar__ping" />
-							<span className="savebar__core" />
-						</span>
+			{ showingFlash ? (
+				<p className="savebar__flash">
+					<span className={ `savebar__badge is-${ flash.tone }` }>
+						<Glyph name={ flash.tone } />
+					</span>
+					{ flash.message }
+				</p>
+			) : (
+				<>
+					{ /* A quiet pulse rather than a static dot: the island has just
+					     arrived and the eye should land on it once, not be nagged. */ }
+					<span className="savebar__dot" aria-hidden="true">
+						<span className="savebar__ping" />
+						<span className="savebar__core" />
+					</span>
 
-						<button
-							type="button"
-							className="savebar__count"
-							aria-expanded={ open }
-							onClick={ () => setOpen( ! open ) }
-						>
-							<span>{ labels.unsaved( count ) }</span>
-							<Chevron open={ open } />
+					<button
+						type="button"
+						className="savebar__count"
+						aria-expanded={ open }
+						onClick={ () => setOpen( ! open ) }
+					>
+						<span>{ labels.unsaved( count ) }</span>
+						<Chevron open={ open } />
+					</button>
+
+					{ /* Separates what is unsaved from what you can do about it.
+					     Without it the count reads as a third button. */ }
+					<span className="savebar__sep" aria-hidden="true" />
+
+					{ onDiscard && (
+						<button type="button" className="savebar__discard" disabled={ saving || busy } onClick={ handleDiscard }>
+							{ labels.discard }
 						</button>
+					) }
 
-						{ /* Separates what is unsaved from what you can do about it.
-						     Without it the count reads as a third button. */ }
-						<span className="savebar__sep" aria-hidden="true" />
-
-						{ onDiscard && (
-							<button type="button" className="savebar__discard" disabled={ saving || busy } onClick={ handleDiscard }>
-								{ labels.discard }
-							</button>
-						) }
-
-						<button
-							type={ onSave ? 'button' : 'submit' }
-							className="savebar__save"
-							disabled={ saving || busy }
-							onClick={ onSave ? handleSave : undefined }
-						>
-							{ saving || busy ? <Spinner /> : <Glyph name="saved" size={ 15 } /> }
-							{ saving || busy ? labels.saving : labels.save }
-						</button>
-					</>
-				) }
-			</div>
-		</>
+					<button
+						type={ onSave ? 'button' : 'submit' }
+						className="savebar__save"
+						disabled={ saving || busy }
+						onClick={ onSave ? handleSave : undefined }
+					>
+						{ saving || busy ? <Spinner /> : <Glyph name="saved" size={ 15 } /> }
+						{ saving || busy ? labels.saving : labels.save }
+					</button>
+				</>
+			) }
+		</div>
 	);
 }

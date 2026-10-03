@@ -34,6 +34,20 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		private static $instance = null;
 
 		/**
+		 * Nonce action for the connect / switch-account link.
+		 *
+		 * @var string
+		 */
+		const CONNECT_ACTION = 'goodmeet_google_connect';
+
+		/**
+		 * OAuth state prefix of the connect / switch-account link.
+		 *
+		 * @var string
+		 */
+		const CONNECT_STATE_PREFIX = 'goodmeet_connect.';
+
+		/**
 		 * Option name for storing credentials in database
 		 *
 		 * @var string
@@ -136,16 +150,35 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		 */
 		private function initialize_google_client() {
 			if ( $this->is_credential_loaded() ) {
-				try {
-					$credentials = $this->get_credentials_from_database();
-					$this->validate_credentials_array( $credentials );
+				$credentials = $this->get_credentials_from_database();
 
+				/*
+				 * Only credentials that fail validation are thrown away. Any other
+				 * error while the client is built (a filter, a network hiccup) is
+				 * reported and leaves the stored credentials alone: deleting them
+				 * disconnects the site until the admin uploads the file again.
+				 */
+				try {
+					$this->validate_credentials_array( $credentials );
+				} catch ( \Throwable $th ) {
+					$this->handle_initialization_error( $th );
+					return;
+				}
+
+				try {
 					$this->client = new \Google_Client();
 					$this->client->setApplicationName( $this->app_name );
 					$this->client->setAuthConfig( $credentials );
 					$this->client->setRedirectUri( $this->google_callback_url );
-					$this->client->addScope( $this->required_scopes );
+					$this->client->addScope( $this->get_scopes() );
 					$this->client->setAccessType( 'offline' );
+
+					/*
+					 * Keeps every scope granted earlier when consent is asked again
+					 * for more, so adding Google Classroom never drops Calendar.
+					 */
+					$this->client->setIncludeGrantedScopes( true );
+
 					/*
 					 * prompt=consent, not approval_prompt=force. Google's current
 					 * OAuth endpoint ignores the legacy approval_prompt, so an
@@ -159,7 +192,11 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 						$this->service = new \Google_Service_Calendar( $this->client );
 					}
 				} catch ( \Throwable $th ) {
-					$this->handle_initialization_error( $th );
+					$this->client = null;
+
+					if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+						error_log( 'GoodMeet: Google client not built: ' . $th->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug only.
+					}
 				}
 			}
 		}
@@ -213,10 +250,13 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		/**
 		 * Save token to database
 		 *
-		 * @param array $token Token array.
+		 * @param array $token        Token array.
+		 * @param bool  $keep_refresh Carry the stored refresh token over when the
+		 *                            new token has none. Off when the account
+		 *                            changes: the old one belongs to someone else.
 		 * @return bool True on success, false on failure
 		 */
-		private function save_token_to_database( $token ) {
+		private function save_token_to_database( $token, $keep_refresh = true ) {
 			if ( is_string( $token ) ) {
 				$decoded = json_decode( $token, true );
 				$token   = is_array( $decoded ) ? $decoded : $token;
@@ -227,7 +267,7 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 			 * Without it the next expiry cannot be renewed and the site drops
 			 * back to "not connected" an hour later.
 			 */
-			if ( is_array( $token ) && empty( $token['refresh_token'] ) ) {
+			if ( $keep_refresh && is_array( $token ) && empty( $token['refresh_token'] ) ) {
 				$stored = $this->get_token_from_database();
 				$stored = is_string( $stored ) ? json_decode( $stored, true ) : $stored;
 
@@ -370,14 +410,112 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		}
 
 		/**
+		 * Consent screen URL for connecting, or switching, the site's account.
+		 *
+		 * Carries a nonce in the OAuth state so the callback can tell an admin's
+		 * own request apart from a stray code, and asks Google to show the
+		 * account chooser: without it Google signs straight back in with the
+		 * account already in the browser, and "Use a different account" is a
+		 * button that does nothing.
+		 *
+		 * @return string Consent screen URL, empty when no client is built.
+		 */
+		public function get_connect_url() {
+			if ( ! $this->client ) {
+				return '';
+			}
+
+			$this->client->setPrompt( 'select_account consent' );
+			$url = $this->get_consent_screen_url( self::CONNECT_STATE_PREFIX . wp_create_nonce( self::CONNECT_ACTION ) );
+			$this->client->setPrompt( 'consent' );
+
+			return $url;
+		}
+
+		/**
+		 * Whether an OAuth state came from this site's own connect link.
+		 *
+		 * @param string $state State returned by Google.
+		 * @return bool
+		 */
+		public static function is_connect_state( $state ) {
+			if ( 0 !== strpos( (string) $state, self::CONNECT_STATE_PREFIX ) || ! current_user_can( 'manage_options' ) ) {
+				return false;
+			}
+
+			$nonce = substr( (string) $state, strlen( self::CONNECT_STATE_PREFIX ) );
+
+			return false !== wp_verify_nonce( $nonce, self::CONNECT_ACTION );
+		}
+
+		/**
 		 * Return consent screen url
 		 *
 		 * @since v2.1.0
 		 *
+		 * @param string $state Optional OAuth state, echoed back to the callback.
 		 * @return string  consent screen URL
 		 */
-		public function get_consent_screen_url() {
+		public function get_consent_screen_url( $state = '' ) {
+			if ( ! $this->client ) {
+				return '';
+			}
+
+			/*
+			 * Scopes are read again here rather than trusted from construction:
+			 * the client is built on plugins_loaded, and a scope added by a
+			 * module that loads later must still reach the consent screen.
+			 */
+			$this->client->setScopes( $this->get_scopes() );
+			$this->client->setState( $state );
+
 			return $this->client->createAuthUrl();
+		}
+
+		/**
+		 * Google OAuth scopes this site asks for.
+		 *
+		 * @return string[]
+		 */
+		public function get_scopes() {
+			/**
+			 * Filters the Google OAuth scopes requested on the consent screen.
+			 *
+			 * @param string[] $scopes Scope URLs.
+			 */
+			$scopes = apply_filters( 'goodmeet_google_scopes', $this->required_scopes );
+
+			return array_values( array_unique( array_filter( array_map( 'strval', (array) $scopes ) ) ) );
+		}
+
+		/**
+		 * Scopes Google actually granted to the stored token.
+		 *
+		 * @return string[]
+		 */
+		public function get_granted_scopes() {
+			$token = $this->get_token_from_database();
+
+			if ( ! is_array( $token ) || empty( $token['scope'] ) ) {
+				return array();
+			}
+
+			return array_values( array_filter( explode( ' ', (string) $token['scope'] ) ) );
+		}
+
+		/**
+		 * A valid access token for raw Google REST calls, refreshed when expired.
+		 *
+		 * @return string Empty string when Google is not connected.
+		 */
+		public function get_access_token() {
+			if ( ! $this->client || ! $this->assign_token_to_client() ) {
+				return '';
+			}
+
+			$token = $this->client->getAccessToken();
+
+			return is_array( $token ) && ! empty( $token['access_token'] ) ? (string) $token['access_token'] : '';
 		}
 
 		/**
@@ -472,7 +610,16 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 					throw new \Exception( esc_html__( 'Invalid JSON file', 'goodmeet' ) );
 				}
 
-				$this->validate_credentials_array( $credentials );
+				/*
+				 * "client_secret does not exist in your credentials" told nobody
+				 * what to do. The usual cause is the wrong JSON from the console:
+				 * a service-account key, or a Desktop app client.
+				 */
+				try {
+					$this->validate_credentials_array( $credentials );
+				} catch ( \Exception $e ) {
+					throw new \Exception( esc_html__( 'This file is not an OAuth client file. Download the JSON for a Web application client.', 'goodmeet' ) );
+				}
 
 				// Save credentials to database instead of file.
 				if ( $this->save_credentials_to_database( $credentials ) ) {
@@ -515,12 +662,25 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 					return false;
 				}
 
+				/*
+				 * A refresh is the site's own background work: it runs for a
+				 * student viewing their dashboard, for cron and for WP-CLI, not
+				 * only for an admin. save_token() keeps its admin check for the
+				 * one path that takes input from a request, the auth code.
+				 */
 				try {
 					$new_token = $this->client->fetchAccessTokenWithRefreshToken( $refresh_token );
-					return $this->save_token( null, $new_token );
 				} catch ( \Exception $e ) {
 					return false;
 				}
+
+				if ( ! is_array( $new_token ) || empty( $new_token['access_token'] ) ) {
+					return false;
+				}
+
+				$this->client->setAccessToken( $new_token );
+
+				return false !== $this->save_token_to_database( $new_token );
 			}
 
 			return true;
@@ -529,14 +689,16 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		/**
 		 * Saves the Google API token.
 		 *
-		 * @param string|null $code  The authorization code.
-		 * @param array|null  $token The token data. If null, it will fetch using the code.
+		 * @param string|null $code    The authorization code.
+		 * @param array|null  $token   The token data. If null, it will fetch using the code.
+		 * @param bool        $replace The admin chose an account again (switch or
+		 *                             reconnect): nothing of the old token is kept.
 		 *
 		 * @return bool True if the token is saved successfully, false otherwise.
 		 * @throws \InvalidArgumentException If the authorization code is missing.
 		 * @throws \RuntimeException If saving the token fails.
 		 */
-		public function save_token( $code = null, $token = null ) {
+		public function save_token( $code = null, $token = null, $replace = false ) {
 			// Optional: Validate if the user has the required permissions.
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return false;
@@ -549,12 +711,22 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 						throw new \InvalidArgumentException( 'Authorization code is required.' );
 					}
 					$token = $this->client->fetchAccessTokenWithAuthCode( $code );
+
+					/*
+					 * A refused or expired code comes back as an error array. Saving
+					 * it over a working token would disconnect the site, so the
+					 * current connection stays as it is.
+					 */
+					if ( ! is_array( $token ) || empty( $token['access_token'] ) ) {
+						throw new \RuntimeException( 'Google returned no access token.' );
+					}
+
 					$this->client->setAccessToken( $token );
 					$token = $this->client->getAccessToken();
 				}
 
 				// Save token to database instead of file.
-				$saved = $this->save_token_to_database( $token );
+				$saved = $this->save_token_to_database( $token, ! $replace );
 
 				if ( false === $saved ) {
 					throw new \RuntimeException( 'Failed to save token to database.' );

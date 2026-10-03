@@ -122,6 +122,18 @@ const BARE_DATETIME = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$
  * @return {?number} Milliseconds since the epoch, or null.
  */
 export function startOf( meeting ) {
+	/*
+	 * A repeating meeting's stored start is its first session. `next_start`,
+	 * when the REST list carries one, is the session on now or coming next,
+	 * always with an offset, so grouping, sorting and the date shown follow it
+	 * rather than filing a running series under Past.
+	 */
+	const next = meeting && meeting.next_start ? Date.parse( meeting.next_start ) : NaN;
+
+	if ( ! Number.isNaN( next ) ) {
+		return next;
+	}
+
 	const raw = meeting && meeting.settings ? meeting.settings.startDateTime : '';
 
 	if ( ! raw ) {

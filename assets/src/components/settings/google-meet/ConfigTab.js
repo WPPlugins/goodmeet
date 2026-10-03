@@ -63,9 +63,9 @@ const ConfigTab = ({ formData, setFormData, isLoading }) => {
 	];
 
 	const sendStatusOptions = [
-		{ value: 'all', label: langString('all') },
+		{ value: 'all', label: langString('gc_send_all') },
 		{ value: 'externalOnly', label: langString('external_only') },
-		{ value: 'none', label: langString('none') },
+		{ value: 'none', label: langString('gc_send_none') },
 	];
 
 	const transparencyOptions = [
@@ -74,7 +74,7 @@ const ConfigTab = ({ formData, setFormData, isLoading }) => {
 	];
 
 	const eventVisibilityOptions = [
-		{ value: 'default', label: langString('default') },
+		{ value: 'default', label: langString('gc_visibility_default') },
 		{ value: 'public', label: langString('public') },
 		{ value: 'private', label: langString('private') },
 	];
@@ -143,6 +143,15 @@ const ConfigTab = ({ formData, setFormData, isLoading }) => {
 			  */ }
 			{ ! isVendor && (
 				<MhSettingsGroup title={ langString('group_calendar') } summary={ langString('sum_group_calendar') }>
+					{ /* Whose Google calendar a vendor's meetings go on: a calendar choice, not a meeting page one. */ }
+					<MhSwitcher
+						label={ langString('allow_vendor_own_calendar') }
+						hint={ langString('tip_vendor_own_calendar') }
+						name="allow_vendor_own_calendar"
+						checked={ allow_vendor_own_calendar }
+						onChange={ (name, value) => handleChange(name, value) }
+					/>
+
 					<MhSelect
 						label={ langString('send_updates') }
 						options={ sendStatusOptions }
@@ -177,14 +186,6 @@ const ConfigTab = ({ formData, setFormData, isLoading }) => {
 
 			{ ! isVendor && (
 				<MhSettingsGroup title={ langString('group_meeting_page') } summary={ langString('sum_group_meeting_page') }>
-					<MhSwitcher
-						label={ langString('allow_vendor_own_calendar') }
-						hint={ langString('tip_vendor_own_calendar') }
-						name="allow_vendor_own_calendar"
-						checked={ allow_vendor_own_calendar }
-						onChange={ (name, value) => handleChange(name, value) }
-					/>
-
 					<MhSwitcher
 						label={ langString('hide_sidebar') }
 						hint={ langString('tip_hide_sidebar') }

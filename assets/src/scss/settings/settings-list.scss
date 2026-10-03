@@ -230,48 +230,9 @@
     min-height: 44px;
     margin: 0;
 
-    /* Full width, so the hover still runs the card edge to edge even though the
-       content stops well short of it. Vertical padding does the separating the
-       hairline used to do. */
+    /* Vertical padding does the separating the hairline used to do. Rows sit
+       flat: no hover tint, the controls carry their own hover. */
     padding: 10px 18px;
-    transition: background-color $dur $ease;
-
-    /*
-     * No rule between rows.
-     *
-     * Thirteen hairlines down one card drew it as a table of records, and a
-     * table implies the rows are comparable - these are unrelated switches. The
-     * card already has an edge and the group already has a head; a third
-     * horizontal line per row was the plugin telling the reader something that
-     * was not true.
-     *
-     * Space separates them now, and the hover tint is what says where one row
-     * begins and ends when it matters, which is only ever when you are aiming
-     * at one.
-     */
-
-    /* Doing the divider's old job as well as its own, so it is drawn rather
-       than hinted: slate-50 alone was invisible against a white card. */
-    &:hover {
-        background: $slate-100;
-
-        /*
-         * The description darkens with the tint underneath it.
-         *
-         * $slate-500 is 4.76:1 on the card and 4.34:1 on $slate-100, so every
-         * row description on every settings tab in this plugin dropped under
-         * the 4.5 WCAG AA asks of text the moment a pointer crossed its row.
-         * A contrast failure that only exists in a state nobody screenshots is
-         * still a contrast failure, and this one covered Zoom, Webex, Google
-         * Meet, Teams and Jitsi.
-         *
-         * $slate-600 is 6.92:1 on the tint. It applies only while hovering, so
-         * the resting look of every one of those screens is unchanged.
-         */
-        > label small.description {
-            color: $slate-600;
-        }
-    }
 
     > label {
         display: flex;
@@ -862,23 +823,7 @@ button.gmt-cred__head:focus-visible {
         align-items: center;
         gap: 16px;
 
-        /*
-         * The same hover the settings rows have, and full bleed like theirs.
-         *
-         * The body carries 18px of side padding, so a background painted here
-         * would have stopped 18px short of the card on both sides - a floating
-         * bar rather than the row lighting up. The row reaches back out by
-         * exactly that padding and puts it back as its own, so the ink lands on
-         * the card's edges while the text does not move a pixel.
-         */
-        margin: 0 -18px;
-        padding: 6px 18px;
-        border-radius: 0;
-        transition: background-color $dur $ease;
-
-        &:hover {
-            background: $slate-100;
-        }
+        padding: 6px 0;
 
         label {
             flex: none;
@@ -1066,6 +1011,38 @@ button.gmt-cred__head:focus-visible {
         font-size: $text-xs;
     }
 
+    /* Read-only and wrapped, so a long URL shows in full. One click selects
+       all of it for anyone who copies by hand. */
+    .gmt-cred__url {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 9px 12px;
+        border-radius: $rounded-lg;
+        background: $slate-50;
+        box-shadow: 0 0 0 1px $ring-strong;
+        color: $slate-700; /* 9.42:1 on slate-50. */
+        font-family: $font-mono;
+        font-size: $text-xs;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+
+    .gmt-cred__url-part {
+        white-space: nowrap;
+    }
+
+    /* URL on its own full-width line, Copy under it: beside it, the URL had
+       under 300px and broke into three ragged lines. */
+    &.is-stacked {
+        flex-wrap: wrap;
+
+        .gmt-cred__url {
+            flex-basis: 100%;
+        }
+    }
+
     button {
         flex: none;
         min-width: 84px;
@@ -1151,6 +1128,11 @@ button.gmt-cred__head:focus-visible {
     }
 }
 
+/* In the footer row it sits beside the main button, so no top margin. */
+.gmt-mr-auto > .gmt-cred__minor {
+    margin-top: 0;
+}
+
 /* ------------------------------------------------------------ responsive -- */
 
 @include respond-to('small') {
@@ -1223,9 +1205,12 @@ button.gmt-cred__head:focus-visible {
     justify-content: center;
     position: relative;
     flex: none;
-    width: 24px;
-    height: 24px;
-    margin: -4px 0 -4px -2px;
+    /* Centred on the label's line box, not its baseline: a baseline-aligned
+       button sits a couple of pixels above the text beside it. */
+    align-self: center;
+    width: 22px;
+    height: 22px;
+    margin: -3px 0 -3px -4px;
     padding: 0;
     border: 0;
     border-radius: $rounded-full;
@@ -1234,8 +1219,14 @@ button.gmt-cred__head:focus-visible {
     /* 4.76:1. Comfortably past the 3:1 a non-text glyph owes, because the
        first version of this mark was missed entirely, and a hint nobody
        notices is a hint nobody reads. */
-    color: $slate-500;
+    color: $slate-400;
     cursor: help;
+
+    /* The fill behind the glyph: absent at rest, a soft wash on hover. */
+    .gmt-hint__disc {
+        opacity: 0;
+        transition: opacity $dur $ease;
+    }
 
     /* The reach, not the drawing. */
     &::after {
@@ -1247,14 +1238,17 @@ button.gmt-cred__head:focus-visible {
         height: 44px;
         transform: translate(-50%, -50%);
     }
-    transition: color $dur $ease, background-color $dur $ease, transform $dur $ease;
+    transition: color $dur $ease, transform $dur $ease;
 
-    /* The brand blue, and a small lift - the mark answers the pointer before
+    /* The brand blue and a tinted disc - the mark answers the pointer before
        the tooltip does, so the hover never feels like nothing happened. */
-    &:hover {
-        background: $blue-50;
+    &:hover,
+    &[aria-describedby] {
         color: $blue-600;
-        transform: scale(1.12);
+
+        .gmt-hint__disc {
+            opacity: 0.12;
+        }
     }
 
     &:active {
@@ -1263,9 +1257,51 @@ button.gmt-cred__head:focus-visible {
 
     &:focus-visible {
         @include tw-ring-focus;
-        background: $blue-50;
         color: $blue-600;
     }
+}
+
+/*
+ * The tooltip itself. Ink-dark with a hairline inner edge and a layered
+ * shadow, so it sits above the card rather than being printed on it; the
+ * arrow shares the fill so the two read as one shape.
+ */
+.gmt-hint__tip.gmt-hint__tip {
+    z-index: 100000;
+    width: max-content;
+    max-width: 260px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #0F172A;
+    color: #F1F5F9;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.005em;
+    text-align: left;
+    white-space: normal;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+        0 1px 2px rgba(15, 23, 42, 0.18),
+        0 8px 24px -6px rgba(15, 23, 42, 0.35);
+    transform: translateY(3px);
+    transition: opacity 150ms $ease, transform 150ms $ease;
+
+    &.react-tooltip__show {
+        transform: translateY(0);
+    }
+}
+
+/* react-tooltip pads its own inner wrapper; the padding lives on the tip. */
+.gmt-hint__tip .react-tooltip-content-wrapper {
+    padding: 0;
+}
+
+.gmt-hint__tip .gmt-hint__arrow.gmt-hint__arrow {
+    width: 12px;
+    height: 12px;
+    border-radius: 0 0 2px 0;
+    background: #0F172A;
 }
 
 /*

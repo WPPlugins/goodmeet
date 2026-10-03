@@ -30,6 +30,26 @@ export default function googleMeetOptions() {
 		return out;
 	};
 
+	/* "Repeat every" with its unit, so the row reads "2 weeks" rather than a
+	   bare 2. The stored value stays the plain number. */
+	const { _n, sprintf } = wp.i18n;
+
+	const every = ( to, unit ) => range( to ).map( ( option ) => {
+		const n = Number( option.value );
+		const labels = {
+			/* translators: %d: number of days between sessions. */
+			day: sprintf( _n( '%d day', '%d days', n, 'goodmeet' ), n ),
+			/* translators: %d: number of weeks between sessions. */
+			week: sprintf( _n( '%d week', '%d weeks', n, 'goodmeet' ), n ),
+			/* translators: %d: number of months between sessions. */
+			month: sprintf( _n( '%d month', '%d months', n, 'goodmeet' ), n ),
+			/* translators: %d: number of years between sessions. */
+			year: sprintf( _n( '%d year', '%d years', n, 'goodmeet' ), n ),
+		};
+
+		return { value: option.value, label: labels[ unit ] };
+	} );
+
 	return {
 		timezones: TimezoneList(),
 
@@ -46,9 +66,9 @@ export default function googleMeetOptions() {
 		],
 
 		sendUpdates: [
-			{ value: 'all', label: langString( 'all' ) },
+			{ value: 'all', label: langString( 'gc_send_all' ) },
 			{ value: 'externalOnly', label: langString( 'external_only' ) },
-			{ value: 'none', label: langString( 'none' ) },
+			{ value: 'none', label: langString( 'gc_send_none' ) },
 		],
 
 		transparency: [
@@ -57,7 +77,7 @@ export default function googleMeetOptions() {
 		],
 
 		visibility: [
-			{ value: 'default', label: langString( 'default' ) },
+			{ value: 'default', label: langString( 'gc_visibility_default' ) },
 			{ value: 'public', label: langString( 'public' ) },
 			{ value: 'private', label: langString( 'private' ) },
 		],
@@ -100,10 +120,10 @@ export default function googleMeetOptions() {
 
 		/* The originals: days 1-31, and 1-12 for the week, month and year
 		   repeats. Occurrences ran to 20. */
-		repeatDay: range( 31 ),
-		repeatWeekly: range( 12 ),
-		repeatMonthly: range( 12 ),
-		repeatYear: range( 12 ),
+		repeatDay: every( 31, 'day' ),
+		repeatWeekly: every( 12, 'week' ),
+		repeatMonthly: every( 12, 'month' ),
+		repeatYear: every( 12, 'year' ),
 		occurrences: range( 20 ),
 
 		/* GoodMeet only. Values are exactly what the server stores. */

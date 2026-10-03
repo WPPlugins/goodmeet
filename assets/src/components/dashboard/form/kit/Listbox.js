@@ -43,9 +43,14 @@ const { __ } = wp.i18n;
  * all when its labels are too long to sit in a segmented control, and at that
  * width a system menu is exactly the wrong answer.
  *
+ * Three is the same case. At three a list that reached here was still drawn
+ * as a native select, so a row like Send updates ("All guests", "Guests
+ * outside your organization", "Don't send") opened a system menu, full field
+ * width, beside segmented siblings and the kit's own dropdowns.
+ *
  * Above the second number a filter earns its place in the panel as well.
  */
-export const LONG_LIST = 3;
+export const LONG_LIST = 2;
 const FILTER_AT = 12;
 
 export default function Listbox( { id, name, value, onChange, options = [], disabled = false, width = 0, ariaLabel } ) {

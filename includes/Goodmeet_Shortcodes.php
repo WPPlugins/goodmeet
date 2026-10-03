@@ -65,12 +65,34 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 
 				ob_start();
 
+				$atts['id']   = absint( $atts['id'] );
+				$meeting_post = $atts['id'] ? get_post( $atts['id'] ) : null;
+
+				// Only a meeting the viewer could open as a page can be embedded.
+				if ( ! $meeting_post || 'goodmeet_meeting' !== $meeting_post->post_type || ( 'publish' !== $meeting_post->post_status && ! current_user_can( 'edit_post', $meeting_post->ID ) ) ) {
+					?>
+					<h1> <?php echo esc_html__( 'Please use correct shortcode', 'goodmeet' ); ?></h1>
+					<?php
+					return ob_get_clean();
+				}
+
+				// The same access gate as the meeting page, so an embed cannot bypass it.
+				$goodmeet_visibility_check = goodmeet_meeting_access( $meeting_post->ID, get_current_user_id() );
+
+				if ( empty( $goodmeet_visibility_check['allowed'] ) ) {
+					$this->render_access_denied( $meeting_post, $goodmeet_visibility_check );
+					return ob_get_clean();
+				}
+
 				$serialize_options = get_post_meta( $atts['id'], 'goodmeet__meeting_settings', true );
 				$options           = maybe_unserialize( $serialize_options );
 
-				$user_id           = get_current_user_id();
-				$current_user_data = get_userdata( $user_id );
-				$current_user_name = $current_user_data ? $current_user_data->display_name : '';
+				// Show the meeting's host (its author), not whoever is viewing the
+				// page. The viewer is often a logged-out visitor, which left this
+				// blank, or another logged-in user, which showed the wrong name.
+				$host_user_id      = (int) get_post_field( 'post_author', $atts['id'] );
+				$host_user_data    = $host_user_id ? get_userdata( $host_user_id ) : false;
+				$current_user_name = $host_user_data ? $host_user_data->display_name : '';
 
 				$meeting_status       = get_post_meta( $atts['id'], 'goodmeet_meeting_status', true );
 				$meeting_start_status = get_post_meta( $atts['id'], 'goodmeet_meeting_start_status', true );
@@ -153,11 +175,13 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				$recurrence_info = $recurrence['recurrence_info'];
 
 				if ( ! empty( $options['enable_recurring_meeting'] ) && ! empty( $recurrence_data ) && ! empty( $recurrence_data['next_occurrence'] ) ) {
-					$datetime = new \DateTime( $recurrence_data['next_occurrence'] );
+					$occurrence = goodmeet_resolve_recurring_occurrence( $recurrence_data, (int) $meeting_duration );
+					$datetime   = new \DateTime( $occurrence['occurrence'] );
 					// Get the timestamp with correct timezone handling.
 					$start_time        = $datetime->format( 'Y-m-d\TH:i:s.v\Z' );
-					$next_meeting_time = $recurrence_data['next_occurrence'];
+					$next_meeting_time = $occurrence['occurrence'];
 					$gmt_offset_val    = $recurrence_data['recurring_gmt_offset_val'];
+					$is_schedule       = $occurrence['is_schedule'];
 				} else {
 					$start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $options['startDateTime'] ) + $gmt_offset_val );
 
@@ -178,6 +202,15 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 				 * @param string $login_status   Resolved login-status cookie value.
 				 */
 				$attendee_login = apply_filters( 'goodmeet_meeting_attendee_login_status', false, $login_status );
+
+				// Past its scheduled time: no join link, as on the meeting page.
+				$time_over = 'end' !== $meeting_status && goodmeet_meeting_time_is_over(
+					array(
+						'is_schedule'       => $is_schedule,
+						'next_meeting_time' => $next_meeting_time,
+					),
+					(int) $meeting_duration
+				);
 
 				?>
 					<div class="goodmeet-wrapper" data-goodmeet-starttime="<?php echo esc_attr( $next_meeting_time ); ?>" data-goodmeet_timezone="<?php echo esc_attr( $time_zone ); ?>" data-goodmeet-title="<?php echo esc_attr( $meeting_title ); ?>" data-goodmeet-permalilk="<?php echo esc_url( get_permalink( $po_meeting_id ) ); ?>" data-goodmeet-enable-user-zone="<?php echo esc_attr( $enable_user_zone ); ?>">
@@ -234,19 +267,15 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 						<div class="goodmeet-col-12" style="float: none;">
 							<?php if ( 'end' !== $meeting_status ) { ?>
 								<?php if ( ( $should_register && $attendee_login ) || current_user_can( 'manage_options' ) || ! $should_register ) { ?>
-									<?php
-									if ( ! empty( $meeting_description ) ) {
-										?>
-											<div class="meeting-details">
-												<?php echo wp_kses_post( $meeting_description ); ?>
-											</div>
-										<?php
-									}
-									?>
-
-								<div class="goodmeet-google-meet-st-join-links">
-									<a class="goodmeet-google-meet-button goodmeet-google-meet-join" target="_blank" href="<?php echo esc_url( $join_link ); ?>" title="JOIN NOW"><?php esc_html_e( 'JOIN NOW', 'goodmeet' ); ?></a>
-								</div>
+									<?php if ( $time_over ) { ?>
+										<div class="meeting-not-started">
+											<?php esc_html_e( 'This meeting has ended. Its scheduled time has passed.', 'goodmeet' ); ?>
+										</div>
+									<?php } else { ?>
+										<div class="goodmeet-google-meet-st-join-links">
+											<a class="goodmeet-google-meet-button goodmeet-google-meet-join" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( $join_link ); ?>" title="<?php esc_attr_e( 'JOIN NOW', 'goodmeet' ); ?>"><?php esc_html_e( 'JOIN NOW', 'goodmeet' ); ?></a>
+										</div>
+									<?php } ?>
 
 									<?php
 								} else {
@@ -307,7 +336,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 											<dd class="goodmeet-duration">
 												<?php
 												if ( 60 <= $meeting_duration ) {
-													$hours   = floor( $meeting_duration / 60 );
+													$hours   = (int) floor( $meeting_duration / 60 );
 													$minutes = $meeting_duration % 60;
 
 													// Get the correct translation for "hour" or "hours".
@@ -343,10 +372,17 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 
 								<div class="goodmeet-buy-btn-wpapper">
 									<?php
-									if ( ! empty( $product_id ) && 'yes' === $meeting_as_product && ! current_user_can( 'manage_options' ) ) {
+									/** This filter is documented in includes/goodmeet-theme-functions.php */
+									$has_ticket = ! empty( $product_id ) && apply_filters( 'goodmeet_viewer_has_ticket', false, (int) $product_id, (int) $po_meeting_id );
+
+									if ( $has_ticket && 'yes' === $meeting_as_product && ! current_user_can( 'manage_options' ) ) {
+										?>
+										<p class="goodmeet-has-ticket"><?php esc_html_e( 'You have a ticket for this meeting.', 'goodmeet' ); ?></p>
+										<?php
+									} elseif ( ! empty( $product_id ) && 'yes' === $meeting_as_product && ! current_user_can( 'manage_options' ) ) {
 										$product_link = get_permalink( $product_id );
 										?>
-										<a href="<?php echo esc_url( $product_link ); ?>" class="goodmeet-buy-button" target="__blank"> <?php esc_attr_e( 'Buy Now !', 'goodmeet' ); ?></a>
+										<a href="<?php echo esc_url( $product_link ); ?>" class="goodmeet-buy-button" target="__blank"><?php esc_html_e( 'Buy now', 'goodmeet' ); ?></a>
 									
 									<?php } ?>
 								</div>
@@ -369,6 +405,7 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 							do_action( 'goodmeet_render_meeting_calendar_widget', $is_schedule, $next_meeting_time, $options, $po_meeting_id );
 						}
 						?>
+					</div>
 				<?php
 			} else {
 				?>
@@ -377,6 +414,32 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 			}
 
 			return ob_get_clean();
+		}
+
+		/**
+		 * Print the meeting page's access-denied message for an embed.
+		 *
+		 * The partial and its filters read the current post, so the meeting is
+		 * made current while it renders. Its login link then returns to the
+		 * meeting page, which applies the same gate.
+		 *
+		 * @param \WP_Post $meeting_post              Meeting post.
+		 * @param array    $goodmeet_visibility_check { allowed, reason }, read by the partial.
+		 * @return void
+		 */
+		private function render_access_denied( $meeting_post, $goodmeet_visibility_check ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- read by the included partial.
+			global $post;
+
+			$previous_post = $post;
+			$post          = $meeting_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored below.
+			setup_postdata( $post );
+
+			include GOODMEET_INCLUDES . '/Templates/goodmeet-access-denied.php';
+
+			$post = $previous_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring.
+			if ( $post instanceof \WP_Post ) {
+				setup_postdata( $post );
+			}
 		}
 
 		/**

@@ -235,7 +235,8 @@ const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice
 					<span className="gmt-cred__titlerow">
 						<h2 className="gmt-cred__title">{ title }</h2>
 
-						{ requirement && (
+						{ /* Once connected, the requirement is met; the Connected badge says so. */ }
+						{ requirement && ! connected && (
 							<span className={ `gmt-cred__req${ optional ? ' is-optional' : '' }` }>
 								{ optional ? langString( 'conn_optional' ) : langString( 'conn_required' ) }
 							</span>
@@ -248,7 +249,7 @@ const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice
 						  * neither costs a word at rest.
 						  */ }
 
-						{ requirementHint && <MhHint text={ requirementHint } /> }
+						{ requirementHint && ! connected && <MhHint text={ requirementHint } /> }
 					</span>
 
 					{ /*

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Select as HouseSelect } from '../../dashboard/form/kit/controls';
 import { langString } from '../../../Helpers';
+import minuteOptions from './minuteOptions';
 
 /*
  * How long a meeting runs, as two dropdowns.
@@ -45,7 +46,7 @@ const MhDurationSelect = ( { label, description, hours, minutes, onChangeHours, 
 						onChange={ ( name, next ) => onChangeMinutes( next ) }
 						width={ 84 }
 						ariaLabel={ langString( 'minutes' ) }
-						options={ [ 0, 15, 30, 40 ].map( ( minute ) => ( { value: minute, label: String( minute ) } ) ) }
+						options={ minuteOptions( minutes ) }
 					/>
 
 					<span className="select-right-label">{ minuteLabel }</span>

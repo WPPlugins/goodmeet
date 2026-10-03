@@ -33,7 +33,9 @@
   display: flex;
   width: 100%;
 
-  label {
+  /* Field labels only: a segmented control's tiles are labels too, and this
+     width and margin made them uneven and left a gap at the end of the track. */
+  label:not(.gmt-opt) {
     width: 30% !important;
     text-align: left;
     font-size: 16px;

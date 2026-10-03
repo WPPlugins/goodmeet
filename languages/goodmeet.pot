@@ -279,7 +279,7 @@ msgstr ""
 
 #: includes/Goodmeet_Shortcodes.php:312
 #: includes/Templates/sidebars/goodmeet-google-meet-sidebar.php:130
-msgid "Buy Now !"
+msgid "Buy now"
 msgstr ""
 
 #: includes/Goodmeet_Shortcodes.php:339

@@ -54,15 +54,15 @@ const MhHint = ( { text } ) => {
 				onClick={ ( e ) => e.preventDefault() }
 			>
 				{ /*
-				  * Solid, not outlined. A 15px ring drawn in a 1.5px stroke is
-				  * the first thing to disappear on a normal screen, and this
-				  * mark had already been missed once for being too quiet.
+				  * A crisp ring with a solid stem and dot: the glyph stays
+				  * legible at 16px while the ring keeps it light enough that a
+				  * row of them never reads as a row of warnings.
 				  */ }
-				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-					<circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.16" />
-					<circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.3" opacity="0.55" />
-					<path d="M8 7.3v3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-					<circle cx="8" cy="4.9" r="0.95" fill="currentColor" />
+				<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+					<circle className="gmt-hint__disc" cx="8" cy="8" r="6.75" fill="currentColor" />
+					<circle cx="8" cy="8" r="6.75" stroke="currentColor" strokeWidth="1.5" />
+					<path d="M8 7.25v3.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+					<circle cx="8" cy="5" r="0.95" fill="currentColor" />
 				</svg>
 			</button>
 
@@ -78,7 +78,8 @@ const MhHint = ( { text } ) => {
 			<Tooltip
 				id={ id }
 				place="top"
-				offset={ 9 }
+				offset={ 10 }
+				opacity={ 1 }
 				delayShow={ 140 }
 				delayHide={ 80 }
 				className="gmt-hint__tip"

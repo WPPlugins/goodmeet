@@ -1,0 +1,165 @@
+/**
+ * GoodMeet meeting page design: Paper.
+ */
+.gm-theme-paper {
+	--gm-accent: #085df2;
+	--gm-ink: #0b1220;
+	--gm-muted: #5b6475;
+	--gm-line: #dce4f2;
+	--gm-soft: #f3f7ff;
+	padding: 44px 24px 56px;
+	background: linear-gradient(180deg, color-mix(in srgb, var(--gm-accent) 9%, #fff) 0, #f7f9fd 340px, #f7f9fd 100%);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	container-type: inline-size;
+}
+
+.gm-theme-paper .gm-paper-grid {
+	display: grid;
+	grid-template-columns: 320px minmax(0, 1fr);
+	gap: 44px;
+	align-items: start;
+	max-width: 1020px;
+	margin: 0 auto;
+}
+
+.gm-theme-paper.gm-no-sidebar .gm-paper-grid {
+	grid-template-columns: minmax(0, 1fr);
+	max-width: 720px;
+}
+
+.gm-theme-paper .gm-paper-side {
+	position: sticky;
+	top: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.gm-theme-paper .gm-paper-side .gm-thumb {
+	box-shadow: 0 24px 40px -24px color-mix(in srgb, var(--gm-accent) 60%, transparent);
+}
+
+.gm-theme-paper .gm-paper-side .gm-details {
+	grid-template-columns: 1fr;
+}
+
+.gm-theme-paper .gm-paper-side .gm-details dt {
+	padding-bottom: 0;
+	font-size: 12.5px;
+}
+
+.gm-theme-paper .gm-paper-side .gm-details dd {
+	padding-top: 2px;
+	border-top: 0;
+	text-align: left;
+}
+
+.gm-theme-paper .gm-paper-main {
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
+	min-width: 0;
+}
+
+.gm-theme-paper .gm-title {
+	font-size: clamp(30px, 5.2cqi, 48px);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+	line-height: 1.05;
+}
+
+.gm-theme-paper .gm-chip {
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--gm-line);
+}
+
+.gm-theme-paper .gm-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.gm-theme-paper .gm-meta-row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.gm-theme-paper .gm-meta-row b {
+	display: block;
+	font-size: 15.5px;
+}
+
+.gm-theme-paper .gm-meta-row .gm-muted {
+	display: block;
+	font-size: 13.5px;
+}
+
+.gm-theme-paper .gm-datetile {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	width: 52px;
+	overflow: hidden;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--gm-line);
+	text-align: center;
+}
+
+.gm-theme-paper .gm-datetile-m {
+	padding: 3px 0;
+	background: var(--gm-accent);
+	color: var(--gm-accent-ink);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.gm-theme-paper .gm-datetile-d {
+	padding: 4px 0 6px;
+	font-size: 19px;
+	font-weight: 800;
+}
+
+.gm-theme-paper .gm-iconbox {
+	display: grid;
+	flex: none;
+	width: 52px;
+	height: 52px;
+	place-items: center;
+	border-radius: 12px;
+	background: var(--gm-accent-soft);
+	color: var(--gm-accent);
+}
+
+.gm-theme-paper .gm-iconbox .gm-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.gm-theme-paper .gm-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 20px;
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--gm-line), 0 18px 36px -24px rgba(11, 18, 32, 0.25);
+}
+
+@container (max-width: 760px) {
+	.gm-theme-paper .gm-paper-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+
+	.gm-theme-paper .gm-paper-side {
+		position: static;
+	}
+
+	.gm-theme-paper .gm-num {
+		font-size: 24px;
+	}
+}

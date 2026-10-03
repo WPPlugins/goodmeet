@@ -70,6 +70,7 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 			}
 
 			new Goodmeet_Assets();
+			new Classroom\Goodmeet_Classroom();
 
 			if ( is_admin() ) {
 				new Goodmeet_Admin();
@@ -80,6 +81,7 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 			}
 
 			new Goodmeet_Post_Types();
+			new Goodmeet_Meeting_Themes();
 			new Goodmeet_API();
 			new Goodmeet_Shortcodes();
 			new Goodmeet_Gutenberg();

@@ -4,6 +4,7 @@ import DashboardApp from './App/DashboardApp';
 import SettingsApp from './App/SettingsApp';
 import FrontendMeetingsApp from './App/FrontendMeetingsApp';
 import IntegrationApp from './App/IntegrationApp';
+import ClassroomApp from './App/ClassroomApp';
 import { GoodmeetAdminProvider } from './App/GoodmeetAdminContext';
 import GetProModal from './components/common/GetProModal';
 
@@ -25,6 +26,7 @@ document.addEventListener(
 		const rootFrontendMeetings      = document.getElementById('goodmeet_frontend_meetings');
 		const rootElementIntegrations   = document.getElementById('goodmeet_integrations');
 		const rootFrontendMeeting       = document.getElementById('goodmeet_frontend_meeting');
+		const rootClassroom             = document.getElementById('goodmeet_classroom');
 
 		if(rootElementDashboard ) {
 			const dashboardRoot = createRoot(rootElementDashboard);
@@ -66,6 +68,13 @@ document.addEventListener(
 			}
 		}
 
+		// Frontend Meetings was briefly Settings → Frontend form. The server never
+		// sees the hash, so old links are sent to its own screen from here.
+		if (rootElementSettings && /^#\/frontend-form(\/|$)/.test(window.location.hash)) {
+			window.location.replace('admin.php?page=goodmeet-frontend-meetings');
+			return;
+		}
+
 		if (rootElementSettings) {
 			const settingsRoot = createRoot(rootElementSettings);
 			settingsRoot.render(<HashRouter><SettingsApp /></HashRouter>);
@@ -80,6 +89,17 @@ document.addEventListener(
 				<HashRouter>
 					<GoodmeetAdminProvider>
 						<FrontendMeetingsApp />
+					</GoodmeetAdminProvider>
+				</HashRouter>
+			);
+		}
+
+		if (rootClassroom) {
+			createRoot(rootClassroom).render(
+				<HashRouter>
+					<GoodmeetAdminProvider>
+						<ClassroomApp view={ rootClassroom.dataset.view || '' } createUrl={ rootClassroom.dataset.createUrl || '' } />
+						<GetProModal />
 					</GoodmeetAdminProvider>
 				</HashRouter>
 			);

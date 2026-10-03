@@ -14,7 +14,8 @@ function SettingsApp() {
     <>
      <GoodmeetAdminProvider>
         <Routes>
-          <Route path="/" element={<GoogleMeetSettings />} />
+          { /* One screen; the section is the rest of the hash, e.g. #/meetings. */ }
+          <Route path="/*" element={<GoogleMeetSettings />} />
         </Routes>
         <GetProModal />
       </GoodmeetAdminProvider>

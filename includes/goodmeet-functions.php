@@ -31,7 +31,9 @@ if ( ! function_exists( 'goodmeet_delete_meeting' ) ) {
 
 if ( ! function_exists( 'goodmeet_meetings' ) ) {
 	/**
-	 * Fetch jitsi all meetings
+	 * Fetch the meetings the current user manages, with their full settings.
+	 *
+	 * For management screens only. Public lists use goodmeet_public_meetings().
 	 *
 	 * @return array
 	 *
@@ -41,9 +43,15 @@ if ( ! function_exists( 'goodmeet_meetings' ) ) {
 
 		$user_id = get_current_user_id();
 
+		// A visitor manages no meetings. WP_Query ignores author 0, which used
+		// to hand every meeting's settings to logged-out callers.
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+
 		$args = array(
 			'post_type'      => 'goodmeet_meeting',
-			'post_status'    => 'published',
+			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 		);
 
@@ -58,9 +66,16 @@ if ( ! function_exists( 'goodmeet_meetings' ) ) {
 		$meetings = array();
 
 		foreach ( $results as $result ) {
-			$meeting         = array();
-			$settings        = get_post_meta( $result->ID, 'goodmeet__meeting_settings', true );
-			$settings        = maybe_unserialize( $settings );
+			$meeting  = array();
+			$settings = get_post_meta( $result->ID, 'goodmeet__meeting_settings', true );
+			$settings = maybe_unserialize( $settings );
+			$settings = is_array( $settings ) ? $settings : array();
+
+			// The password guards the join link; only people who can edit the meeting see it.
+			if ( ! current_user_can( 'edit_post', $result->ID ) ) {
+				unset( $settings['password'] );
+			}
+
 			$settings['url'] = get_permalink( $result->ID );
 
 			$meeting['id']       = $result->ID;
@@ -184,7 +199,7 @@ if ( ! function_exists( 'goodmeet_insert_meeting' ) ) {
 
 		$meeting_id = wp_insert_post( $new_meeting );
 
-		$thumbnail_id = $un_meeting_settings['image_id'];
+		$thumbnail_id = isset( $un_meeting_settings['image_id'] ) ? $un_meeting_settings['image_id'] : '';
 
 		// Set post thumbnail.
 		if ( ! empty( $thumbnail_id ) ) {
@@ -260,7 +275,19 @@ if ( ! function_exists( 'goodmeet_get_gmt_offset' ) ) {
 	 * @return array An array containing the GMT offset string and its value.
 	 */
 	function goodmeet_get_gmt_offset( $timezone ) {
-		$dtz               = new DateTimeZone( $timezone );
+		// Fall back to the site timezone, then UTC, so an empty or invalid
+		// timezone (for example a vendor who never picked one) cannot throw
+		// a fatal DateInvalidTimeZoneException.
+		if ( ! is_string( $timezone ) || '' === trim( $timezone ) || ! in_array( $timezone, timezone_identifiers_list(), true ) ) {
+			$timezone = wp_timezone_string();
+		}
+
+		try {
+			$dtz = new DateTimeZone( $timezone );
+		} catch ( Exception $e ) {
+			$dtz = new DateTimeZone( 'UTC' );
+		}
+
 		$offset_in_seconds = $dtz->getOffset( new DateTime() );
 		$hours             = floor( abs( $offset_in_seconds ) / 3600 );
 		$minutes           = floor( ( abs( $offset_in_seconds ) % 3600 ) / 60 );
@@ -425,6 +452,99 @@ if ( ! function_exists( 'goodmeet_check_meeting_visibility' ) ) {
 					'reason'  => 'public',
 				);
 		}
+	}
+}
+
+if ( ! function_exists( 'goodmeet_meeting_access' ) ) {
+	/**
+	 * Whether a viewer may see a meeting, by the same rule as its page.
+	 *
+	 * Runs goodmeet_check_meeting_visibility() through the
+	 * goodmeet_meeting_visibility filter, as goodmeet-single-meeting.php does,
+	 * so add-on rules (course students, class rosters) apply everywhere.
+	 *
+	 * @param int $post_id Meeting post ID.
+	 * @param int $user_id Viewer user ID (0 = guest).
+	 * @return array { allowed: bool, reason: string }
+	 */
+	function goodmeet_meeting_access( $post_id, $user_id = 0 ) {
+		$post_id = (int) $post_id;
+		$user_id = (int) $user_id;
+
+		$check = goodmeet_check_meeting_visibility( $post_id, $user_id );
+
+		/** This filter is documented in includes/Frontend/goodmeet-single-meeting.php */
+		$check = apply_filters( 'goodmeet_meeting_visibility', $check, $post_id, $user_id );
+
+		if ( ! is_array( $check ) || ! isset( $check['allowed'] ) ) {
+			return array(
+				'allowed' => false,
+				'reason'  => 'denied',
+			);
+		}
+
+		return $check;
+	}
+}
+
+if ( ! function_exists( 'goodmeet_public_meetings' ) ) {
+	/**
+	 * Published meetings the current viewer may see, for the public meeting list.
+	 *
+	 * Carries only what the list shows. Never settings, passwords, co-hosts
+	 * or attendees.
+	 *
+	 * @return array
+	 */
+	function goodmeet_public_meetings() {
+		$user_id = get_current_user_id();
+
+		$wp_query = new \WP_Query(
+			array(
+				'post_type'      => 'goodmeet_meeting',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+			)
+		);
+
+		$meetings = array();
+
+		foreach ( $wp_query->posts as $result ) {
+			$access = goodmeet_meeting_access( $result->ID, $user_id );
+
+			if ( empty( $access['allowed'] ) ) {
+				continue;
+			}
+
+			$settings  = goodmeet_get_meeting_settings_array( $result->ID );
+			$start     = isset( $settings['startDateTime'] ) ? (string) $settings['startDateTime'] : '';
+			$timezone  = ! empty( $settings['meeting_timezone'] ) ? (string) $settings['meeting_timezone'] : wp_timezone_string();
+			$permalink = get_permalink( $result->ID );
+			$thumbnail = get_the_post_thumbnail_url( $result->ID, 'medium' );
+
+			$meetings[] = array(
+				'id'        => $result->ID,
+				'title'     => $result->post_title,
+				'date'      => $result->post_date,
+				'permalink' => $permalink,
+				'start'     => $start,
+				'timezone'  => $timezone,
+				'duration'  => (int) get_post_meta( $result->ID, 'goodmeet_google_meeting_duration', true ),
+				'thumbnail' => $thumbnail ? $thumbnail : '',
+				'status'    => 'end' === get_post_meta( $result->ID, 'goodmeet_meeting_status', true ) ? 'ended' : '',
+				// The list app reads settings.startDateTime and settings.url.
+				'settings'  => array(
+					'startDateTime'    => $start,
+					'meeting_timezone' => $timezone,
+					'url'              => $permalink,
+				),
+			);
+		}
+
+		wp_reset_postdata();
+
+		return $meetings;
 	}
 }
 
@@ -596,3 +716,5 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 		);
 	}
 }
+
+require_once __DIR__ . '/goodmeet-theme-functions.php';

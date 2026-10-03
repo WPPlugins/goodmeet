@@ -21,6 +21,14 @@ import { langString } from '../../../../Helpers';
  */
 
 const MATCHERS = [
+	/*
+	 * No working authorization at all, such as Google's "Your app is not
+	 * authorized". Fixed by connecting the account in Settings.
+	 */
+	{
+		test: /app is not authori[sz]ed|authorize from|unauthenticated|unauthorized_client|invalid_grant|invalid_client|invalid authentication credentials|login required/,
+		key: 'auth',
+	},
 	{
 		test: /invalid access token|access token is expired|token has expired|expired access token/,
 		key: 'token',
@@ -67,6 +75,12 @@ export default function apiError( raw, platform = {}, mode = 'create' ) {
 	const { sprintf } = wp.i18n;
 
 	const copy = {
+		auth: {
+			title: sprintf( langString( 'err_auth_title' ), name ),
+			body: langString( 'err_auth_body' ),
+			linked: true,
+			connect: true,
+		},
 		token: {
 			title: sprintf( langString( 'err_token_title' ), name ),
 			body: langString( 'err_token_body' ),
@@ -98,12 +112,13 @@ export default function apiError( raw, platform = {}, mode = 'create' ) {
 		title: copy.title,
 		body: copy.body,
 		action: copy.linked && platform.settingsUrl
-			? { label: sprintf( langString( 'err_reconnect' ), name ), href: platform.settingsUrl }
+			? { label: sprintf( langString( copy.connect ? 'err_connect' : 'err_reconnect' ), name ), href: platform.settingsUrl }
 			: null,
 		/*
-		 * Only shown when it adds something. Repeating a sentence we have just
-		 * translated into plain words, underneath those words, is noise.
+		 * The platform's own sentence, always. The generic pair says only that
+		 * something was refused; without this line the real reason ("Your app
+		 * is not authorized", a bad date, a quota) was hidden from the reader.
 		 */
-		detail: found ? String( raw || '' ) : '',
+		detail: String( raw || '' ),
 	};
 }

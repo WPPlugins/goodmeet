@@ -34,18 +34,22 @@ import { HINT, LABEL, ROW, ROW_CONTROL, ROW_CONTROL_WIDE, ROW_LABEL, ROW_MID, RO
  *                                  rather than one - a segmented control, a set
  *                                  of radios. The label becomes a named span
  *                                  and the control points at `${id}-label`.
+ * @param {boolean}  [props.top]    True when the control column is a stack (a
+ *                                  select with a button and a note under it):
+ *                                  the label lines up with the first control
+ *                                  instead of floating at the stack's middle.
  * @param {Function|Node} props.children Called with the generated id when it is
  *                                  a function, so the control can adopt it.
  */
-export default function FormRow( { label, hint, required = false, error = '', badge = null, className = '', wide = false, group = false, children } ) {
+export default function FormRow( { label, hint, required = false, error = '', badge = null, className = '', wide = false, stack = false, group = false, top = false, children } ) {
 	const id = useId();
 
 	const Tag = group ? 'span' : 'label';
 	const tagProps = group ? { id: `${ id }-label` } : { htmlFor: id };
 
 	return (
-		<div className={ `${ ROW } ${ wide ? ROW_TOP : ROW_MID } ${ className }`.trim() }>
-			<div className={ ROW_LABEL }>
+		<div className={ `${ ROW } ${ stack ? 'gmt-flex-col gmt-items-stretch !gmt-gap-3' : ( wide || top ? ROW_TOP : ROW_MID ) } ${ className }`.trim() }>
+			<div className={ stack ? `${ ROW_LABEL } !gmt-w-auto` : `${ ROW_LABEL }${ top ? ' gmt-pt-3 max-[600px]:gmt-pt-0' : '' }` }>
 				{ /*
 				  * The badge sits beside the label rather than out by the
 				  * control, so "New" and "Pro" read as qualifying the thing they
@@ -102,7 +106,7 @@ export default function FormRow( { label, hint, required = false, error = '', ba
 				) }
 			</div>
 
-			<div className={ wide ? ROW_CONTROL_WIDE : ROW_CONTROL }>
+			<div className={ wide || stack ? ROW_CONTROL_WIDE : ROW_CONTROL }>
 				{ 'function' === typeof children ? children( id ) : children }
 			</div>
 		</div>

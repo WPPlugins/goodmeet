@@ -208,6 +208,24 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 				)
 			);
 
+			// Meeting page design and style settings.
+			register_rest_route(
+				$this->namespace,
+				'/' . $this->rest_base . '/appearance',
+				array(
+					array(
+						'methods'             => WP_REST_Server::READABLE,
+						'callback'            => array( $this, 'get_appearance_settings' ),
+						'permission_callback' => array( $this, 'check_permissions' ),
+					),
+					array(
+						'methods'             => WP_REST_Server::EDITABLE,
+						'callback'            => array( $this, 'save_appearance_settings' ),
+						'permission_callback' => array( $this, 'check_permissions' ),
+					),
+				)
+			);
+
 			// Access control routes.
 			register_rest_route(
 				$this->namespace,
@@ -636,6 +654,7 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 
 			$choices         = array();
 			$selected_exists = false;
+			$menu_ids        = $this->nav_menu_ids_by_page();
 
 			foreach ( $pages as $page ) {
 				$choices[] = array(
@@ -644,6 +663,8 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 					'url'           => get_permalink( $page->ID ),
 					'has_shortcode' => $this->has_frontend_shortcode( $page->post_content ),
 					'status'        => $page->post_status,
+					// So the wizard does not offer to add a page to a menu it is already in.
+					'menu_ids'      => isset( $menu_ids[ $page->ID ] ) ? $menu_ids[ $page->ID ] : array(),
 				);
 
 				if ( $page->ID === $selected_id ) {
@@ -748,6 +769,32 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 			}
 
 			return $choices;
+		}
+
+		/**
+		 * Every page linked from a classic menu, with the ids of those menus.
+		 *
+		 * @return array<int, int[]> Menu ids keyed by page ID.
+		 */
+		private function nav_menu_ids_by_page() {
+			$found = array();
+			$menus = wp_get_nav_menus();
+
+			if ( is_wp_error( $menus ) || empty( $menus ) ) {
+				return $found;
+			}
+
+			foreach ( $menus as $menu ) {
+				$items = wp_get_nav_menu_items( $menu->term_id );
+
+				foreach ( (array) $items as $item ) {
+					if ( 'page' === $item->object ) {
+						$found[ absint( $item->object_id ) ][] = (int) $menu->term_id;
+					}
+				}
+			}
+
+			return array_map( 'array_values', array_map( 'array_unique', $found ) );
 		}
 
 		/**
@@ -892,6 +939,73 @@ if ( ! class_exists( 'Goodmeet_Settings' ) ) {
 			);
 
 			return rest_ensure_response( $response );
+		}
+
+		/**
+		 * Meeting page designs, style controls and saved settings.
+		 *
+		 * @return \WP_REST_Response
+		 */
+		public function get_appearance_settings() {
+			return rest_ensure_response( $this->appearance_payload() );
+		}
+
+		/**
+		 * Save the meeting page design and style settings.
+		 *
+		 * @param \WP_REST_Request $request Request object.
+		 * @return \WP_REST_Response|WP_Error
+		 */
+		public function save_appearance_settings( $request ) {
+			$settings = $request->get_param( 'settings' );
+
+			if ( ! is_array( $settings ) ) {
+				return new WP_Error(
+					'invalid_settings',
+					__( 'Settings must be an array.', 'goodmeet' ),
+					array( 'status' => 400 )
+				);
+			}
+
+			update_option( \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::OPTION, \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::sanitize( $settings ) );
+
+			return rest_ensure_response( $this->appearance_payload() );
+		}
+
+		/**
+		 * Shape the appearance data the settings screen reads.
+		 *
+		 * @return array
+		 */
+		private function appearance_payload() {
+			$themes = array();
+
+			foreach ( \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::get_themes() as $slug => $theme ) {
+				$themes[] = array(
+					'slug'        => $slug,
+					'label'       => $theme['label'],
+					'description' => $theme['description'],
+					'preview'     => $theme['preview'] ? esc_url_raw( $theme['preview'] ) : '',
+					'accent'      => $theme['accent'],
+					'supports'    => (object) $theme['supports'],
+				);
+			}
+
+			$latest = get_posts(
+				array(
+					'post_type'      => 'goodmeet_meeting',
+					'post_status'    => 'publish',
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+				)
+			);
+
+			return array(
+				'settings'    => \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::get_settings(),
+				'themes'      => $themes,
+				'controls'    => \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::get_controls(),
+				'preview_url' => $latest ? get_permalink( $latest[0] ) : '',
+			);
 		}
 
 		/**

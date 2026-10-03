@@ -49,6 +49,30 @@ if ( ! class_exists( 'Goodmeet_Admin' ) ) {
 			$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
 
 			if ( ! empty( $code ) ) {
+				/*
+				 * Asking Google again for Classroom access on a site that is
+				 * already connected. The branch below skips an already-permitted
+				 * site, so this one runs first, and only for a state this site
+				 * issued itself.
+				 */
+				if ( 'google-meet' === $platform && Classroom\Goodmeet_Classroom::is_consent_state( $state ) ) {
+					$google_meet->save_token( $code );
+					wp_safe_redirect( admin_url( 'admin.php?page=goodmeet-classroom' ) );
+					exit;
+				}
+
+				/*
+				 * Connecting, or switching accounts, from this site's own link.
+				 * The branch below only saves on a site that is not connected
+				 * yet, so on a connected site the new account's code was dropped
+				 * and "Use a different account" kept the old one.
+				 */
+				if ( 'google-meet' === $platform && Googlemeet\Goodmeet_Meet::is_connect_state( $state ) ) {
+					$google_meet->save_token( $code, null, true );
+					wp_safe_redirect( admin_url( 'admin.php?page=goodmeet-settings' ) );
+					exit;
+				}
+
 				if ( 'google-meet' === $platform ) {
 					// Handle Google Meet integration.
 					if ( ! $google_meet->is_app_permitted() ) {

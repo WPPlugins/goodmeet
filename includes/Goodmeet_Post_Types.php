@@ -88,7 +88,8 @@ if ( ! class_exists( 'Goodmeet_Post_Types' ) ) {
 		 */
 		public function goodmeet_meeting_template( $single ) {
 			global $post;
-			if ( 'goodmeet_meeting' === $post->post_type ) {
+			// Some single requests (a 404 that still loads the single template, feeds) have no post.
+			if ( $post instanceof \WP_Post && 'goodmeet_meeting' === $post->post_type ) {
 
 				if ( ! locate_template( 'goodmeet-single-meeting.php' ) && file_exists( GOODMEET_FRONTEND . '/goodmeet-single-meeting.php' ) ) {
 					return GOODMEET_FRONTEND . '/goodmeet-single-meeting.php';

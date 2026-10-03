@@ -25,3 +25,13 @@
     padding-left: 0;
     padding-right: 0;
 }
+
+/*
+ * The same empty state inside Settings → Frontend form, where the settings
+ * page already supplies the column and the gutter.
+ */
+.gmt-settings-section .gmt-am {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+}

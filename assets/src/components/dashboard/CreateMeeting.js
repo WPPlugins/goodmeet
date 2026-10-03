@@ -57,7 +57,7 @@ function CreateMeeting() {
 
 	const platformInfo = {
 		label: langString( 'google_meet' ),
-		settingsUrl: 'admin.php?page=goodmeet-settings',
+		settingsUrl: 'admin.php?page=goodmeet-settings#/connect',
 	};
 
 	/*

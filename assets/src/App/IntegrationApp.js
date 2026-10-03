@@ -10,6 +10,9 @@ import { langString } from '../Helpers';
 import PageHeader from '../components/common/PageHeader';
 import LockIcon from '../components/common/LockIcon';
 import RequestIntegrationCard from '../components/settings/RequestIntegrationCard';
+import { ClassroomMark } from '../components/classroom/ui';
+
+const { __ } = wp.i18n;
 
 const config = ( typeof window !== 'undefined' && window.goodmeetMeetingsData ) || {};
 
@@ -95,6 +98,14 @@ const GROUPS = [
 			{ key: 'tutor_lms', title: 'tutor_lms', description: 'tutor_lms_msg', pro: true, host: 'tutor_lms', hostName: 'Tutor LMS', icon: SettingIcons.tutor_lms },
 			{ key: 'academy_lms', title: 'academy_lms', description: 'academy_lms_msg', pro: true, host: 'academy_lms', hostName: 'Academy LMS', icon: SettingIcons.academy },
 			{ key: 'learnpress_lms', title: 'learnpress', description: 'learnpress_msg', pro: true, host: 'learnpress_lms', hostName: 'LearnPress', icon: <i className="dashicons-before dashicons-welcome-learn-more"></i> },
+			{ key: 'lifterlms_lms', title: 'lifterlms', description: 'lifterlms_msg', pro: true, host: 'lifterlms_lms', hostName: 'LifterLMS', icon: SettingIcons.lifterlms },
+			/*
+			 * Not a stored integration flag. Classroom has its own switch and its
+			 * own free route, so `own: 'classroom'` keeps it out of the generic
+			 * integration save below. Free: posting meetings to a class is in
+			 * GoodMeet itself; GoodMeet Pro only adds to it.
+			 */
+			{ key: 'google_classroom', label: __( 'Google Classroom', 'goodmeet' ), aliases: [ 'Classroom' ], text: __( 'Post meetings to your Google Classroom classes, with the time and join link, and keep the post up to date.', 'goodmeet' ), own: 'classroom', host: null, icon: <span className="gmt-inline-flex gmt-text-[#188038]"><ClassroomMark size={ 28 } /></span> },
 		],
 	},
 	{
@@ -120,7 +131,11 @@ const GROUPS = [
 ];
 
 /* Every item that owns a saved flag, flattened for the fetch and save calls. */
-const TOGGLEABLE = GROUPS.filter( ( group ) => 'status' !== group.layout ).flatMap( ( group ) => group.items );
+const TOGGLEABLE = GROUPS.filter( ( group ) => 'status' !== group.layout ).flatMap( ( group ) => group.items ).filter( ( item ) => ! item.own );
+
+/* A card's printed name and line. Cards added after the strings bag carry their own. */
+const titleOf = ( item ) => item.label || langString( item.title ) || '';
+const textOf = ( item ) => item.text || langString( item.description ) || '';
 
 /*
  * Which of the four states a card is in.
@@ -157,6 +172,48 @@ const IntegrationApp = () => {
 	const { openProModal } = useGoodmeetAdmin();
 
 	/*
+	 * Google Classroom's switch, from its own free route. Null until it
+	 * answers; the card shows its switch once it does.
+	 */
+	const [ classroom, setClassroom ] = useState( null );
+	const [ classroomBusy, setClassroomBusy ] = useState( false );
+
+	useEffect( () => {
+		if ( ! config.can_manage ) {
+			return;
+		}
+
+		wp.apiFetch( { path: '/goodmeet/v2/classroom/status' } )
+			.then( setClassroom )
+			.catch( () => setClassroom( null ) );
+	}, [] );
+
+	const toggleClassroom = async () => {
+		if ( ! classroom || classroomBusy ) {
+			return;
+		}
+
+		setClassroomBusy( true );
+
+		try {
+			const next = await wp.apiFetch( {
+				path: '/goodmeet/v2/classroom/settings',
+				method: 'POST',
+				data: { enabled: ! classroom.enabled },
+			} );
+
+			setClassroom( next );
+			toast.success( next.enabled
+				? __( 'Google Classroom is on.', 'goodmeet' )
+				: __( 'Google Classroom is off. Existing class posts stay in Classroom.', 'goodmeet' ) );
+		} catch ( error ) {
+			toast.error( error && error.message ? error.message : langString( 'settings_failed_update' ) );
+		} finally {
+			setClassroomBusy( false );
+		}
+	};
+
+	/*
 	 * Filter on the rendered name, not the key. `learnpress_lms` is what the
 	 * option is called; "LearnPress" is what the reader typed. Groups whose
 	 * every item is filtered out drop away with their heading, so the page
@@ -167,8 +224,8 @@ const IntegrationApp = () => {
 	 */
 	const term = query.trim().toLowerCase();
 	const matches = ( item ) =>
-		[ langString( item.title ), ...( item.aliases || [] ) ].some( ( name ) =>
-			name.toLowerCase().includes( term )
+		[ titleOf( item ), ...( item.aliases || [] ) ].some( ( name ) =>
+			String( name || '' ).toLowerCase().includes( term )
 		);
 
 	const searchedGroups = ! term
@@ -312,7 +369,62 @@ const IntegrationApp = () => {
 		);
 	};
 
+	/* Classroom's own switch: same look as the others, its own route. */
+	const renderClassroomFooter = () => {
+		if ( ! classroom ) {
+			return <span className="gmt-toggle-text">{ langString( 'loading' ) || __( 'Loading…', 'goodmeet' ) }</span>;
+		}
+
+		const on = !! classroom.enabled;
+
+		return (
+			<>
+				<span className="gmt-toggle-text">
+					{ on ? langString( 'state_active' ) : langString( 'state_inactive' ) }
+				</span>
+				<div
+					className={ `gmt-toggle ${ on ? 'active' : '' } ${ classroomBusy ? 'loading' : '' }` }
+					onClick={ toggleClassroom }
+					onKeyDown={ ( event ) => {
+						if ( 'Enter' === event.key || ' ' === event.key ) {
+							event.preventDefault();
+							toggleClassroom();
+						}
+					} }
+					role="switch"
+					aria-checked={ on }
+					aria-label={ __( 'Google Classroom', 'goodmeet' ) }
+					tabIndex={ 0 }
+				/>
+			</>
+		);
+	};
+
+	/*
+	 * On but not yet allowed: Google still has to grant Classroom's
+	 * permissions on the connected account, and that happens in one place.
+	 */
+	const renderClassroomNote = () => {
+		if ( ! classroom || ! classroom.enabled || classroom.granted ) {
+			return null;
+		}
+
+		return (
+			<div className="gmt-tw">
+				<p className="gmt-m-0 gmt-mt-3 gmt-text-[12.5px] gmt-leading-[18px] gmt-text-amber-900">
+					<a className="gmt-font-medium gmt-text-brand gmt-underline gmt-underline-offset-2 hover:gmt-text-brand-hover" href={ `${ config.admin_base_url || '' }admin.php?page=goodmeet-settings#/connect` }>
+						{ __( 'Allow Classroom access in Settings → Connect', 'goodmeet' ) }
+					</a>
+				</p>
+			</div>
+		);
+	};
+
 	const renderFooter = ( item ) => {
+		if ( 'classroom' === item.own ) {
+			return renderClassroomFooter();
+		}
+
 		const state = resolveState( item, isActive( item.key ) );
 
 		switch ( state ) {
@@ -325,6 +437,16 @@ const IntegrationApp = () => {
 				);
 
 			case 'needs-plugin':
+				/* Installed but switched off: activate it rather than install it again. */
+				if ( config.host_plugin_activate && config.host_plugin_activate[ item.host ] ) {
+					return (
+						<a className="gmt-install-link" href={ config.host_plugin_activate[ item.host ] }>
+							{ /* translators: %s is a plugin name, for example Dokan. */ }
+							{ langString( 'activate_plugin' ).replace( '%s', item.hostName ) }
+						</a>
+					);
+				}
+
 				return (
 					<a className="gmt-install-link" href={ installUrl( item.hostName ) }>
 						{ /* translators: %s is a plugin name, for example WooCommerce. */ }
@@ -349,7 +471,7 @@ const IntegrationApp = () => {
 							} }
 							role="switch"
 							aria-checked={ 'active' === state }
-							aria-label={ langString( item.title ) }
+							aria-label={ titleOf( item ) }
 							tabIndex={ 0 }
 						/>
 					</>
@@ -505,14 +627,16 @@ const IntegrationApp = () => {
 												  * job is listing what GoodMeet connects to could
 												  * not be listed.
 												  */ }
-												<h3 className="gmt-title">{ langString( item.title ) }</h3>
+												<h3 className="gmt-title">{ titleOf( item ) }</h3>
 											</div>
 
-											<div className="gmt-description">{ langString( item.description ) }</div>
+											<div className="gmt-description">{ textOf( item ) }</div>
 
 											<div className="gmt-toggle-container">
 												{ isStatus ? renderStatus( item ) : renderFooter( item ) }
 											</div>
+
+											{ 'classroom' === item.own && renderClassroomNote() }
 										</div>
 									);
 								} ) }

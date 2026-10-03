@@ -32,6 +32,7 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 		public function __construct() {
 			add_action( 'admin_enqueue_scripts', array( $this, 'goodmeet_admin_enqueue' ) );
 			add_action( 'wp_enqueue_scripts', array( $this, 'goodmeet_frontend_enqueue' ), 9999 );
+			add_action( 'wp_footer', array( $this, 'maybe_enqueue_frontend_editor' ), 5 );
 		}
 
 		/**
@@ -59,6 +60,9 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 				wp_enqueue_script( 'goodmeet_admin-build', GOODMEET_ASSETS . '/dist/main.build.js', array( 'wp-blocks', 'wp-element', 'wp-editor', 'wp-i18n' ), GOODMEET_VERSION, true );
 				wp_enqueue_script( 'goodmeet_admin-js', GOODMEET_ASSETS . '/js/admin.js', array( 'jquery' ), GOODMEET_VERSION, true );
 
+				// TinyMCE and Quicktags for the meeting Description field.
+				wp_enqueue_editor();
+
 				// Localize the script and pass the create meeting URL.
 				wp_localize_script(
 					'goodmeet_admin-build',
@@ -75,6 +79,7 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'google_meet_redirect_url'      => admin_url( 'admin.php?page=goodmeet-settings&platform=google-meet' ),
 						'assets_path'                   => GOODMEET_ASSETS,
 						'host_plugins'                  => $this->get_host_plugin_status(),
+						'host_plugin_activate'          => $this->get_host_plugin_activate_urls(),
 						// Read by the All Meetings "Live now" strip; the offset keeps its clock on the server's.
 						'meeting_stats'                 => array( 'live' => $this->get_live_meeting() ),
 						'server_now'                    => time(),
@@ -90,12 +95,64 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'is_admin'                      => is_admin(),
 						// Site-owner lookups (all users, default co-hosts) are skipped without it.
 						'can_manage'                    => current_user_can( 'manage_options' ),
+						// The meeting form's theme picker.
+						'meeting_themes'                => Goodmeet_Meeting_Themes::form_data(),
+						// The Description editor shows Add media only to users who may upload.
+						'can_upload_files'              => current_user_can( 'upload_files' ),
+						/**
+						 * Filters the values a new meeting form starts from.
+						 *
+						 * @param array $defaults Form field => value. Empty keeps the form's own defaults.
+						 * @param int   $user_id  Current user ID.
+						 */
+						'form_defaults'                 => (object) apply_filters( 'goodmeet_meeting_form_defaults', array(), get_current_user_id() ),
+						// The meeting form offers a class picker only when this is ready.
+						'classroom'                     => array(
+							'enabled' => Classroom\Goodmeet_Classroom::is_enabled(),
+							'granted' => Classroom\Goodmeet_Classroom::is_enabled() && Classroom\Goodmeet_Classroom::is_granted(),
+							'url'     => admin_url( 'admin.php?page=goodmeet-classroom' ),
+						),
+						/**
+						 * Filters the data for the meeting form's "Add to a course" card.
+						 *
+						 * The card renders only when this is not empty. An extension
+						 * that links meetings to LMS courses returns:
+						 * - lms: [ { key, label } ] the course plugins on offer.
+						 * - rest: REST base (relative to the REST root) with
+						 *   `courses`, `courses/{id}/lessons` and `meetings/{id}/links`.
+						 * - createCourseUrls: optional { lms key: URL } to start a course.
+						 * The form then posts `lms_links` and `lms_access` with the meeting.
+						 *
+						 * @since 2.1.0
+						 *
+						 * @param array $data Card data. Empty by default.
+						 */
+						'lms'                           => (array) apply_filters( 'goodmeet_meeting_form_lms', array() ),
 						'strings'                       => Goodmeet_Translate::strings(),
 					)
 				);
 
 				wp_enqueue_style( 'goodmeet_admin-build-style', GOODMEET_ASSETS . '/dist/main.build.css', array(), GOODMEET_VERSION, 'all' );
 			}
+		}
+
+		/**
+		 * Loads the WordPress editor on frontend pages that render a meeting dashboard.
+		 *
+		 * TinyMCE is heavy, so it is not loaded on every page a logged-in user
+		 * visits. A dashboard mount fires `goodmeet_dashboard_mounted` while the
+		 * content renders; this runs on wp_footer before footer scripts print.
+		 * Without the action the form falls back to its built-in editor.
+		 *
+		 * @since 2.1.0
+		 * @return void
+		 */
+		public function maybe_enqueue_frontend_editor() {
+			if ( ! is_user_logged_in() || ! did_action( 'goodmeet_dashboard_mounted' ) ) {
+				return;
+			}
+
+			wp_enqueue_editor();
 		}
 
 		/**
@@ -125,6 +182,7 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 				'tutor_lms'           => is_plugin_active( 'tutor/tutor.php' ),
 				'academy_lms'         => is_plugin_active( 'academy/academy.php' ),
 				'learnpress_lms'      => is_plugin_active( 'learnpress/learnpress.php' ),
+				'lifterlms_lms'       => is_plugin_active( 'lifterlms/lifterlms.php' ),
 				'elementor'           => is_plugin_active( 'elementor/elementor.php' ),
 				'dokan'               => class_exists( 'WeDevs_Dokan' )
 					|| is_plugin_active( 'dokan-lite/dokan.php' ),
@@ -134,6 +192,56 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 					|| class_exists( 'MVX' )
 					|| class_exists( 'MultiVendorX' ),
 			);
+		}
+
+		/**
+		 * Activate links for host plugins that are installed but not active.
+		 *
+		 * The Integrations screen offered "Install Dokan" for a Dokan that was
+		 * already installed. Only people who may activate plugins get links.
+		 *
+		 * @return array Map of integration key to an activate URL.
+		 */
+		private function get_host_plugin_activate_urls() {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return array();
+			}
+
+			if ( ! function_exists( 'get_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$files = array(
+				'woocommerce'         => 'woocommerce/woocommerce.php',
+				'woocommerce_booking' => 'woocommerce-bookings/woocommerce-bookings.php',
+				'tutor_lms'           => 'tutor/tutor.php',
+				'academy_lms'         => 'academy/academy.php',
+				'learnpress_lms'      => 'learnpress/learnpress.php',
+				'lifterlms_lms'       => 'lifterlms/lifterlms.php',
+				'elementor'           => 'elementor/elementor.php',
+				'dokan'               => 'dokan-lite/dokan.php',
+				'wcfm'                => 'wc-multivendor-marketplace/wc-multivendor-marketplace.php',
+				'multivendorx'        => 'dc-woocommerce-multi-vendor/dc_product_vendor.php',
+			);
+
+			$installed = get_plugins();
+			$urls      = array();
+
+			foreach ( $files as $key => $file ) {
+				if ( isset( $installed[ $file ] ) && ! is_plugin_active( $file ) ) {
+					// Built with add_query_arg, not wp_nonce_url, which would encode & for HTML.
+					$urls[ $key ] = add_query_arg(
+						array(
+							'action'   => 'activate',
+							'plugin'   => rawurlencode( $file ),
+							'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $file ),
+						),
+						admin_url( 'plugins.php' )
+					);
+				}
+			}
+
+			return $urls;
 		}
 
 		/**
@@ -175,6 +283,19 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'is_admin'                      => is_admin(),
 						// Site-owner lookups (all users, default co-hosts) are skipped without it.
 						'can_manage'                    => current_user_can( 'manage_options' ),
+						// The meeting form's theme picker.
+						'meeting_themes'                => Goodmeet_Meeting_Themes::form_data(),
+						// The Description editor shows Add media only to users who may upload.
+						'can_upload_files'              => current_user_can( 'upload_files' ),
+						/**
+						 * Filters the values a new meeting form starts from.
+						 *
+						 * @param array $defaults Form field => value. Empty keeps the form's own defaults.
+						 * @param int   $user_id  Current user ID.
+						 */
+						'form_defaults'                 => (object) apply_filters( 'goodmeet_meeting_form_defaults', array(), get_current_user_id() ),
+						/** This filter is documented in includes/Goodmeet_Assets.php (admin enqueue). */
+						'lms'                           => (array) apply_filters( 'goodmeet_meeting_form_lms', array() ),
 						'ajax_url'                      => admin_url( 'admin-ajax.php' ),
 						'nonce'                         => wp_create_nonce( 'goodmeet_admin_nonce' ),
 						'strings'                       => Goodmeet_Translate::strings(),
@@ -262,7 +383,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 				if ( $start <= $now && $now < $end && ( null === $live || $start < $live['start'] ) ) {
 					$live = array(
 						'id'            => $id,
-						'title'         => get_the_title( $id ),
+						// Decoded: React prints it as text, so `&#038;` would show literally.
+						'title'         => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ),
 						'platform'      => 'google_meet',
 						'platformLabel' => __( 'Google Meet', 'goodmeet' ),
 						'start'         => $start,

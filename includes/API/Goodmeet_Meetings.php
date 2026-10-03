@@ -354,7 +354,16 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 
 				$settings['host'] = get_current_user_id();
 
+				// Not checked against the registered designs: a choice from an inactive add-on is kept for when it returns.
+				// A client that does not send the field keeps the meeting's current choice.
+				if ( isset( $settings['meeting_theme'] ) && is_string( $settings['meeting_theme'] ) ) {
+					$settings['meeting_theme'] = sanitize_key( $settings['meeting_theme'] );
+				} else {
+					$settings['meeting_theme'] = isset( $posted->id ) ? \SOVLIX\GOODMEET\Goodmeet_Meeting_Themes::meeting_slug( absint( $posted->id ) ) : '';
+				}
+
 				$settings = $this->sanitize_access_control_meta( $settings );
+				$settings = \SOVLIX\GOODMEET\Classroom\Goodmeet_Classroom::sanitize_meeting_settings( $settings );
 
 				if ( isset( $posted->id ) ) {
 					$prepared['id'] = $posted->id;
@@ -459,6 +468,23 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				$data['date'] = mysql_to_rfc3339( $item['date'] );
 			}
 
+			if ( isset( $item['id'] ) && in_array( 'next_start', $fields, true ) ) {
+				/**
+				 * Filters when a repeating meeting next starts.
+				 *
+				 * `settings.startDateTime` is the first session, so a series
+				 * that is still running would be listed as past. A recurrence
+				 * provider returns the session on now or coming next as an
+				 * ISO 8601 string; empty keeps the stored start.
+				 *
+				 * @param string $next_start Default ''.
+				 * @param int    $post_id    Meeting post ID.
+				 * @param array  $settings   Meeting settings.
+				 */
+				$next_start         = apply_filters( 'goodmeet_meeting_next_start', '', (int) $item['id'], isset( $item['settings'] ) && is_array( $item['settings'] ) ? $item['settings'] : array() );
+				$data['next_start'] = is_string( $next_start ) ? $next_start : '';
+			}
+
 			$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
 			$data    = $this->filter_response_by_context( $data, $context );
 
@@ -485,7 +511,15 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			$serialized_settings = get_post_meta( $request['id'], 'goodmeet__meeting_settings', true );
 			$settings            = maybe_unserialize( $serialized_settings );
 
-			$google_meeting_id      = get_post_meta( $request['id'], 'goodmeet_google_meeting_id', true );
+			$google_meeting_id = get_post_meta( $request['id'], 'goodmeet_google_meeting_id', true );
+
+			/**
+			 * Fires before a meeting and its Google Calendar event are deleted.
+			 *
+			 * @param int $meeting_id WP post ID.
+			 */
+			do_action( 'goodmeet_before_meeting_deleted', (int) $request['id'] );
+
 			$google_meeting_deleted = $this->google_meet_api->delete_meeting( $google_meeting_id );
 
 			$deleted = goodmeet_delete_meeting( $request['id'] );
@@ -540,7 +574,11 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				$serialized_settings = get_post_meta( $id, 'goodmeet__meeting_settings', true );
 				$settings            = maybe_unserialize( $serialized_settings );
 
-				$google_meeting_id      = get_post_meta( $id, 'goodmeet_google_meeting_id', true );
+				$google_meeting_id = get_post_meta( $id, 'goodmeet_google_meeting_id', true );
+
+				/** This action is documented in includes/API/Goodmeet_Meetings.php */
+				do_action( 'goodmeet_before_meeting_deleted', (int) $id );
+
 				$google_meeting_deleted = $this->google_meet_api->delete_meeting( $google_meeting_id );
 
 				$deleted = goodmeet_delete_meeting( $id );
@@ -635,6 +673,12 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 						'type'        => 'string',
 						'format'      => 'date-time',
 						'context'     => array( 'view' ),
+						'readonly'    => true,
+					),
+					'next_start'          => array(
+						'description' => __( 'When a repeating meeting next starts, as ISO 8601. Empty when the stored start applies.', 'goodmeet' ),
+						'type'        => 'string',
+						'context'     => array( 'view', 'edit' ),
 						'readonly'    => true,
 					),
 				),

@@ -18,7 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<h4 class="goodmeet-widget-title"><?php esc_html_e( 'Time to go', 'goodmeet' ); ?></h4>
 			<div class="goodmeet-widget-inner">
 
-					<?php if ( 'end' !== $goodmeet_meeting_status ) { ?>
+					<?php if ( ! empty( $goodmeet_time_over ) ) { ?>
+						<span class="goodmeet-countdown-wrapper">
+							<span class="goodmeet-countdown-value"><?php esc_html_e( 'Meeting is finished', 'goodmeet' ); ?></span>
+							<span class="goodmeet-countdown-label"><?php esc_html_e( 'Its scheduled time has passed.', 'goodmeet' ); ?></span>
+						</span>
+					<?php } elseif ( 'end' !== $goodmeet_meeting_status ) { ?>
 						<?php if ( $goodmeet_is_schedule ) { ?>
 							<div class="goodmeet-start_time" data-meeting-start-time="<?php echo esc_attr( $goodmeet_next_meeting_time ); ?>" data-meeting-time-offset="<?php echo esc_attr( $goodmeet_gmt_offset_val ); ?>" > </div>
 							<?php } else { ?>
@@ -36,14 +41,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</div>
 
-		<?php if ( current_user_can( 'manage_options' ) ) { ?>
+		<?php if ( current_user_can( 'manage_options' ) && empty( $goodmeet_time_over ) ) { ?>
 			<div class="goodmeet-single-widget goodmeet-single-widget-host-actions">
 				<div class="goodmeet-widget-inner">
 					<?php if ( 'end' !== $goodmeet_meeting_status ) { ?>
-					<button  class="goodmeet-meeting-status" data-meeting-status="end" data-post-id="<?php echo esc_attr( $post->ID ); ?>" data-meeting-id="<?php echo esc_attr( $goodmeet_meeting_id ); ?>"><?php esc_html_e( 'End Meeting ?', 'goodmeet' ); ?>
+					<button  class="goodmeet-meeting-status" data-meeting-status="end" data-post-id="<?php echo esc_attr( $post->ID ); ?>" data-meeting-id="<?php echo esc_attr( $goodmeet_meeting_id ); ?>"><?php esc_html_e( 'End meeting?', 'goodmeet' ); ?>
 					</button>
 				<?php } else { ?>
-					<button  class="goodmeet-meeting-status" data-meeting-status="resume" data-post-id="<?php echo esc_attr( $post->ID ); ?>" data-meeting-id="<?php echo esc_attr( $goodmeet_meeting_id ); ?>"><?php esc_html_e( 'Enable Meeting Join ?', 'goodmeet' ); ?>
+					<button  class="goodmeet-meeting-status" data-meeting-status="resume" data-post-id="<?php echo esc_attr( $post->ID ); ?>" data-meeting-id="<?php echo esc_attr( $goodmeet_meeting_id ); ?>"><?php esc_html_e( 'Reopen meeting?', 'goodmeet' ); ?>
 					</button>
 				<?php } ?>
 					<p><?php esc_html_e( 'You are seeing this because you are the author of this meeting', 'goodmeet' ); ?></p>
@@ -78,28 +83,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<dt><?php esc_html_e( 'Duration:', 'goodmeet' ); ?></dt>
 					<dd class="goodmeet-duration">
 						<?php
-						if ( 60 <= $goodmeet_meeting_duration ) {
-							$goodmeet_hours   = floor( $goodmeet_meeting_duration / 60 );
-							$goodmeet_minutes = $goodmeet_meeting_duration % 60;
+						$goodmeet_hours   = intdiv( (int) $goodmeet_meeting_duration, 60 );
+						$goodmeet_minutes = (int) $goodmeet_meeting_duration % 60;
+						$goodmeet_parts   = array();
 
-							// Get the correct translation for "hour" or "hours".
-							$goodmeet_hour_text   = ( 1 === $goodmeet_hours ) ? __( 'hour', 'goodmeet' ) : __( 'hours', 'goodmeet' );
-							$goodmeet_minute_text = ( 1 === $goodmeet_minutes ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
-
-							// Print hours.
-							echo esc_html( number_format_i18n( $goodmeet_hours ) ) . ' ' . esc_html( $goodmeet_hour_text );
-
-							// Print minutes if greater than 0.
-							if ( $goodmeet_minutes > 0 ) {
-								echo ' ' . esc_html( number_format_i18n( $goodmeet_minutes ) ) . ' ' . esc_html( $goodmeet_minute_text );
-							}
-						} else {
-							// Get the correct translation for "minute" or "minutes".
-							$goodmeet_minute_text = ( 1 === (int) $goodmeet_meeting_duration ) ? __( 'minute', 'goodmeet' ) : __( 'minutes', 'goodmeet' );
-
-							// Print minutes only.
-							echo esc_html( number_format_i18n( $goodmeet_meeting_duration ) ) . ' ' . esc_html( $goodmeet_minute_text );
+						// floor() returned a float, so "1 === $hours" never matched and one hour read "1 hours".
+						if ( $goodmeet_hours > 0 ) {
+							/* translators: %s: number of hours. */
+							$goodmeet_parts[] = sprintf( _n( '%s hour', '%s hours', $goodmeet_hours, 'goodmeet' ), number_format_i18n( $goodmeet_hours ) );
 						}
+
+						if ( $goodmeet_minutes > 0 || ! $goodmeet_parts ) {
+							/* translators: %s: number of minutes. */
+							$goodmeet_parts[] = sprintf( _n( '%s minute', '%s minutes', $goodmeet_minutes, 'goodmeet' ), number_format_i18n( $goodmeet_minutes ) );
+						}
+
+						echo esc_html( implode( ' ', $goodmeet_parts ) );
 						?>
 					</dd>
 
@@ -133,10 +132,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="goodmeet-buy-btn-wpapper">
 			<?php
-			if ( ! empty( $goodmeet_product_id ) && 'yes' === $goodmeet_meeting_as_product && ! current_user_can( 'manage_options' ) ) {
+			/** This filter is documented in includes/goodmeet-theme-functions.php */
+			$goodmeet_has_ticket = ! empty( $goodmeet_product_id ) && apply_filters( 'goodmeet_viewer_has_ticket', false, (int) $goodmeet_product_id, (int) $goodmeet_po_meeting_id );
+
+			if ( $goodmeet_has_ticket && 'yes' === $goodmeet_meeting_as_product && ! current_user_can( 'manage_options' ) ) {
+				?>
+				<p class="goodmeet-has-ticket"><?php esc_html_e( 'You have a ticket for this meeting.', 'goodmeet' ); ?></p>
+				<?php
+			} elseif ( ! empty( $goodmeet_product_id ) && 'yes' === $goodmeet_meeting_as_product && ! current_user_can( 'manage_options' ) ) {
 				$goodmeet_product_link = get_permalink( $goodmeet_product_id );
 				?>
-				<a href="<?php echo esc_url( $goodmeet_product_link ); ?>" class="goodmeet-buy-button" target="__blank"> <?php esc_attr_e( 'Buy Now !', 'goodmeet' ); ?></a>
+				<a href="<?php echo esc_url( $goodmeet_product_link ); ?>" class="goodmeet-buy-button" target="__blank"><?php esc_html_e( 'Buy now', 'goodmeet' ); ?></a>
 
 			<?php } ?>
 		</div>

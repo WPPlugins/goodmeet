@@ -260,6 +260,15 @@
     display: flex;
     align-items: center;
     flex: none;
+
+    /* Its own room inside the strip. The 40px button in a 48px strip with no
+       padding sat on both hairlines and read as overlapping the card's head;
+       wrapped under the question on a narrow screen it also hugged the edge. */
+    padding: 8px 16px;
+}
+
+.gmt-guide__ends:empty {
+    display: none;
 }
 
 /*

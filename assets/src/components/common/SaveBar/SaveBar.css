@@ -11,8 +11,8 @@
  * it from one declaration and needs no build step to consume it.
  */
 
-.savebar,
-.savebar-list {
+/* The list sits inside the island and inherits these, accent included. */
+.savebar {
 	--savebar-accent: #4f46e5;
 	--savebar-accent-hover: #4338ca;
 	--savebar-radius: 16px;
@@ -292,19 +292,26 @@
 
 /* --------------------------------------------------------------- the list -- */
 
+/*
+ * Anchored to the island and opening upward from its top edge, 8px clear of
+ * it. It used to be a sticky sibling pulled back over the island with a
+ * negative margin, which only lined up while both were stuck: at the end of
+ * the page, or once the island wrapped onto two lines, the list sat on top of
+ * Discard and Save.
+ */
 .savebar-list {
-	position: sticky;
-	bottom: 82px;
-	z-index: 21;
+	position: absolute;
+	bottom: calc( 100% + 8px );
+	left: 50%;
+	z-index: 1;
 	box-sizing: border-box;
-	width: fit-content;
+	width: max-content;
 	min-width: 280px;
-	max-width: min( 560px, 100% );
+	max-width: min( 560px, calc( 100vw - 32px ) );
 	max-height: 210px;
-
-	/* Pulled back over the island so the two touch rather than stacking. */
-	margin: 0 0 -68px;
+	margin: 0;
 	padding: 12px 14px;
+	translate: -50% 0;
 	overflow-y: auto;
 	border-radius: var( --savebar-radius );
 	background: rgba( 255, 255, 255, 0.92 );
@@ -314,13 +321,10 @@
 	animation: savebar-in 200ms cubic-bezier( 0.22, 1, 0.36, 1 );
 }
 
-.savebar-list.savebar--center {
-	margin-left: auto;
-	margin-right: auto;
-}
-
-.savebar-list.savebar--end {
-	margin-left: auto;
+.savebar--end .savebar-list {
+	left: auto;
+	right: 0;
+	translate: none;
 }
 
 .savebar-list ul {
@@ -394,10 +398,12 @@
 	}
 
 	.savebar-list {
+		left: 0;
+		right: 0;
 		width: auto;
 		min-width: 0;
-		margin-left: 0;
-		margin-right: 0;
+		max-width: none;
+		translate: none;
 	}
 }
 

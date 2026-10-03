@@ -715,7 +715,15 @@ function MemberSlotGlyph() {
  * `frontend_addon` defaults to 1 on a fresh Pro install, and the wizard makes
  * sure of it before showing the success step, so "Done" is never a lie.
  */
-const FrontendMeetingsApp = () => {
+/*
+ * `embedded` is for hosting this screen inside another page's section (it was
+ * Settings → Frontend → Frontend form until the screen got its menu item back;
+ * nothing passes it today). There the section already names the screen, and the
+ * Settings page already renders the upgrade dialog and the toaster, so this
+ * drops its page header, its column and its own copies of both. Standalone it
+ * is unchanged.
+ */
+const FrontendMeetingsApp = ( { embedded = false } = {} ) => {
 	const [ enabled, setEnabled ] = useState( false );
 	const [ pageId, setPageId ] = useState( 0 );
 	const [ pages, setPages ] = useState( [] );
@@ -1154,26 +1162,29 @@ const FrontendMeetingsApp = () => {
 		handleChoose( { target: { value: wizardChoice } }, true );
 	};
 
-	const toaster = (
+	const toaster = embedded ? null : (
 		<MhubToaster />
 	);
+	const proModal = embedded ? null : <GetProModal />;
 
 	if ( loading ) {
 		return <Spinner />;
 	}
 
 	const shell = ( children ) => (
-		<div className="settings-container">
-			<PageHeader
-				title={ langString( 'frontend_meetings_title' ) }
-				description={ langString( 'frontend_meetings_intro' ) }
-			/>
+		<div className={ embedded ? '' : 'settings-container' }>
+			{ ! embedded && (
+				<PageHeader
+					title={ langString( 'frontend_meetings_title' ) }
+					description={ langString( 'frontend_meetings_intro' ) }
+				/>
+			) }
 
 			<div className="gmt-tw">
-				<div className="gmt-pb-10 gmt-font-sans">{ children }</div>
+				<div className={ embedded ? 'gmt-font-sans' : 'gmt-pb-10 gmt-font-sans' }>{ children }</div>
 			</div>
 
-			<GetProModal />
+			{ proModal }
 			{ toaster }
 		</div>
 	);
@@ -1240,6 +1251,13 @@ const FrontendMeetingsApp = () => {
 	} ) );
 
 	const chosenPage = pages.find( ( item ) => item.id === wizardChoice ) || null;
+
+	/*
+	 * A page the menu already links to gets no "Also add it to" tick: the
+	 * finish step skips it anyway, so a ticked box there promised nothing.
+	 */
+	const chosenMenuName = ( menus.find( ( item ) => item.id === menuId ) || menus[ 0 ] || {} ).name || '';
+	const chosenMenuHasPage = !! ( chosenPage && menuId && ( chosenPage.menu_ids || [] ).includes( menuId ) );
 
 	const wizard = (
 		<Modal open={ wizardOpen } labelledBy="gmt-fm-wizard-title" onClose={ () => setWizardOpen( false ) }>
@@ -1419,7 +1437,14 @@ const FrontendMeetingsApp = () => {
 								  * Ticked by default because a page nothing links to is the
 								  * commonest way this feature ends up set up and unreachable.
 								  */ }
-								{ canShare && (
+								{ canShare && chosenMenuHasPage && (
+									<p className="gmt-mb-0 gmt-mt-4 gmt-flex gmt-items-center gmt-gap-2 gmt-text-[13.5px] gmt-text-slate-600">
+										<span className="gmt-text-emerald-600">{ Icons.tick }</span>
+										{ langString( 'fm_already_menu' ).replace( '%s', chosenMenuName ) }
+									</p>
+								) }
+
+								{ canShare && ! chosenMenuHasPage && (
 									<label className="gmt-mt-4 gmt-flex gmt-cursor-pointer gmt-select-none gmt-items-center gmt-gap-2.5 gmt-text-[13.5px] gmt-text-slate-700">
 										<input
 											type="checkbox"
@@ -1428,10 +1453,7 @@ const FrontendMeetingsApp = () => {
 											onChange={ () => setAddToMenu( ! addToMenu ) }
 											disabled={ busy }
 										/>
-										{ langString( 'fm_also_menu' ).replace(
-											'%s',
-											( menus.find( ( item ) => item.id === menuId ) || menus[ 0 ] || {} ).name || ''
-										) }
+										{ langString( 'fm_also_menu' ).replace( '%s', chosenMenuName ) }
 									</label>
 								) }
 							</>
@@ -1666,8 +1688,37 @@ const FrontendMeetingsApp = () => {
 			} ) )
 		);
 
+		const headerActions = (
+			<>
+				{ /*
+				  * Two actions, both on the address, in the corner this admin puts
+				  * actions in. Copy first, because handing the link to somebody is
+				  * what this screen is visited for; open second, because checking
+				  * the page is the rarer errand.
+				  */ }
+				<button
+					type="button"
+					className={ BTN_HEADER + ( copied ? BTN_HEADER_DONE : BTN_HEADER_REST ) }
+					onClick={ handleCopyLink }
+				>
+					{ copied ? Icons.tick : Icons.copy }
+					{ langString( copied ? 'fm_copied' : 'fm_copy_link' ) }
+				</button>
+	
+				<a
+					className={ BTN_HEADER + BTN_HEADER_REST }
+					href={ page.url }
+					target="_blank"
+					rel="noreferrer"
+				>
+					{ Icons.open }
+					{ langString( 'fm_open_page' ) }
+				</a>
+			</>
+		);
+
 		screen = (
-			<div className="settings-container">
+			<div className={ embedded ? '' : 'settings-container' }>
 				{ /*
 				  * One Tailwind scope over the header and the cards both, so the two
 				  * share their edges and the button in the header needs no scope of
@@ -1680,37 +1731,22 @@ const FrontendMeetingsApp = () => {
 				  * from the edge its own header action was sitting on.
 				  */ }
 				<div className="gmt-tw">
-				<PageHeader
-					title={ langString( 'frontend_meetings_title' ) }
-					description={ langString( 'frontend_meetings_intro' ) }
-				>
-					{ /*
-					  * Two actions, both on the address, in the corner this admin puts
-					  * actions in. Copy first, because handing the link to somebody is
-					  * what this screen is visited for; open second, because checking
-					  * the page is the rarer errand.
-					  */ }
-					<button
-						type="button"
-						className={ BTN_HEADER + ( copied ? BTN_HEADER_DONE : BTN_HEADER_REST ) }
-						onClick={ handleCopyLink }
+				{ embedded ? (
+					/* The section above already carries the title; keep the two
+					   actions on the address, right-aligned over the cards. */
+					<div className="gmt-flex gmt-flex-wrap gmt-justify-end gmt-gap-2 gmt-mb-4">
+						{ headerActions }
+					</div>
+				) : (
+					<PageHeader
+						title={ langString( 'frontend_meetings_title' ) }
+						description={ langString( 'frontend_meetings_intro' ) }
 					>
-						{ copied ? Icons.tick : Icons.copy }
-						{ langString( copied ? 'fm_copied' : 'fm_copy_link' ) }
-					</button>
+						{ headerActions }
+					</PageHeader>
+				) }
 
-					<a
-						className={ BTN_HEADER + BTN_HEADER_REST }
-						href={ page.url }
-						target="_blank"
-						rel="noreferrer"
-					>
-						{ Icons.open }
-						{ langString( 'fm_open_page' ) }
-					</a>
-				</PageHeader>
-
-					<div className="gmt-pb-10 gmt-font-sans">
+					<div className={ embedded ? 'gmt-font-sans' : 'gmt-pb-10 gmt-font-sans' }>
 						{ /*
 						  * Two cards across, not two cards down.
 						  *
@@ -2039,7 +2075,7 @@ const FrontendMeetingsApp = () => {
 					</div>
 				</div>
 
-				<GetProModal />
+				{ proModal }
 				{ toaster }
 			</div>
 		);

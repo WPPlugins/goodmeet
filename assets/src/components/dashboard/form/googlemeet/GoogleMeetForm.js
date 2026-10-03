@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import moment from 'moment-timezone';
 
-import googleMeetGroups from './GoogleMeetFields';
+import googleMeetGroups, { defaultEndDate, endsBeforeStart, endFollowsStart } from './GoogleMeetFields';
 import useGoodmeetAccess from './useGoodmeetAccess';
+import { classroomPayload } from './ClassroomCard';
+import { lmsPayload } from './LmsCoursesCard';
 import Wizard from '../kit/Wizard';
 import StepCard from '../kit/StepCard';
 import Notice from '../kit/Notice';
@@ -42,7 +44,9 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 	const [showErrors, setShowErrors] = useState(false);
 	const navigate = useNavigate();
 	var goodmeet_google_meet_settings = goodmeetMeetingsData.goodmeet_google_meet_settings;
-	const defaultTimezone = goodmeet_google_meet_settings ? goodmeet_google_meet_settings.meeting_timezone : goodmeetMeetingsData.goodmeet_timezone;
+	/* Per-user starting values, from the goodmeet_meeting_form_defaults filter. */
+	const userDefaults = ( goodmeetMeetingsData.form_defaults && 'object' === typeof goodmeetMeetingsData.form_defaults ) ? goodmeetMeetingsData.form_defaults : {};
+	const defaultTimezone = userDefaults.meeting_timezone || ( goodmeet_google_meet_settings ? goodmeet_google_meet_settings.meeting_timezone : goodmeetMeetingsData.goodmeet_timezone );
 
 	const [meetingDescription, setMeetingDescription] = useState('');
 	const [imageUrl, setImageUrl] = useState('');
@@ -81,7 +85,8 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		// is never handed the format. See kit/defaults.
 		title: defaultTitle( 'meeting' ),
 		startDateTime: moment.tz(new Date(), zoneOf(defaultTimezone)).format(),
-		end_date_time: new Date(),
+		/* A month after the start, never today: see defaultEndDate. */
+		end_date_time: defaultEndDate( new Date(), defaultTimezone ),
 		password: goodmeetMeetingsData.goodmeet_password,
 		/* defaultTimezone, not the site timezone. See the note in WebexForm:
 		   the setting was read above, used for the start time, then ignored
@@ -89,7 +94,7 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		meeting_timezone: defaultTimezone,
 		meeting_summary: '',
 		duration_hours: 1,
-		duration_minutes: 40,
+		duration_minutes: 0,
 		reminder_time: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.reminder_time : 1,
 		event_status: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.event_status : 'tentative',
 		send_updates: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.send_updates : 'none',
@@ -97,6 +102,8 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		event_visibility: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.event_visibility : 'default',
 		hide_sidebar: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.hide_sidebar : false,
 		hide_header_footer: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.hide_header_footer : false,
+		/* Empty follows Settings → Meeting themes. */
+		meeting_theme: '',
 		enable_should_register: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.enable_should_register : false,
 		enable_recurring_meeting: goodmeet_google_meet_settings ? goodmeet_google_meet_settings.enable_recurring_meeting : false,
 		recurrence_option: 1,
@@ -109,7 +116,8 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		weekdays: weekdays,
 		occurs_on_monthly: 'day',
 		set_month_order: 1,
-		set_monthly_weekday: 1,
+		/* A BYDAY code, as the Weekday options store it. */
+		set_monthly_weekday: 'MO',
 		display_time_user_zone: 1,
 		/* GoodMeet only. See useGoodmeetAccess. */
 		meeting_visibility: 'inherit',
@@ -117,6 +125,10 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		cohost_mode: 'inherit',
 		cohost_users_custom: [],
 		cohost_emails_custom: [],
+		/* The "Add to a course" card; sent only when it shows. */
+		lms_links: [],
+		lms_access: 'students',
+		...userDefaults,
 	});
 
 	const lookups = useGoodmeetAccess( formData, setFormData );
@@ -139,13 +151,25 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		if (name === 'startDateTime') {
 			// Keep the same local time but assign the timezone
 			updatedValue = moment.tz(value, zoneOf(formData.meeting_timezone)).format();
+
+			// Keep "Ends on" on or after the new start.
+			setFormData({ ...formData, [name]: updatedValue, ...endFollowsStart( formData, updatedValue ) });
+			return;
 		}
 
-		setFormData({ ...formData, [name]: updatedValue });
+		/* From the latest state: two changes in one click (a duration preset
+		   sets hours, then minutes) would otherwise undo the first. */
+		setFormData( ( prev ) => ( { ...prev, [ name ]: updatedValue } ) );
 	};
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
+
+		// The wizard catches this first; kept as a guard so no UNTIL before the first session is ever sent.
+		if ( endsBeforeStart( formData ) ) {
+			setShowErrors( true );
+			return;
+		}
 
 		// Disable the button
 		setIsSaving(true);
@@ -170,6 +194,7 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 					event_visibility: formData.event_visibility,
 					hide_sidebar: formData.hide_sidebar,
 					hide_header_footer: formData.hide_header_footer,
+					meeting_theme: formData.meeting_theme,
 					password: formData.password,
 					enable_should_register: formData.enable_should_register,
 					enable_recurring_meeting: formData.enable_recurring_meeting,
@@ -193,6 +218,8 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 					cohost_mode: formData.cohost_mode,
 					cohost_users_custom: formData.cohost_users_custom,
 					cohost_emails_custom: formData.cohost_emails_custom,
+					...classroomPayload( formData ),
+					...lmsPayload( formData ),
 				},
 			});
 
@@ -213,8 +240,10 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 			}
 
 		} catch (error) {
-			// Handle errors
+			// A refused REST call lands here. Show its reason rather than only logging it.
 			console.error( langString('api_error'), error);
+			toast.error(langString('failed_create_meeting'));
+			setErrorMessage( ( error && error.message ) || langString('check_meet_settings') );
 		} finally {
 			// Enable the button after API request is complete (success or error)
 			setIsSaving(false);

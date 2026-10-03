@@ -1,8 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import apiError from '../kit/apiError';
 import Notice from '../kit/Notice';
-import googleMeetGroups from './GoogleMeetFields';
+import googleMeetGroups, { defaultEndDate, endsBeforeStart, endFollowsStart } from './GoogleMeetFields';
 import useGoodmeetAccess from './useGoodmeetAccess';
+import { classroomPayload } from './ClassroomCard';
+import { lmsPayload, loadMeetingLinks } from './LmsCoursesCard';
 import MeetingIdentity from '../kit/MeetingIdentity';
 import StepCard from '../kit/StepCard';
 import Wizard from '../kit/Wizard';
@@ -42,6 +44,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	   The other three edit shells each carry the same two lines. */
 	const [ showErrors, setShowErrors ] = useState( false );
 	const [errorMessage, setErrorMessage] = useState('');
+	/* Why the saved course links could not be read; nothing is sent for them then. */
+	const [ lmsLoadError, setLmsLoadError ] = useState( '' );
 	const [loading, setLoading] = useState(true);
 	const [isSaving, setIsSaving] = useState(false);
 	const hiddenSubmitRef = useRef(null);
@@ -101,13 +105,14 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 				title: meetingDetails.title,
 				selected_platform: meetingDetails.settings.selected_platform,
 				startDateTime: formatDate(meetingDetails.settings.startDateTime, meetingDetails.settings.meeting_timezone),
-				end_date_time: meetingDetails.settings?.end_date_time || new Date(),
+				end_date_time: meetingDetails.settings?.end_date_time || defaultEndDate( meetingDetails.settings.startDateTime, meetingDetails.settings.meeting_timezone ),
 				meeting_timezone: meetingDetails.settings.meeting_timezone,
 				password: meetingDetails.settings.password,
 				duration_hours: meetingDetails.settings.duration_hours,
 				duration_minutes: meetingDetails.settings.duration_minutes,
 				hide_sidebar: meetingDetails.settings.hide_sidebar,
 				hide_header_footer: meetingDetails.settings.hide_header_footer,
+				meeting_theme: meetingDetails.settings?.meeting_theme || '',
 				enable_should_register: meetingDetails.settings.enable_should_register,
 				enable_recurring_meeting: meetingDetails.settings.enable_recurring_meeting,
 				recurrence_option: meetingDetails.settings?.recurrence_option || 1,
@@ -120,7 +125,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 				weekdays: weekdaysData,
 				occurs_on_monthly: meetingDetails.settings?.occurs_on_monthly || 'day',
 				set_month_order: meetingDetails.settings?.set_month_order || 1,
-				set_monthly_weekday: meetingDetails.settings?.set_monthly_weekday || 1,
+				/* Older meetings stored 1-7 (Sunday first); the options are BYDAY codes. */
+				set_monthly_weekday: ( { 1: 'SU', 2: 'MO', 3: 'TU', 4: 'WE', 5: 'TH', 6: 'FR', 7: 'SA' } )[ String( meetingDetails.settings?.set_monthly_weekday ) ] || meetingDetails.settings?.set_monthly_weekday || 'MO',
 				meeting_summary: meetingDetails.settings.meeting_summary,
 				duration_minutes: meetingDetails.settings.duration_minutes,
 				reminder_time: meetingDetails.settings.reminder_time,
@@ -134,6 +140,13 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 				visibility_roles_custom: Array.isArray(meetingDetails.settings?.visibility_roles_custom)
 					? meetingDetails.settings.visibility_roles_custom
 					: [],
+				classroom_course_id: meetingDetails.settings?.classroom_course_id || '',
+				/* Every class, main one first; see ClassroomProFields. */
+				classroom_course_ids: meetingDetails.settings?.classroom_course_id
+					? [ String( meetingDetails.settings.classroom_course_id ), ...( Array.isArray( meetingDetails.settings?.classroom_course_ids ) ? meetingDetails.settings.classroom_course_ids.map( String ) : [] ) ]
+					: undefined,
+				classroom_topics: meetingDetails.settings?.classroom_topics || {},
+				classroom_roster_only: !! meetingDetails.settings?.classroom_roster_only,
 				cohost_mode: meetingDetails.settings?.cohost_mode || 'inherit',
 				cohost_users_custom: Array.isArray(meetingDetails.settings?.cohost_users_custom)
 					? meetingDetails.settings.cohost_users_custom.map((v) => parseInt(v, 10)).filter(Boolean)
@@ -148,6 +161,17 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 			setImageUrl(meetingDetails.settings.image_url);
 			setImageID(meetingDetails.settings.image_id);
 			setLoading(false);
+
+			/* Where the meeting is attached, for the "Add to a course" card.
+			   Merged in after the fields above, and only once it has loaded. */
+			loadMeetingLinks( parseInt( meetingId, 10 ) || 0 )
+				.then( ( saved ) => {
+					if ( saved ) {
+						setLmsLoadError( '' );
+						setFormData( ( prev ) => ( { ...prev, lms_links: saved.links, lms_access: saved.access } ) );
+					}
+				} )
+				.catch( ( error ) => setLmsLoadError( ( error && error.message ) || __( 'The request failed.', 'goodmeet' ) ) );
 		}
 	}, [meetingDetails]);
 
@@ -169,13 +193,25 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 		if (name === 'startDateTime') {
 			// Keep the same local time but assign the timezone
 			updatedValue = moment.tz(value, zoneOf(formData.meeting_timezone)).format();
+
+			// Keep "Ends on" on or after the new start.
+			setFormData({ ...formData, [name]: updatedValue, ...endFollowsStart( formData, updatedValue ) });
+			return;
 		}
 
-		setFormData({ ...formData, [name]: updatedValue });
+		/* From the latest state: two changes in one click (a duration preset
+		   sets hours, then minutes) would otherwise undo the first. */
+		setFormData( ( prev ) => ( { ...prev, [ name ]: updatedValue } ) );
 	};
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
+
+		// The wizard catches this first; kept as a guard so no UNTIL before the first session is ever sent.
+		if ( endsBeforeStart( formData ) ) {
+			setShowErrors( true );
+			return;
+		}
 
 		// Disable the button
 		setIsSaving(true);
@@ -202,6 +238,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 					event_visibility: formData.event_visibility,
 					hide_sidebar: formData.hide_sidebar,
 					hide_header_footer: formData.hide_header_footer,
+					meeting_theme: formData.meeting_theme,
 					password: formData.password,
 					enable_should_register: formData.enable_should_register,
 					enable_recurring_meeting: formData.enable_recurring_meeting,
@@ -225,6 +262,8 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 					cohost_mode: formData.cohost_mode,
 					cohost_users_custom: formData.cohost_users_custom,
 					cohost_emails_custom: formData.cohost_emails_custom,
+					...classroomPayload( formData ),
+					...lmsPayload( formData, true ),
 				},
 			});
 
@@ -245,8 +284,10 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 			}
 
 		} catch (error) {
-			// Handle errors
+			// A refused REST call lands here. Show its reason rather than only logging it.
 			console.error(langString('api_error'), error);
+			toast.error(langString('failed_update_meeting'));
+			setErrorMessage( ( error && error.message ) || langString('check_google_meet_settings') );
 		} finally {
 			// Enable the button after API request is complete (success or error)
 			setIsSaving(false);
@@ -281,9 +322,9 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	];
 
 	const sendStatusOptions = [
-		{ value: 'all', label: langString('all') },
+		{ value: 'all', label: langString('gc_send_all') },
 		{ value: 'externalOnly', label: langString('external_only') },
-		{ value: 'none', label: langString('none') },
+		{ value: 'none', label: langString('gc_send_none') },
 	];
 
 	const transparencyOptions = [
@@ -292,7 +333,7 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 	];
 
 	const eventVisibilityOptions = [
-		{ value: 'default', label: langString('default') },
+		{ value: 'default', label: langString('gc_visibility_default') },
 		{ value: 'public', label: langString('public') },
 		{ value: 'private', label: langString('private') },
 	];
@@ -394,13 +435,15 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 		setImageID,
 		handleWeekdays,
 		lookups,
+		meetingId: parseInt( meetingId, 10 ) || 0,
+		lmsLoadError,
 	} );
 
 	return (
 		<div className="gmt-tw">
 			{ errorMessage && (
 				<Notice
-					{ ...apiError( errorMessage, { label: langString( 'google_meet' ) }, 'edit' ) }
+					{ ...apiError( errorMessage, { label: langString( 'google_meet' ), settingsUrl: 'admin.php?page=goodmeet-settings#/connect' }, 'edit' ) }
 					onDismiss={ handleCloseError }
 				/>
 			) }

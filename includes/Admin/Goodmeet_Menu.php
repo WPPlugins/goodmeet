@@ -84,6 +84,7 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 				array( $this, 'settings_page_content' )
 			);
 
+			// Frontend Meetings, after Settings and above Integrations, as in MeetingHub.
 			add_submenu_page(
 				$parent_slug,
 				__( 'Frontend Meetings', 'goodmeet' ),
@@ -92,6 +93,18 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 				'goodmeet-frontend-meetings',
 				array( $this, 'frontend_meetings_page_content' )
 			);
+
+			// Only while Classroom is switched on (Integrations).
+			if ( \SOVLIX\GOODMEET\Classroom\Goodmeet_Classroom::is_enabled() ) {
+				add_submenu_page(
+					$parent_slug,
+					__( 'Google Classroom', 'goodmeet' ),
+					__( 'Classroom', 'goodmeet' ),
+					'manage_options',
+					'goodmeet-classroom',
+					array( $this, 'classroom_page_content' )
+				);
+			}
 
 			add_submenu_page(
 				$parent_slug,
@@ -125,6 +138,16 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 		}
 
 		/**
+		 * Render the Google Classroom page content.
+		 */
+		public function classroom_page_content() {
+			?>
+				<div id="goodmeet_classroom" class="goodmeet-admin-dasboard-bg">
+				</div>
+			<?php
+		}
+
+		/**
 		 * Render the Settings page content.
 		 */
 		public function settings_page_content() {
@@ -153,6 +176,11 @@ if ( ! class_exists( 'Goodmeet_Menu' ) ) {
 			$retired = array(
 				'goodmeet-addons' => 'goodmeet-frontend-meetings',
 			);
+
+			// Classroom switched off: its screen is gone, the switch lives on Integrations.
+			if ( ! \SOVLIX\GOODMEET\Classroom\Goodmeet_Classroom::is_enabled() ) {
+				$retired['goodmeet-classroom'] = 'goodmeet-integrations';
+			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page-slug check, no state change.
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';

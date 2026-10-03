@@ -3,6 +3,9 @@ import "../../../scss/settings/connect-tab.scss";
 import Spinner from "../../common/Spinner";
 import MhCredentialGroup from '../../common/MhCredentialGroup';
 import { langString, copyToClipboard } from "../../../Helpers";
+import { Icon } from '../../classroom/ui';
+
+const { __ } = wp.i18n;
 
 /*
  * Google's credentials file, on the card the other platforms use.
@@ -36,6 +39,7 @@ const ConnectTab = ( {
 	onFileUpload,
 	onResetCredential,
 	isGoogleLoading,
+	classroom,
 } ) => {
 	const [ copied, setCopied ] = useState( false );
 
@@ -58,8 +62,7 @@ const ConnectTab = ( {
 	const [ typeError, setTypeError ] = useState( '' );
 
 	const handleCopy = () => {
-		const input = document.getElementById( 'google-redirect-url' );
-		copyToClipboard( input ? input.value : redirectUrl );
+		copyToClipboard( redirectUrl );
 		setCopied( true );
 		setTimeout( () => setCopied( false ), 1800 );
 	};
@@ -119,7 +122,10 @@ const ConnectTab = ( {
 		return <Spinner />;
 	}
 
-	const docsUrl = ( typeof goodmeetMeetingsData !== 'undefined' && goodmeetMeetingsData.docs_url ) || 'https://sovlix.com/docs/';
+	/* The written walkthrough for this screen. Both links on the tab point at it. */
+	const setupGuideUrl = ( typeof goodmeetMeetingsData !== 'undefined' && goodmeetMeetingsData.setup_guide_url )
+		|| 'https://sovlix.com/docs/how-to-connect-google-meet-to-wordpress-with-goodmeet/';
+	const docsUrl = setupGuideUrl;
 	const consoleUrl = 'https://console.cloud.google.com/apis/credentials';
 
 	/*
@@ -133,6 +139,74 @@ const ConnectTab = ( {
 		onClick: () => {
 			window.location.href = link;
 		},
+	};
+
+	/*
+	 * One Google connection for everything GoodMeet does, shown as the
+	 * services it covers. With Classroom on, the same account also needs
+	 * Classroom's permissions; Google asks for them once, on top of what it
+	 * already allowed, so that is one row here rather than a second connect
+	 * flow somewhere else.
+	 */
+	const serviceRow = ( { name, text, tone, status, logo, action } ) => (
+		<li className="gmt-flex gmt-flex-wrap gmt-items-center gmt-gap-x-4 gmt-gap-y-2 gmt-m-0 gmt-px-[18px] gmt-py-3.5 gmt-shadow-[inset_0_1px_0_#F1F5F9] first:gmt-shadow-none">
+			<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-slate-50 gmt-shadow-[inset_0_0_0_1px_#E5E7EB]" aria-hidden="true">{ logo }</span>
+			<div className="gmt-min-w-0 gmt-flex-1">
+				<p className="gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-text-slate-900">{ name }</p>
+				<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-slate-600">{ text }</p>
+			</div>
+			<span className={ `gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-6 gmt-px-2.5 gmt-rounded-full gmt-text-[12px] gmt-font-medium ${ { good: 'gmt-bg-emerald-50 gmt-text-[#067647]', warn: 'gmt-bg-amber-50 gmt-text-amber-800', off: 'gmt-bg-slate-100 gmt-text-slate-600' }[ tone ] }` }>
+				<span className={ `gmt-w-1.5 gmt-h-1.5 gmt-rounded-full ${ { good: 'gmt-bg-emerald-500', warn: 'gmt-bg-amber-500', off: 'gmt-bg-slate-400' }[ tone ] }` } aria-hidden="true" />
+				{ status }
+			</span>
+			{ action }
+		</li>
+	);
+
+	const LINK_BTN = 'gmt-inline-flex gmt-items-center gmt-justify-center gmt-shrink-0 gmt-min-h-8 gmt-px-3 gmt-rounded-lg gmt-no-underline gmt-text-[12.5px] gmt-font-semibold focus-visible:gmt-outline focus-visible:gmt-outline-2 focus-visible:gmt-outline-offset-2 focus-visible:gmt-outline-brand';
+
+	const servicesCard = ( state ) => {
+		const on = !! ( state && state.enabled );
+		const granted = !! ( state && state.granted );
+
+		return (
+			<div className="gmt-mt-4 gmt-rounded-[14px] gmt-bg-white gmt-overflow-hidden gmt-shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_0_0_1px_#E5E7EB]">
+				<div className="gmt-px-[18px] gmt-pt-4 gmt-pb-3">
+					<p className="gmt-m-0 gmt-text-[15px] gmt-font-semibold gmt-text-slate-900">{ __( 'Google services', 'goodmeet' ) }</p>
+					<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-text-slate-600">{ __( 'What this one connection is used for.', 'goodmeet' ) }</p>
+				</div>
+				<ul className="gmt-m-0 gmt-p-0 gmt-list-none gmt-shadow-[inset_0_1px_0_#F1F5F9]">
+					{ serviceRow( {
+						name: 'Google Meet',
+						text: __( 'Creates a Meet link for every meeting.', 'goodmeet' ),
+						tone: 'good',
+						status: __( 'Connected', 'goodmeet' ),
+						logo: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F9D58" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2" /><path d="m15.5 10 6-3.5v11l-6-3.5" /></svg>,
+					} ) }
+					{ serviceRow( {
+						name: 'Google Calendar',
+						text: __( 'Adds each meeting to the calendar and sends invites.', 'goodmeet' ),
+						tone: 'good',
+						status: __( 'Connected', 'goodmeet' ),
+						logo: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" /></svg>,
+					} ) }
+					{ serviceRow( {
+						name: 'Google Classroom',
+						text: on
+							? ( granted ? __( 'Posts meetings to your classes and reads class lists.', 'goodmeet' ) : __( 'Needs one more permission on this same account. Google asks once; Meet and Calendar stay as they are.', 'goodmeet' ) )
+							: __( 'Off. Turn it on to post meetings to your classes.', 'goodmeet' ),
+						tone: on ? ( granted ? 'good' : 'warn' ) : 'off',
+						status: on ? ( granted ? __( 'Allowed', 'goodmeet' ) : __( 'Needs permission', 'goodmeet' ) ) : __( 'Off', 'goodmeet' ),
+						logo: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F9AB00" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>,
+						action: on
+							? ( ! granted && state.consent_url && (
+								<a href={ state.consent_url } className={ `${ LINK_BTN } gmt-bg-brand gmt-text-white hover:gmt-bg-brand-hover hover:gmt-text-white focus:gmt-text-white` }>{ __( 'Allow access', 'goodmeet' ) }</a>
+							) )
+							: <a href="admin.php?page=goodmeet-integrations" className={ `${ LINK_BTN } gmt-bg-white gmt-text-slate-800 gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-bg-slate-50 hover:gmt-text-slate-900` }>{ __( 'Turn on', 'goodmeet' ) }</a>,
+					} ) }
+				</ul>
+			</div>
+		);
 	};
 
 	const body = ( () => {
@@ -169,6 +243,7 @@ const ConnectTab = ( {
 			</li>
 		);
 
+
 		if ( isPermitted ) {
 			return (
 				<div className="gmt-tw">
@@ -179,6 +254,7 @@ const ConnectTab = ( {
 							<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-[#085D3A]">{ langString( 'meet_connected' ) }</p>
 						</div>
 					</div>
+
 				</div>
 			);
 		}
@@ -306,6 +382,29 @@ const ConnectTab = ( {
 
 	return (
 		<div className="goodmeet-connect-tab-content">
+			{ /*
+			   The written guide, in view whether or not the card's own steps are
+			   folded open, and after connecting too: the usual reason to come
+			   back to this screen is to redo part of the Google Cloud setup.
+			 */ }
+			<div className="gmt-tw">
+				<a
+					href={ setupGuideUrl }
+					target="_blank"
+					rel="noopener noreferrer"
+					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-4 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-[#EEF4FE] gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#C7DCFD] hover:gmt-shadow-[inset_0_0_0_1px_#9CC2FB] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
+				>
+					<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-white gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
+						<Icon name="book" size={ 17 } />
+					</span>
+					<span className="gmt-min-w-0 gmt-flex-1">
+						<span className="gmt-block gmt-text-[13.5px] gmt-font-semibold">{ __( 'Setup guide: connect Google Meet to WordPress', 'goodmeet' ) }</span>
+						<span className="gmt-block gmt-mt-0.5 gmt-text-[12.5px] gmt-leading-[18px] gmt-text-slate-600">{ __( 'Every step with screenshots, from the Google Cloud project to your first meeting.', 'goodmeet' ) }</span>
+					</span>
+					<Icon name="external" size={ 15 } />
+				</a>
+			</div>
+
 			<MhCredentialGroup
 				title={ langString( 'google_credentials' ) }
 				storageKey="gmt-google-oauth"
@@ -335,8 +434,17 @@ const ConnectTab = ( {
 							title: langString( 'gg3_t' ),
 							detail: langString( 'gg3_d' ),
 							slot: (
-								<div className="gmt-cred__copy">
-									<input type="text" readOnly value={ redirectUrl } id="google-redirect-url" aria-label={ langString( 'conn_redirect_url' ) } />
+								/* The whole URL, wrapped, rather than a one-line field that
+								   cut it off at "admin.php?page=": Google needs an exact
+								   match, so the reader has to be able to see all of it. */
+								<div className="gmt-cred__copy is-stacked">
+									<code className="gmt-cred__url" id="google-redirect-url" aria-label={ langString( 'conn_redirect_url' ) }>
+										{ /* Breaks only before ? and &, never at a hyphen inside a
+										     parameter, so no line looks like the end of the URL. */ }
+										{ String( redirectUrl || '' ).split( /(?=[?&])/ ).map( ( part, i ) => (
+											<React.Fragment key={ i }>{ i > 0 && <wbr /> }<span className={ i > 0 ? 'gmt-cred__url-part' : undefined }>{ part }</span></React.Fragment>
+										) ) }
+									</code>
 									<button type="button" onClick={ handleCopy }>
 										{ copied ? langString( 'sc_copied' ) : langString( 'sc_copy' ) }
 									</button>
@@ -350,6 +458,12 @@ const ConnectTab = ( {
 			>
 				{ body }
 			</MhCredentialGroup>
+
+			{ /* Always in view, not inside the folded card: it is the one thing
+			     still to do once Classroom is switched on. */ }
+			{ isPermitted && (
+				<div className="gmt-tw">{ servicesCard( classroom ) }</div>
+			) }
 		</div>
 	);
 };

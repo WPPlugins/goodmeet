@@ -122,9 +122,14 @@ function repeatLabel( option ) {
 		yearly: __( 'Repeats yearly', 'goodmeet' ),
 	};
 
+	/* Google Meet stores `recurrence_option` as 1-4 (see googlemeet/options.js),
+	   other platforms may store the word. */
+	const byNumber = { 1: 'daily', 2: 'weekly', 3: 'monthly', 4: 'yearly' };
+	const key = byNumber[ String( option ) ] || String( option || '' ).toLowerCase();
+
 	// Older meetings were saved before the cadence was stored, so the fact that
 	// it repeats has to survive not knowing how often.
-	return words[ option ] || __( 'Repeats', 'goodmeet' );
+	return words[ key ] || __( 'Repeats', 'goodmeet' );
 }
 
 /*

@@ -3,7 +3,7 @@ import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import moment from 'moment-timezone';
 
-import RichText from '../kit/RichText';
+import DescriptionEditor from '../kit/DescriptionEditor';
 import ProLock from '../kit/ProLock';
 import DateTimeField from '../kit/DateTimeField';
 import zoneOf from '../kit/zone';
@@ -12,14 +12,73 @@ import FormRow from '../kit/FormRow';
 import Segmented, { fitsSegmented } from '../kit/Segmented';
 import Presets from '../kit/Presets';
 import StepCard from '../kit/StepCard';
+import MoreRows from '../kit/MoreRows';
 import ThumbnailPicker from '../kit/ThumbnailPicker';
+import ClassroomCard from './ClassroomCard';
+import LmsCoursesCard from './LmsCoursesCard';
 import WeekdayPicker from '../kit/WeekdayPicker';
 import googleMeetOptions from './options';
 import selectStyles from '../kit/selectStyles';
-import { Select as KitSelect, Switch, TextInput } from '../kit/controls';
+import { RING } from '../../../common/tokens';
+import { Select as KitSelect, Switch, TextArea, TextInput } from '../kit/controls';
 import { isProActive, langString } from '../../../../Helpers';
+import minuteOptions from '../../../common/fields/minuteOptions';
 
-const { sprintf } = wp.i18n;
+const { __, sprintf } = wp.i18n;
+
+/**
+ * A repeating meeting's default last day: one month after its start.
+ *
+ * The end date used to open on today, which is before the first session for
+ * any meeting not starting today, and Google then receives an UNTIL that ends
+ * the series before it begins.
+ *
+ * @param {string} start    The start, ISO.
+ * @param {string} timezone The meeting's timezone.
+ * @return {string} ISO string in the meeting's timezone.
+ */
+export function defaultEndDate( start, timezone ) {
+	return moment.tz( start || undefined, zoneOf( timezone ) ).add( 1, 'month' ).format();
+}
+
+/**
+ * True when "Ends on" is chosen and its day falls before the start's day.
+ *
+ * Compared by calendar day in the meeting's timezone, because the end is
+ * picked as a day: ending on the day it starts is a valid one-session series.
+ *
+ * @param {Object} formData The form state.
+ * @return {boolean}
+ */
+export function endsBeforeStart( formData ) {
+	if ( ! formData.enable_recurring_meeting || 'date' !== formData.end_type || ! formData.end_date_time || ! formData.startDateTime ) {
+		return false;
+	}
+
+	const zone = zoneOf( formData.meeting_timezone );
+
+	return moment.tz( formData.end_date_time, zone ).isBefore( moment.tz( formData.startDateTime, zone ), 'day' );
+}
+
+/**
+ * The extra field changes a new start brings: an end date that would now fall
+ * before it moves to one month after it.
+ *
+ * @param {Object} formData The form state before the change.
+ * @param {string} start    The new start, ISO.
+ * @return {Object} Fields to merge, possibly empty.
+ */
+export function endFollowsStart( formData, start ) {
+	if ( ! formData.end_date_time ) {
+		return {};
+	}
+
+	const zone = zoneOf( formData.meeting_timezone );
+
+	return moment.tz( formData.end_date_time, zone ).isBefore( moment.tz( start, zone ), 'day' )
+		? { end_date_time: defaultEndDate( start, formData.meeting_timezone ) }
+		: {};
+}
 
 /*
  * Every Google Meet field, once, sorted into the groups the create flow steps
@@ -70,6 +129,10 @@ export default function googleMeetGroups( {
 	handleWeekdays,
 	/* GoodMeet only: option lists for the co-host and visibility rows. */
 	lookups = { roleOptions: [], userOptions: [] },
+	/* Set on the edit screen, where the Classroom card shows the post status. */
+	meetingId = 0,
+	/* Edit screen only: why the saved course links could not be read. */
+	lmsLoadError = '',
 } ) {
 	const options = googleMeetOptions();
 	const pro = isProActive();
@@ -221,15 +284,19 @@ export default function googleMeetGroups( {
 
 	const basicsMore = (
 		<>
-			<FormRow label={ langString( 'meeting_summary' ) } hint={ langString( 'meeting_summary_help' ) }>
+			{ /* A textarea: the summary is the body of the calendar invite and often runs to a few lines. */ }
+			<FormRow label={ langString( 'meeting_summary' ) } hint={ langString( 'meeting_summary_help' ) } wide>
 				{ ( id ) => (
-					<TextInput
-						id={ id }
-						name="meeting_summary"
-						placeholder={ langString( 'summary_placeholder' ) }
-						value={ formData.meeting_summary }
-						onChange={ handleChange }
-					/>
+					/* Same width as the Meeting name field above it. */
+					<div className="gmt-w-full gmt-max-w-[340px] max-[600px]:gmt-max-w-none">
+						<TextArea
+							id={ id }
+							name="meeting_summary"
+							placeholder={ langString( 'summary_placeholder' ) }
+							value={ formData.meeting_summary }
+							onChange={ handleChange }
+						/>
+					</div>
 				) }
 			</FormRow>
 		</>
@@ -299,7 +366,7 @@ export default function googleMeetGroups( {
 								onChange={ handleChange }
 								width={ 84 }
 								ariaLabel={ langString( 'minutes' ) }
-								options={ [ 0, 15, 30, 40 ].map( ( minute ) => ( { value: minute, label: String( minute ) } ) ) }
+								options={ minuteOptions( formData.duration_minutes ) }
 							/>
 
 							<span className="gmt-text-[13px] gmt-text-slate-600">
@@ -422,16 +489,45 @@ export default function googleMeetGroups( {
 					} ) }
 
 					{ 'date' == formData.end_type && 5 != formData.recurrence_option && (
-						<FormRow label={ langString( 'set_end_date' ) } hint={ langString( 'set_end_date_help' ) }>
+						<FormRow
+							label={ langString( 'set_end_date' ) }
+							hint={ langString( 'set_end_date_help' ) }
+							error={ showErrors && endsBeforeStart( formData ) ? langString( 'err_end_before_start' ) : '' }
+						>
 							{ ( id ) => (
-								<DateTimeField
-									id={ id }
-									value={ formData.end_date_time }
-									timezone={ formData.meeting_timezone }
-									onChange={ ( next ) => handleChange( 'end_date_time', next ) }
-									min={ moment().format() }
-									withTime={ false }
-								/>
+								<>
+									<DateTimeField
+										id={ id }
+										value={ formData.end_date_time }
+										timezone={ formData.meeting_timezone }
+										onChange={ ( next ) => handleChange( 'end_date_time', next ) }
+										min={ formData.startDateTime || moment().format() }
+										withTime={ false }
+									/>
+									{ /*
+									  * The wizard finds problems with `:invalid`, opens their
+									  * step and focuses them. The day picker is a button, so
+									  * this stand-in carries the state and hands focus on.
+									  */ }
+									{ endsBeforeStart( formData ) && (
+										<input
+											className="gmt-sr-only"
+											type="text"
+											value=""
+											required
+											tabIndex={ -1 }
+											aria-hidden="true"
+											onChange={ () => {} }
+											onFocus={ () => {
+												const day = document.getElementById( id );
+
+												if ( day ) {
+													day.focus();
+												}
+											} }
+										/>
+									) }
+								</>
 							) }
 						</FormRow>
 					) }
@@ -469,39 +565,18 @@ export default function googleMeetGroups( {
 				locked: ! pro,
 			} ) }
 
-			{ selectRow( {
-				label: langString( 'visibility_on_calendar' ),
-				hint: langString( 'google_visibility_hint' ),
-				name: 'event_visibility',
-				value: formData.event_visibility,
-				opts: options.visibility,
-				locked: ! pro,
-			} ) }
-
+			{ /*
+			  * Of the four Google Calendar choices only "Send updates" decides
+			  * something people notice (who gets an email). The other three
+			  * fold into "More options" at the foot of this card (Hick's law).
+			  * Same fields, same names, still mounted, so the payload is unchanged.
+			  */ }
 			{ selectRow( {
 				label: langString( 'send_updates' ),
 				hint: langString( 'send_updates_hint' ),
 				name: 'send_updates',
 				value: formData.send_updates,
 				opts: options.sendUpdates,
-				locked: ! pro,
-			} ) }
-
-			{ selectRow( {
-				label: langString( 'default_event_status' ),
-				hint: langString( 'event_status_hint' ),
-				name: 'event_status',
-				value: formData.event_status,
-				opts: options.eventStatus,
-				locked: ! pro,
-			} ) }
-
-			{ selectRow( {
-				label: langString( 'transparency' ),
-				hint: langString( 'transparency_hint' ),
-				name: 'transparency',
-				value: formData.transparency,
-				opts: options.transparency,
 				locked: ! pro,
 			} ) }
 
@@ -607,21 +682,97 @@ export default function googleMeetGroups( {
 					) }
 				</FormRow>
 			) }
+
+			<MoreRows label={ __( 'More options', 'goodmeet' ) } summary={ __( 'Calendar visibility, status, show as', 'goodmeet' ) }>
+				{ selectRow( {
+					label: langString( 'visibility_on_calendar' ),
+					hint: langString( 'google_visibility_hint' ),
+					name: 'event_visibility',
+					value: formData.event_visibility,
+					opts: options.visibility,
+					locked: ! pro,
+				} ) }
+
+				{ selectRow( {
+					label: langString( 'default_event_status' ),
+					hint: langString( 'event_status_hint' ),
+					name: 'event_status',
+					value: formData.event_status,
+					opts: options.eventStatus,
+					locked: ! pro,
+				} ) }
+
+				{ selectRow( {
+					label: langString( 'transparency' ),
+					hint: langString( 'transparency_hint' ),
+					name: 'transparency',
+					value: formData.transparency,
+					opts: options.transparency,
+					locked: ! pro,
+				} ) }
+			</MoreRows>
 		</StepCard>
 	);
 
 	/* --------------------------------------------------------------- page -- */
 
+	/*
+	 * Empty follows Settings → Meeting themes, so changing the site default
+	 * still moves this meeting. A saved theme that is no longer registered
+	 * (its add-on is off) stays listed, so saving the form never drops it.
+	 */
+	/* Meetings saved before this field have no value and follow the default.
+	   Missing or partial data (an older cached script, another plugin's
+	   enqueue) still gives a working select. */
+	const themes = ( window.goodmeetMeetingsData && window.goodmeetMeetingsData.meeting_themes ) || {};
+	const themeChoices = Array.isArray( themes.choices ) ? themes.choices.filter( ( o ) => o && o.value ) : [];
+	const themeValue = 'string' === typeof formData.meeting_theme ? formData.meeting_theme : '';
+	const themeOptions = [
+		{ value: '', label: sprintf( langString( 'meeting_theme_site_default' ), themes.default_label || langString( 'default' ) ) },
+		...themeChoices,
+	];
+	if ( themeValue && ! themeChoices.some( ( o ) => o.value === themeValue ) ) {
+		themeOptions.push( { value: themeValue, label: sprintf( langString( 'meeting_theme_unavailable' ), themeValue ) } );
+	}
+	const themeHint = themes.settings_url
+		? (
+			<>
+				{ langString( 'meeting_theme_hint' ) }{ ' ' }
+				<a
+					className={ `gmt-font-medium gmt-text-brand gmt-underline gmt-underline-offset-2 hover:gmt-text-brand-hover ${ RING }` }
+					href={ themes.settings_url }
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{ langString( 'meeting_theme_customize' ) }
+					<span className="gmt-sr-only">{ __( '(opens in a new tab)', 'goodmeet' ) }</span>
+				</a>
+			</>
+		)
+		: langString( 'meeting_theme_hint' );
+
 	const page = (
 		<StepCard title={ langString( 'cm_q_page' ) } summary={ langString( 'cm_q_page_sub' ) }>
+			<FormRow label={ langString( 'meeting_theme' ) } hint={ themeHint }>
+				{ ( id ) => (
+					<KitSelect
+						id={ id }
+						name="meeting_theme"
+						value={ themeValue }
+						onChange={ handleChange }
+						options={ themeOptions }
+					/>
+				) }
+			</FormRow>
+
 			<FormRow
 				label={ langString( 'meeting_description' ) }
 				hint={ langString( 'meeting_description_help' ) }
-				wide
+				stack
 			>
 				{ () => (
 					<div className="gmt-w-full">
-						<RichText
+						<DescriptionEditor
 							value={ meetingDescription }
 							onChange={ handleMeetingDescription }
 							placeholder={ langString( 'description_placeholder' ) }
@@ -665,5 +816,14 @@ export default function googleMeetGroups( {
 
 	/* Null, not an empty card: the wizard drops a step with no content, so the
 	   rail shows four rather than five with one of them blank. */
-	return { basicsRows, basicsMore, schedule, access, inmeeting: null, page };
+	const accessWithClassroom = (
+		<>
+			{ access }
+			<ClassroomCard formData={ formData } handleChange={ handleChange } meetingId={ meetingId } />
+			{ /* Renders only when an extension supplies course data; see LmsCoursesCard. */ }
+			<LmsCoursesCard formData={ formData } handleChange={ handleChange } meetingId={ meetingId } loadError={ lmsLoadError } />
+		</>
+	);
+
+	return { basicsRows, basicsMore, schedule, access: accessWithClassroom, inmeeting: null, page };
 }

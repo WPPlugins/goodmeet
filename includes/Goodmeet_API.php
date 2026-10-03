@@ -46,6 +46,8 @@ if ( ! class_exists( 'Goodmeet_API' ) ) {
 			$meetings->register_routes();
 			$settings = new API\Goodmeet_Settings();
 			$settings->register_routes();
+			$classroom = new API\Goodmeet_Classroom_API();
+			$classroom->register_routes();
 		}
 	}
 }

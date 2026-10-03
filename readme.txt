@@ -1,214 +1,106 @@
 === GoodMeet - Google Meet Integration for Webinar, Meeting & Video Conference ===
-**Contributors:** sovlix  
-**Tags:** google meet, video conference, virtual meetings, online classes, calendar sync  
-**Requires at least:** 5.0  
-**Tested up to:** 7.1
-**Requires PHP:** 7.4
-**Stable tag:** 2.0.0
-**License:** GPL-2.0+  
-**License URI:** http://www.gnu.org/licenses/gpl-2.0.txt  
+Contributors: sovlix
+Tags: google meet, video conference, virtual meetings, online classes, calendar sync
+Requires at least: 5.0
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 2.1.0
+License: GPL-2.0+
+License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
-Easily schedule and manage Google Meetings directly from your WordPress. Sell meetings, create webinars, and more.
+Create, schedule and sell Google Meet meetings from WordPress. Meeting page themes, Google Calendar, Google Classroom, LMS and WooCommerce.
 
 == Description ==
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)** 
+**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**
 
-**GoodMeet** is a powerful and easy-to-use WordPress plugin that allows you to create, schedule, and manage Google Meet video meetings right from your WordPress site. It’s perfect for **educators, consultants, business owners, and anyone hosting virtual events or meetings.**
+**GoodMeet** lets you create, schedule and manage Google Meet meetings right from your WordPress site. It is built for **educators, coaches, consultants, course creators and anyone who runs online classes, webinars or client calls.**
 
-Sync with Google Calendar, embed meetings using shortcodes, and integrate with WooCommerce and LMS platforms with Good Meet. Seamlessly connect Google Calendar, automate meeting creation through WooCommerce or bookings, and embed Google Meet links across your site with customizable shortcodes and blocks.  
+Every meeting gets a Google Meet link, a Google Calendar event and its own page on your site. Pick a design for that page, embed meetings anywhere with shortcodes and blocks, and connect GoodMeet to your LMS, Google Classroom or WooCommerce store.
 
-Whether you're offering webinars, online classes, or virtual consultations, Good Meet streamlines your workflow and enhances user experience.
+Features marked **(Pro)** need [GoodMeet Pro](https://sovlix.com/goodmeet-pricing/). Everything else is in this free plugin.
+
+New to GoodMeet? The [step-by-step guides](https://sovlix.com/docs/) walk you through every feature, from connecting your Google account to selling meetings.
 
 == 💡 Use Cases ==
-- Host unlimited virtual classrooms and coaching sessions.
-- Sell and schedule consultations through WooCommerce.
-- Run webinars and live training events.
-- Attach meetings to course lessons or booking confirmations.
+- Run live classes for your Tutor LMS, LearnPress, Academy LMS or LifterLMS courses.
+- Post meetings to your Google Classroom classes.
+- Sell consultations, webinars and online classes through WooCommerce.
+- Let marketplace vendors sell their own meetings on Dokan, WCFM or MultiVendorX.
+- Let instructors create and host meetings from the front end of your site.
 
-== 🔥 Integration Summery ==
-- Schedule and join Google Meet sessions directly from WordPress.  
-you can write summary for your Google meetings
-- You can set your timezone
-- Set default reminder time to get an email notification.
-- Set default status for Google Meet event
-- Add meetings to Google Calendar for automated reminders.  
-- Transparency: Select if the events block time on the calendar by default.
-- Select how to send notifications about the creation of the new event.
-- Simple and user-friendly interface to manage Google Meet events.  
-- Set default visibility of the event on the calendar.
-- Effortlessly embed Google Meeting links with shortcodes.  
+== 🚀 Getting Started ==
+- **Guided setup:** a Get Started page walks you through connecting Google and creating your first meeting.
+- **Your own Google Cloud project:** upload your OAuth client file once, approve access, and one connection covers Google Meet, Google Calendar and Google Classroom.
+- **Meeting wizard:** create and edit meetings in clear steps: details, date and time, access and controls, page design.
+- **Rich descriptions:** write meeting descriptions in the WordPress editor, with headings, lists and links.
+- **Meeting defaults:** set the time zone, reminder and calendar rules once, and every new meeting starts with them.
+- Full guide: [How to Connect Google Meet to WordPress](https://sovlix.com/docs/)
 
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
+== 🎨 Meeting Page Themes ==
+Every meeting has its own page on your site. Choose how it looks.
 
-== ✅ WooCommerce Integration ==
+- **2 free themes:** Classic and Paper.
+- **12 Pro themes (Pro):** Cover, Studio, Cadence, Guestlist, Admit, Lobby, Lesson, Keynote, Consult, Aurora, Journal and Encore, each made for a kind of meeting such as webinars, recurring standups, consultations or lessons.
+- **Theme per meeting:** set a site-wide theme, then pick a different one on any single meeting.
+- **Style controls:** brand colour, button shape, sidebar side, thumbnail, and hiding the theme header and footer.
+- **Page background and custom background colour (Pro).**
+- **Clear meeting states:** countdown before the start, a Join button while live, and an ended state once the meeting is over.
 
-Monetize your webinars, meetings, and online events with **WooCommerce Integration**. Whether you're selling consultation services, virtual courses, or tickets to webinars, GoodMeet makes it easy to connect and manage your meetings with WooCommerce.  
+== 📅 Meetings & Google Calendar ==
+- Create Google Meet meetings with a Google Calendar event for each one.
+- Set the time zone, duration, reminder and event status.
+- Choose who gets calendar emails, whether the event shows as busy or free, and its visibility.
+- Countdown timer, add-to-calendar buttons and meeting thumbnails.
+- Duplicate meetings with one click.
+- **Recurring meetings (Pro):** daily, weekly, monthly or yearly, ending on a date, after a number of sessions, or never.
+- **Registration (Pro):** ask visitors for their name and email before they get the join link.
+- **Page access (Pro):** open to everyone, logged-in users only, or selected roles.
+- **Password and co-hosts (Pro):** protect a meeting and add co-hosts.
 
-- **Sell Meetings and Events**
-   - Create WooCommerce products linked to your meetings.  
-   - Sell consultations, webinars, or online classes directly through your shop.
+== 🧩 Shortcodes & Blocks ==
+- Meeting list shortcode: a searchable, sortable table of the meetings each visitor may open.
+- Single meeting shortcode with options to hide the details, timer or calendar box.
+- Google Meet block for the block editor and an Elementor widget.
+- Embedded meetings follow the same page access rule as the meeting page.
 
-- **Automated Meeting Creation**
-   - Automatically generate meetings when a WooCommerce product is purchased.
+== 🎓 LMS Integration ==
+Add Google Meet live classes to your courses.
 
-- **Customizable Product Options**
-   - Offer meeting bundles, ticket variations, or session add-ons.  
+- **Works with Tutor LMS, LearnPress, Academy LMS and LifterLMS (Pro).**
+- **Live classes on lessons and courses (Pro):** instructors schedule a live class from the course editor, and enrolled students see it on the lesson with a countdown and Join button.
+- **Course access (Pro):** only enrolled students can join.
+- Each LMS has its own switch under Integrations.
 
-- **User Notifications**
-   - Notify attendees with meeting details after purchase confirmation.  
+== 🏫 Google Classroom ==
+- Turn on Google Classroom, see the classes you teach and their students, and post a meeting to a class stream. The post updates when you edit the meeting.
+- **Create classes and send invites (Pro).**
+- **Link classes to Tutor LMS, LearnPress and Academy LMS courses (Pro).**
+- **Attendance, student sign-in and teacher and student dashboards (Pro).**
 
-- **Integration with Payment Gateways**
-   - Use any WooCommerce-compatible payment gateway to sell your meetings.  
+== 👩‍🏫 Instructors & Front End ==
+- **Instructors (Pro):** add instructors who create and host their own meetings.
+- **Front-end meetings (Pro):** instructors create meetings from a dashboard page on your site, without wp-admin.
+- **Instructor and student dashboards (Pro)** with meetings, classes, students and attendance.
+- Students never see Google setup messages. Only admins and instructors do.
 
-== ✅ Multi-Vendor Support ==  
-Empower vendors to manage their own meetings, webinars, and events with **Multi-Vendor Support**. This feature integrates seamlessly with top multi-vendor plugins to create a streamlined experience for vendors and marketplace owners alike.  
+== 🛒 WooCommerce ==
+- **Sell meetings (Pro):** link a meeting to a WooCommerce product and sell tickets.
+- Buyers get the meeting details in their order email and in My Account.
+- Use any WooCommerce payment gateway.
+- **WooCommerce Bookings (Pro):** create a Google Meet meeting for each confirmed booking.
 
-- **Vendor Independence**
-   - Each vendor can create and manage their own meetings without admin intervention.  
+== 🏪 Multi-Vendor Marketplaces ==
+- **Dokan, WCFM Marketplace and MultiVendorX (Pro):** vendors sell their own meetings from their vendor dashboard.
+- **Vendors use their own calendar:** turn it on to let each vendor connect their own Google account from a Configure page. Turn it off and meetings use the site owner's account.
+- Each marketplace has its own switch under Integrations.
 
-- **Compatible Multi-Vendor Plugins**
-   - Works with **Dokan**, **WCFM Marketplace**, and **MultivendorX**.  
+== ✅ More ==
+- Works on phones and tablets, and the admin meets WCAG 2.2 AA.
+- Translation ready.
+- Built with React. The uncompiled source ships with the plugin.
 
-- **Vendor-Specific Dashboards**
-   - Vendors can view and manage their meetings directly from their dashboard.  
-
--  **Automated Meeting Creation**
-   - Allow vendors to link meetings to their products or services.  
-
-- **Vendor Branding**
-   - Customize meeting links and branding for individual vendors. 
-
-
-== ✅ LMS Integration ==
-Take online learning to the next level with **GoodMeet's LMS Integration**. Whether you’re managing a virtual classroom or running an educational webinar, GoodMeet works seamlessly with leading LMS plugins.  
-
-- **Compatible LMS Platforms**
-   - Fully compatible with **LearnDash**, **Tutor LMS**, **LearnPress**, **LifterLMS**, **Academy LMS**, and more.  
-   - Schedule and host meetings directly within your LMS dashboard.
-
--  **Automated Virtual Classrooms**
-   - Automatically create virtual classrooms for specific courses or lessons.  
-   - Attach meeting links to course materials or lesson modules.
-
-- **Shortcodes for Easy Embedding**
-   - Use simple shortcodes to embed meetings into courses or lesson pages.
-  
-- **Insert lessons and courses using shortcodes**
- - Easily embed meetings into your lessons with a dedicated button on the editor to insert meeting shortcodes automatically
-
--  **Role-Specific Access**
-   - Restrict meetings to course enrollees, ensuring privacy and relevance.
-
--  **Student Progress Tracking**  
-   - Monitor attendance and participation through the LMS dashboard.  
-
-
-== ✅ Booking Integration ==
-
-Streamline your scheduling process with **Booking Integration**. GoodMeet works with popular booking plugins to ensure meetings are automatically created for every confirmed booking.  
-
-- **Real-Time Booking Sync**
-   - Automatically create and schedule meetings based on booking confirmations.  
-
-- **Calendar Compatibility**
-   - Sync bookings with Google Calendar to ensure availability.  
-
-- **Multiple Booking Plugin Compatibility**  
-   - Works seamlessly with **WooCommerce Booking**.  
-
-- **Flexible Booking Options**
-   - Offer one-on-one sessions, group classes, or recurring appointments.  
-
-- **Custom Booking Notifications**
-   - Automatically send meeting links and details with booking confirmation emails.
-
-- **Avoid Double-Bookings**
-   - Intelligent scheduling ensures no overlapping meetings or appointments.  
-
-== ✅ Appointment Scheduling ==
-
-Simplify and optimize your appointment management with **Appointment Scheduling Integration**. GoodMeet allows you to seamlessly handle appointment bookings, link them with virtual meetings, and keep your schedule organized.
-
-- **Automated Meeting Creation**
-   - Automatically generate virtual meeting links for every confirmed appointment.  
-
-- **Real-Time Availability**
-   - Set up real-time availability to prevent overlapping appointments and meetings.  
-
-- **Custom Time Slots**
-   - Define specific time slots for appointments based on your schedule.  
-
-- **Email & SMS Notifications**
-   - Automatically notify attendees with meeting details after they book an appointment.  
-
-- **Google Calendar Sync**
-   - Keep appointments and meetings in sync with Google Calendar.  
-
-- **Recurring Appointments**
-   - Enable recurring sessions for long-term clients or projects.  
-
-== ✅ Google Calendar Sync ==
-Never miss a meeting with **Google Calendar Integration**. GoodMeet ensures your schedules are always up-to-date, helping you manage meetings, bookings, and events without conflicts.  
-
-- **Real-Time Calendar Sync**
-   - Automatically sync meetings, bookings, and events with Google Calendar.  
-
-- **List and Access Recordings**
- - Easily access and list all your Goolge meeting and webinar recordings directly within WordPress. This ensures that your content is well-organized and easily available for on-demand viewing.
-
-- **Show Events in Calendar**
- - Provide a convenient calendar view of your meeting schedule. Displaying all upcoming meeting in one place gives your audience a clear picture of your event lineup.
-
--  **Event Reminders**
-   - Send automated notifications and reminders to participants directly through Google Calendar.  
-
-- **Avoid Scheduling Conflicts**
-   - Integration ensures no overlapping meetings or double bookings.  
-
-- **Multi-User Calendar Management**
-   - Each team member or vendor can sync their own meetings to their personal Google Calendar.  
-
-- **Custom Event Details**
-   - Include meeting platform, links, and participant instructions in calendar entries. 
-
-- Integrates with Outlook, iCal, and other popular calendar apps (upcoming) 
-
-== ✅ Multi-Language Support ==
-- Translate the plugin into your preferred language with built-in support for internationalization.
-
-== ✅ Customizable & User-Friendly ==
-- Easy setup and management for instant meetings.  
-- Fully customizable shortcodes for embedding meetings.  
-- Compatible with **Elementor** and **Gutenberg**. 
-
-== ✅ Built for Developers ==
-- Fully customizable source code for advanced developers.  
-- Use Gutenberg blocks and Elementor widgets to simplify meeting management.
-
-== ✅ 🔥 More Additional Features ==
-- **Custom Meeting Thumbnails** for better look. You can display the meeting list with **table view** and **board view**.
-- **Recurring** meetings and event **scheduling**.  
-- **Shortcodes & Blocks:** Easily integrate meetings with **Gutenberg** and **Elementor**. We have too many variations of shortcode, like for all meetings, integration specific individual meeting, etc.
-- **Countdown Timer:** Build anticipation and increase attendance by adding a countdown timer to your upcoming meetings and webinars. This keeps users excited and aware of when the next meeting will begin.
-- **Duplicate Meetings and Webinars:** Save time by duplicating existing Google meetings or webinars with a simple click. This is perfect for recurring or similar events, allowing you to quickly replicate successful Google meeting.
-- **Meeting Height & Width Customization:** Enjoy added flexibility in meeting display by adjusting height and width settings.
-- **Custom Domains:** Personalize meeting URLs for a professional touch.
-- **Countdown Timers:** Boost engagement by adding timers to upcoming events.
-- **Multi-Agent Support:** Host meetings with multiple presenters or participants.
-- **Detailed Reports:** Track participation and analyze engagement.
-- **Private Meetings:** Ensure user privacy with password-protected sessions.
-- **Multi-Language Support:** Translate the plugin into your preferred language with built-in support for internationalization.
-- **Advanced reporting and analytics** for meeting participation.
-- Secure **password-protected** meetings.
-- Enhanced branding options with **custom meeting URLs**.
-- Privacy-focused user-specific meetings.   
-- Priority support and updates.
-
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
-
-== 🤔 Why a standalone GoogleMeet plugin? 
-Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser-optimized** for you. You may find us by searching GoodMeet, Good Meet, GoogleMeet, GoogleMeets, Google Meeting, GoogleMeetings, Google Meetings, Google webinar, Google Meet for WordPress, Google Meet booking, Appointment Bookings for GoogleMeet, etc.
+**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**
 
 == 📢 Hear From Our Users ==
 
@@ -227,15 +119,21 @@ Focusing solely on Google Meet lets GoodMeet stay **lightweight, fast, and laser
 *This plugin help me a lot, easy to setup and use. i just connect google account and meetings working fine inside word-press. not complicated, simple and save me time. really like it, thanks dev team!
 - by @marklink*
 
-
-**🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**  
-
 == 😍 Other Plugins from Our team ==
 - **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Zoom Meeting, Google Meet, Jitsi Meet & Webex integration. The All-in-One Webinar & Video Conference Solution for WordPress
 - **[DriveHub](https://wordpress.org/plugins/drivehub/) -** Google Drive Integration for WordPress
 - **[ZooMeet](https://wordpress.org/plugins/zoomeet) -** Zoom Meeting & Webinar Integration | Dedicated Zoom Video Conference Solution for WordPress
 - **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Webex Integration for Webinar, Meeting & Video Conference
 - **[TogMeet](https://wordpress.org/plugins/togmeet/) -** Microsoft Teams Integration for Webinar, Meeting & Video Conference
+
+== Installation ==
+
+1. In your WordPress admin, go to **Plugins > Add New Plugin** and search for **GoodMeet**.
+2. Click **Install Now**, then **Activate**.
+3. Go to **GoodMeet > Get Started** and follow the steps to connect your Google account.
+4. Create your first meeting under **GoodMeet > All Meetings > Add New**.
+
+Step-by-step guides with screenshots: [sovlix.com/docs](https://sovlix.com/docs/).
 
 == External Services ==
 
@@ -254,7 +152,14 @@ This plugin connects to the **Google Meet** and **Google Calendar APIs** in orde
   - Your connected Google account info (OAuth tokens, securely stored)
 - No data is sent unless you explicitly create a meeting or connect your Google account.
 
-**Freemius** — used for plugin licensing (activating GoodMeet Pro), and for basic usage telemetry that helps us maintain compatibility and provide support.
+**Google Classroom API** (`classroom.googleapis.com`): used only if you turn on Google Classroom under GoodMeet > Classroom.
+
+- It reads the classes you teach and their student lists (names and email addresses), to show them in wp-admin. Student data is cached for 15 minutes and is not stored as WordPress users.
+- When you pick a class on a meeting, it posts an announcement to that class with the meeting title, time, description and a link to the meeting page, updates it when you edit the meeting, and deletes it when you delete the meeting.
+- Nothing is sent to Google Classroom while this option is off.
+- Covered by the same [Google Terms of Service](https://policies.google.com/terms) and [Google Privacy Policy](https://policies.google.com/privacy) listed below.
+
+**Freemius** is used for plugin licensing (activating GoodMeet Pro), and for basic usage telemetry that helps us maintain compatibility and provide support.
 It automatically sends non-sensitive site data (site URL, PHP/WordPress version, plugin version, and license/premium status) on admin pages while the plugin is active. Admin email is only sent if you opt in during the connection/activation screen.
 This service is provided by Freemius, Inc.: [Terms of Service](https://freemius.com/terms/), [Privacy Policy](https://freemius.com/privacy/).
 
@@ -270,23 +175,50 @@ The admin interface is built with React and compiled to the minified JavaScript 
 
 == Frequently Asked Questions ==
 
+= Where can I find the documentation? =
+All guides are at [sovlix.com/docs](https://sovlix.com/docs/). They cover setup, meetings, themes, LMS, Google Classroom, WooCommerce and marketplaces, step by step with screenshots.
+
 = Does this plugin support platforms other than Google Meet? =
-No. GoodMeet is built exclusively for Google Meet integration.
+No. GoodMeet is built only for Google Meet. For Zoom, Jitsi, Webex and Microsoft Teams, see our other plugins listed above.
+
+= Do I need a paid Google Cloud plan? =
+No. You create a free Google Cloud project, enable the Google Meet and Google Calendar APIs, and upload its OAuth client file to GoodMeet. No billing account is needed.
 
 = Do I need Google Calendar connected? =
-It’s optional but highly recommended. Calendar syncing enables reminders, better scheduling, and availability checks.
+Yes. GoodMeet creates each meeting's Meet link through a Google Calendar event, so the Calendar API is part of the one Google connection.
+
+= Can I change how the meeting page looks? =
+Yes. Pick a theme under GoodMeet > Settings > Meeting themes, and change it on any single meeting. Classic and Paper are free; 12 more themes come with GoodMeet Pro.
 
 = Can I restrict meeting access? =
-Yes. You can control access using roles, LMS enrollment, and shortcodes.
+Yes, with GoodMeet Pro. A meeting can be open to everyone, logged-in users or selected roles, need registration, or have a password. LMS live classes are limited to enrolled students.
 
 = Will this work with my LMS? =
-Yes. GoodMeet works with all major LMS plugins, including LearnDash, Tutor LMS, LearnPress, and LifterLMS and more.
+Yes, with GoodMeet Pro. It works with Tutor LMS, LearnPress, Academy LMS and LifterLMS: live classes on lessons and courses, limited to enrolled students.
 
-= Can I customize meeting settings for products or bookings? =
-Yes. You can define meeting rules for WooCommerce products and bookings.
+= Do I need GoodMeet Pro for Google Classroom? =
+No. The free plugin turns Classroom on, lists your classes and students, and posts meetings to a class stream. Creating classes, invites, course links, attendance and dashboards need GoodMeet Pro.
 
+= Can vendors use their own Google account? =
+Yes. Turn on Vendors use their own calendar under GoodMeet > Settings > Meetings. Each vendor then connects their own account from a Configure page in their vendor dashboard.
 
 == Changelog ==
+
+= 2.1.0 - 3 Oct, 2026 =
+* **New:** Meeting page themes, with a Meeting themes screen under Settings and a preview of each theme.
+* **New:** Pick a theme for a single meeting, or leave it on the site default.
+* **New:** Style settings for meeting pages: brand colour, button shape, sidebar side, thumbnail, and hiding the site header and footer.
+* **New:** Meeting descriptions use the WordPress editor on the admin and front-end meeting forms, so headings, lists and links are kept.
+* **New:** The Google Classroom screen lists courses from Tutor LMS, LearnPress and Academy LMS.
+* **New:** A meeting page now shows an ended state once the meeting time has passed.
+* **New:** Documentation link to the step-by-step guides at https://sovlix.com/docs/.
+* **Security:** The meeting list no longer exposes meeting passwords to visitors.
+* **Security:** An embedded meeting now follows the same page access rule as its meeting page.
+* **Fix:** The sidebar Left and Right settings were swapped on some meeting pages.
+* **Fix:** Duration presets, the recurring end date, switching Google accounts, and the error shown when the wrong file is uploaded.
+* **Fix:** Settings headings ran into their descriptions on the WCFM vendor dashboard.
+* **Improvement:** The Required badge on the Google Cloud Credentials card is hidden once the account is connected.
+* **Compatibility:** Meetings and settings saved before this release keep working with the new themes.
 
 = 2.0.0 - 29 Sep, 2026 =
 * **New:** Fully redesigned admin: All Meetings, Settings, Integrations and a new Get Started page.
@@ -338,16 +270,16 @@ Yes. You can define meeting rules for WooCommerce products and bookings.
 * Security fix: Enhanced security improvements.
 
 = 1.1.6 – 26 December 2025 =
-* Updated Freemius SDK 
+* Updated Freemius SDK
 
 = 1.1.5 – 24 November 2025 =
 * Minor bug fixes and improvements.
 
 = 1.1.4 – 25 September 2025 =
-* Updated Freemius SDK 
+* Updated Freemius SDK
 
 = 1.1.3 – 12 July 2025 =
-* Resolved various bugs and stability issues  
+* Resolved various bugs and stability issues
 * Refreshed and updated the tutorial link for better guidance
 
 = 1.1.2 – 03 July 2025 =
