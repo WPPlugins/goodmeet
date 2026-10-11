@@ -392,7 +392,7 @@ const ConnectTab = ( {
 					href={ setupGuideUrl }
 					target="_blank"
 					rel="noopener noreferrer"
-					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-4 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-[#EEF4FE] gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#C7DCFD] hover:gmt-shadow-[inset_0_0_0_1px_#9CC2FB] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
+					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-2 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-[#EEF4FE] gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#C7DCFD] hover:gmt-shadow-[inset_0_0_0_1px_#9CC2FB] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
 				>
 					<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-white gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
 						<Icon name="book" size={ 17 } />
@@ -400,6 +400,21 @@ const ConnectTab = ( {
 					<span className="gmt-min-w-0 gmt-flex-1">
 						<span className="gmt-block gmt-text-[13.5px] gmt-font-semibold">{ __( 'Setup guide: connect Google Meet to WordPress', 'goodmeet' ) }</span>
 						<span className="gmt-block gmt-mt-0.5 gmt-text-[12.5px] gmt-leading-[18px] gmt-text-slate-600">{ __( 'Every step with screenshots, from the Google Cloud project to your first meeting.', 'goodmeet' ) }</span>
+					</span>
+					<Icon name="external" size={ 15 } />
+				</a>
+				<a
+					href="https://youtu.be/Qh0IuYmoj1U?si=EcPdqy35WfwoCHW0"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-4 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-slate-50 gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#E5E7EB] hover:gmt-shadow-[inset_0_0_0_1px_#D1D5DB] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
+				>
+					<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-white gmt-text-[#FF0000] gmt-shadow-[inset_0_0_0_1px_#E5E7EB]">
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1C4.5 20.4 12 20.4 12 20.4s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+					</span>
+					<span className="gmt-min-w-0 gmt-flex-1">
+						<span className="gmt-block gmt-text-[13.5px] gmt-font-semibold">{ __( 'Watch the setup video', 'goodmeet' ) }</span>
+						<span className="gmt-block gmt-mt-0.5 gmt-text-[12.5px] gmt-leading-[18px] gmt-text-slate-600">{ __( 'Step-by-step video walkthrough of the full setup process.', 'goodmeet' ) }</span>
 					</span>
 					<Icon name="external" size={ 15 } />
 				</a>

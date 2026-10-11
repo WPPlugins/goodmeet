@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual meetings, online classes, calendar 
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -12,7 +12,7 @@ Create, schedule and sell Google Meet meetings from WordPress. Meeting page them
 
 == Description ==
 
-**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**
+**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)** | **▶️ [GoodMeet Tutorials](https://youtube.com/playlist?list=PLxhrje-lzZsQ3vDwOCEnq6LVgg8Bc1Z_G)**
 
 **GoodMeet** lets you create, schedule and manage Google Meet meetings right from your WordPress site. It is built for **educators, coaches, consultants, course creators and anyone who runs online classes, webinars or client calls.**
 
@@ -21,6 +21,8 @@ Every meeting gets a Google Meet link, a Google Calendar event and its own page 
 Features marked **(Pro)** need [GoodMeet Pro](https://sovlix.com/goodmeet-pricing/). Everything else is in this free plugin.
 
 New to GoodMeet? The [step-by-step guides](https://sovlix.com/docs/) walk you through every feature, from connecting your Google account to selling meetings.
+
+https://youtu.be/mwGqLnHByyg?si=gS_Az0PSgMHZsaLy
 
 == 💡 Use Cases ==
 - Run live classes for your Tutor LMS, LearnPress, Academy LMS or LifterLMS courses.
@@ -36,6 +38,7 @@ New to GoodMeet? The [step-by-step guides](https://sovlix.com/docs/) walk you th
 - **Rich descriptions:** write meeting descriptions in the WordPress editor, with headings, lists and links.
 - **Meeting defaults:** set the time zone, reminder and calendar rules once, and every new meeting starts with them.
 - Full guide: [How to Connect Google Meet to WordPress](https://sovlix.com/docs/)
+- Video walkthrough: [Watch the setup video](https://youtu.be/Qh0IuYmoj1U?si=EcPdqy35WfwoCHW0)
 
 == 🎨 Meeting Page Themes ==
 Every meeting has its own page on your site. Choose how it looks.
@@ -100,7 +103,7 @@ Add Google Meet live classes to your courses.
 - Translation ready.
 - Built with React. The uncompiled source ships with the plugin.
 
-**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)**
+**📘 [Documentation](https://sovlix.com/docs/)** | **🔥 [Get GoodMeet PRO](https://sovlix.com/goodmeet-pricing/)** | **🤝 [Join Community](https://www.facebook.com/groups/sovlixcommunity)** | **🕹️ [YouTube](https://www.youtube.com/@Sovlix/)** | **▶️ [GoodMeet Tutorials](https://youtube.com/playlist?list=PLxhrje-lzZsQ3vDwOCEnq6LVgg8Bc1Z_G)**
 
 == 📢 Hear From Our Users ==
 
@@ -203,6 +206,10 @@ No. The free plugin turns Classroom on, lists your classes and students, and pos
 Yes. Turn on Vendors use their own calendar under GoodMeet > Settings > Meetings. Each vendor then connects their own account from a Configure page in their vendor dashboard.
 
 == Changelog ==
+
+= 2.1.1 - 12 Oct, 2026 =
+* **Update:** Added setup video and tutorial playlist links to the Connect tab and readme.
+* **Update:** User guide and documentation links updated throughout the plugin.
 
 = 2.1.0 - 3 Oct, 2026 =
 * **New:** Meeting page themes, with a Meeting themes screen under Settings and a preview of each theme.
