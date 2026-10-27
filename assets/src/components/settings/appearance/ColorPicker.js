@@ -256,7 +256,7 @@ function Popover( { id, value, fallback, recent, onPick, onCommit, onClose } ) {
 				<span className={ `${ THUMB } gmt-top-1/2 gmt--mt-2` } style={ { left: `calc(${ ( hsv.h / 360 ) * 100 }% - 8px)`, background: hueColor } } />
 			</div>
 
-			<div className={ `gmt-flex gmt-items-center gmt-h-9 gmt-pl-1.5 gmt-pr-2 gmt-rounded-lg gmt-bg-white ${ bad ? 'gmt-shadow-[inset_0_0_0_1.5px_#DC2626]' : 'gmt-shadow-[inset_0_0_0_1px_#CBD5E1] focus-within:gmt-shadow-[inset_0_0_0_1.5px_#085DF2]' }` }>
+			<div className={ `gmt-flex gmt-items-center gmt-h-9 gmt-pl-1.5 gmt-pr-2 gmt-rounded-lg gmt-bg-white ${ bad ? 'gmt-shadow-[inset_0_0_0_1.5px_#DC2626]' : 'gmt-shadow-[inset_0_0_0_1px_#CBD5E1] focus-within:gmt-shadow-[inset_0_0_0_1.5px_#188038]' }` }>
 				<span className="gmt-flex-none gmt-w-6 gmt-h-6 gmt-rounded-md gmt-shadow-[inset_0_0_0_1px_rgba(15,23,42,0.12)]" style={ { background: shown } } aria-hidden="true" />
 				<span className="gmt-ml-2 gmt-font-mono gmt-text-[12.5px] gmt-text-slate-400" aria-hidden="true">#</span>
 				<input
@@ -345,7 +345,7 @@ export default function ColorPicker( { id, labelledBy, value, fallback, presets,
 					onClick={ () => onChange( '' ) }
 					aria-pressed={ usingAuto }
 					title={ sprintf( /* translators: %s: hex colour. */ __( 'Use the design colour (%s)', 'goodmeet' ), ( fallback || '' ).toUpperCase() ) }
-					className={ `gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-8 gmt-px-3 gmt-rounded-[9px] gmt-border-0 gmt-text-[13px] gmt-cursor-pointer ${ usingAuto ? 'gmt-bg-white gmt-text-[#0A52D0] gmt-font-semibold gmt-shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]' : 'gmt-bg-transparent gmt-text-slate-600 hover:gmt-text-slate-900' }` }
+					className={ `gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-8 gmt-px-3 gmt-rounded-[9px] gmt-border-0 gmt-text-[13px] gmt-cursor-pointer ${ usingAuto ? 'gmt-bg-white gmt-text-[#146C30] gmt-font-semibold gmt-shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]' : 'gmt-bg-transparent gmt-text-slate-600 hover:gmt-text-slate-900' }` }
 				>
 					<span className="gmt-w-3 gmt-h-3 gmt-rounded-full gmt-shadow-[inset_0_0_0_1px_rgba(15,23,42,0.15)]" style={ { background: fallback } } aria-hidden="true" />
 					{ resetLabel }
@@ -395,7 +395,7 @@ export default function ColorPicker( { id, labelledBy, value, fallback, presets,
 				<Popover
 					id={ id }
 					value={ value }
-					fallback={ fallback || '#085DF2' }
+					fallback={ fallback || '#188038' }
 					recent={ recent }
 					onPick={ ( hex ) => onChange( hex ) }
 					onCommit={ remember }

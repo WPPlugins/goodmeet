@@ -203,18 +203,6 @@ export function takesPasscode( meeting ) {
 }
 
 /**
- * Is this a webinar rather than a meeting?
- *
- * @param {Object} meeting A meeting from the REST collection.
- * @return {boolean} True for a webinar.
- */
-export function isWebinar( meeting ) {
-	const settings = ( meeting && meeting.settings ) || {};
-
-	return 'webinar' === settings.meeting_type;
-}
-
-/**
  * Does this meeting repeat?
  *
  * The flag is written by five different platform forms and read back through

@@ -83,7 +83,9 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				return;
 			}
 
-			if ( ! current_user_can( 'manage_options' ) ) {
+			$manage_all = goodmeet_can_manage_others_meetings();
+
+			if ( ! $manage_all && ! goodmeet_can_create_meetings() ) {
 				wp_send_json_error( 'You are not allowed to view this data.' );
 				return;
 			}
@@ -91,6 +93,41 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 			$google_api = new \SOVLIX\GOODMEET\Googlemeet\Goodmeet_Events();
 
 			$google_meet_response = $google_api->get_all_meetings();
+
+			/*
+			 * Administrators pick from the whole Google Calendar. Everyone else
+			 * picks from GoodMeet meetings only (editors from everyone's, others
+			 * from their own), so the owner's personal events stay private.
+			 */
+			if ( ! current_user_can( 'manage_options' ) && is_array( $google_meet_response ) ) {
+				$own = array();
+
+				foreach ( goodmeet_meetings() as $meeting ) {
+					$event_id = get_post_meta( $meeting['id'], 'goodmeet_google_meeting_id', true );
+
+					if ( $event_id ) {
+						$own[ $event_id ] = true;
+					}
+				}
+
+				$google_meet_response = array_values(
+					array_filter(
+						$google_meet_response,
+						static function ( $event ) use ( $own ) {
+							$event = (array) ( is_object( $event ) && method_exists( $event, 'toSimpleObject' ) ? $event->toSimpleObject() : $event );
+
+							// A repeating meeting arrives as instances that name their event.
+							foreach ( array( 'id', 'recurringEventId' ) as $key ) {
+								if ( ! empty( $event[ $key ] ) && isset( $own[ $event[ $key ] ] ) ) {
+									return true;
+								}
+							}
+
+							return false;
+						}
+					)
+				);
+			}
 
 			wp_send_json_success( $google_meet_response );
 		}
@@ -120,7 +157,7 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				return;
 			}
 
-			if ( ! current_user_can( 'manage_options' ) && get_current_user_id() !== (int) $post->post_author ) {
+			if ( ! goodmeet_can_manage_meeting( $post_id ) ) {
 				wp_send_json_error( 'You are not allowed to manage this meeting.' );
 				return;
 			}
@@ -197,6 +234,11 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				return;
 			}
 
+			if ( ! $this->has_admin_nonce() ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid nonce.', 'goodmeet' ) ), 403 );
+				return;
+			}
+
 			$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
 
 			if ( $google_meet->is_credential_loaded() ) {
@@ -219,6 +261,11 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 		public function goodmeet_get_link() {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( __( 'You are not authorized to perform this operation.', 'goodmeet' ), 403 );
+				return;
+			}
+
+			if ( ! $this->has_admin_nonce() ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid nonce.', 'goodmeet' ) ), 403 );
 				return;
 			}
 
@@ -248,6 +295,11 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				return;
 			}
 
+			if ( ! $this->has_admin_nonce() ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid nonce.', 'goodmeet' ) ), 403 );
+				return;
+			}
+
 			// Initialize Google Meet instance.
 			try {
 				$google_meet = Googlemeet\Goodmeet_Meet::get_instance();
@@ -266,6 +318,17 @@ if ( ! class_exists( 'Goodmeet_Ajax' ) ) {
 				update_option( 'goodmeet_google_meet_account', '' );
 				wp_send_json_error( array( 'message' => $e->getMessage() ), 500 );
 			}
+		}
+
+		/**
+		 * Whether the request carries a valid GoodMeet admin nonce.
+		 *
+		 * @return bool
+		 */
+		private function has_admin_nonce() {
+			$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+
+			return (bool) wp_verify_nonce( $nonce, 'goodmeet_admin_nonce' );
 		}
 	}
 }

@@ -117,9 +117,11 @@ if ( ! class_exists( __NAMESPACE__ . '\\Goodmeet_Upgrade_Card' ) ) {
 			 * This used to ask `is_premium()`, which meant the band also
 			 * disappeared for somebody running Pro with no licence at all - a
 			 * locked plugin, and the band that would have told them why was the
-			 * first thing to hide itself. See goodmeet_pro_state().
+			 * first thing to hide itself. See goodmeet_pro_state(). A licensed
+			 * Pro too old for this GoodMeet keeps the band, which asks for the
+			 * update (goodmeet_pro_cta()'s `update` state).
 			 */
-			if ( 'pro' === goodmeet_pro_state() ) {
+			if ( goodmeet_pro_ready() ) {
 				return false;
 			}
 
@@ -174,7 +176,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Goodmeet_Upgrade_Card' ) ) {
 				__( 'Recurring meetings', 'goodmeet' ),
 				__( 'Paid bookings', 'goodmeet' ),
 				__( 'Meetings inside courses', 'goodmeet' ),
-				__( 'Co-hosts & page access', 'goodmeet' ),
+				__( 'Co-hosts & registration', 'goodmeet' ),
 			);
 		}
 

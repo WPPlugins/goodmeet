@@ -81,15 +81,6 @@ const MhSelect = ( { label, description, hint, options, value, onChange, name, d
 					<p className="gmt-field_right_dec">{ langString( 'note_no_hosts' ) }</p>
 				) }
 
-				{ 'meeting_type' === name && (
-					<p className="gmt-field_right_dec">
-						{ langString( 'note_webinar_plan' ) }{ ' ' }
-						<a href="https://pricing.webex.com/is/en/hybrid-work/webinars/all-features/" target="__blank">
-							{ langString( 'learn_more' ) }
-						</a>
-					</p>
-				) }
-
 				{ 'zoom_user_action' === name && (
 					<div className="gmt-hint-wrapper">
 						<ol>

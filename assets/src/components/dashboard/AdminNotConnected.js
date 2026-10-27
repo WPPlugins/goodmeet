@@ -9,7 +9,7 @@ const { __ } = wp.i18n;
  * Same two panels as before, re-toned to the rest of the admin. What changed,
  * and why:
  *
- *   Brand blue and navy, not violet. Every other screen now uses #085DF2 and
+ *   Brand blue and navy, not violet. Every other screen now uses #188038 and
  *   slate; a purple welcome page made the plugin's first impression belong to
  *   a different product than the one behind it.
  *
@@ -78,7 +78,7 @@ function AdminNotConnected() {
 					className={ `${ PANEL } gmt-overflow-hidden gmt-grid gmt-grid-cols-1 md:gmt-grid-cols-[5fr_7fr]` }
 				>
 					{ /* Left: what connecting gives you. */ }
-					<div className="gmt-relative gmt-p-8 md:gmt-p-10 gmt-text-white gmt-bg-[#0B1733] gmt-bg-[radial-gradient(120%_80%_at_0%_0%,rgba(8,93,242,0.45),transparent_60%),radial-gradient(90%_70%_at_100%_100%,rgba(8,93,242,0.25),transparent_60%)]">
+					<div className="gmt-relative gmt-p-8 md:gmt-p-10 gmt-text-white gmt-bg-[#0B1733] gmt-bg-[radial-gradient(120%_80%_at_0%_0%,rgba(24,128,56,0.45),transparent_60%),radial-gradient(90%_70%_at_100%_100%,rgba(24,128,56,0.25),transparent_60%)]">
 						<div className="gmt-flex gmt-items-center gmt-gap-3">
 							<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-10 gmt-h-10 gmt-rounded-[10px] gmt-bg-white gmt-overflow-hidden [&>svg]:gmt-w-6 [&>svg]:gmt-h-6" aria-hidden="true">
 								{ SettingIcons.google_meet }
@@ -102,7 +102,7 @@ function AdminNotConnected() {
 						<ul className="gmt-list-none gmt-m-0 gmt-mt-7 gmt-p-0 gmt-flex gmt-flex-col gmt-gap-3">
 							{ features.map( ( text ) => (
 								<li key={ text } className="gmt-flex gmt-items-start gmt-gap-2.5 gmt-m-0 gmt-text-[13.5px] gmt-leading-5 gmt-text-[#E2E8F0]">
-									<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-5 gmt-h-5 gmt-mt-px gmt-rounded-full gmt-bg-[rgba(8,93,242,0.35)] gmt-text-[#BFDBFE]">
+									<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-5 gmt-h-5 gmt-mt-px gmt-rounded-full gmt-bg-[rgba(24,128,56,0.35)] gmt-text-[#C6E9D0]">
 										<Check />
 									</span>
 									{ text }
@@ -113,7 +113,7 @@ function AdminNotConnected() {
 
 					{ /* Right: how to connect, and the one action. */ }
 					<div className="gmt-p-8 md:gmt-p-10 gmt-bg-white">
-						<p className="gmt-m-0 gmt-text-[12px] gmt-font-semibold gmt-tracking-[0.08em] gmt-uppercase gmt-text-[#0A52D0]">
+						<p className="gmt-m-0 gmt-text-[12px] gmt-font-semibold gmt-tracking-[0.08em] gmt-uppercase gmt-text-[#146C30]">
 							{ __( 'Quick setup', 'goodmeet' ) }
 						</p>
 						<h3 className="gmt-mt-2 gmt-mb-0 gmt-text-[22px] gmt-leading-tight gmt-font-bold gmt-text-slate-900">
@@ -129,7 +129,7 @@ function AdminNotConnected() {
 									{ i < steps.length - 1 && (
 										<span className="gmt-absolute gmt-left-[13px] gmt-top-8 gmt-bottom-1 gmt-w-px gmt-bg-slate-200" aria-hidden="true" />
 									) }
-									<span className="gmt-relative gmt-grid gmt-place-items-center gmt-flex-none gmt-w-7 gmt-h-7 gmt-rounded-full gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-text-[13px] gmt-font-bold gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
+									<span className="gmt-relative gmt-grid gmt-place-items-center gmt-flex-none gmt-w-7 gmt-h-7 gmt-rounded-full gmt-bg-[#F0FAF3] gmt-text-[#146C30] gmt-text-[13px] gmt-font-bold gmt-shadow-[inset_0_0_0_1px_#C6E9D0]">
 										{ i + 1 }
 									</span>
 									<div className="gmt-min-w-0">
@@ -156,7 +156,7 @@ function AdminNotConnected() {
 								href={ DOCS_URL }
 								target="_blank"
 								rel="noopener noreferrer"
-								className={ `gmt-inline-flex gmt-items-center gmt-h-11 gmt-px-3 ${ R_CONTROL } gmt-text-[14px] gmt-font-medium gmt-text-[#0A52D0] hover:gmt-text-[#08409E] gmt-no-underline hover:gmt-underline ${ RING }` }
+								className={ `gmt-inline-flex gmt-items-center gmt-h-11 gmt-px-3 ${ R_CONTROL } gmt-text-[14px] gmt-font-medium gmt-text-[#146C30] hover:gmt-text-[#0F5A27] gmt-no-underline hover:gmt-underline ${ RING }` }
 							>
 								{ __( 'Read the setup guide', 'goodmeet' ) }
 								<span className="screen-reader-text">{ __( '(opens in a new tab)', 'goodmeet' ) }</span>

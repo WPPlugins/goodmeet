@@ -112,7 +112,7 @@ const MhSaveBar = ( { formData, isSaving, isLoading, savedAt, onDiscard, onSave,
 			savedSignal={ savedAt }
 			onDiscard={ onDiscard ? () => onDiscard( baseline ) : undefined }
 			onSave={ onSave }
-			accent="#085df2"
+			accent="#188038"
 			labels={ {
 				save: langString( 'sb_save' ),
 				saving: langString( 'saving' ),

@@ -16,7 +16,6 @@ import {
 	durationOf,
 	isNamedDay,
 	isRecurring,
-	isWebinar,
 	relativeLabel,
 	shortcodeFor,
 	startOf,
@@ -26,8 +25,6 @@ import {
 } from './meeting-utils';
 
 const { __, _n, _x, sprintf } = wp.i18n;
-
-const config = ( typeof window !== 'undefined' && window.goodmeetMeetingsData ) || {};
 
 /*
  * Empty-state glyphs.
@@ -154,37 +151,29 @@ const FILTERS = [
 ];
 
 /**
- * What the delete toast says now that deleting is recoverable.
+ * What the delete toast says.
  *
- * The old toast read "Meeting Deleted Successfully", which was accurate when a
- * delete destroyed the record and is not any more. It also ended the story: the
- * record now survives in a trash screen that this plugin does not link to from
- * anywhere, because the post type is registered `show_in_menu => false`. A
- * recovery route nobody can find is not a recovery route, so the toast carries
- * it.
+ * Deleting is final: goodmeet_delete_meeting() removes the meeting outright
+ * (WordPress only trashes the core post and page types) and the REST
+ * controller deletes its Google Calendar event first. So the toast says
+ * deleted, and offers no trash link, because there is no trash to open.
  *
  * @param {Object} props       Component props.
- * @param {number} props.count How many meetings were trashed.
+ * @param {number} props.count How many meetings were deleted.
  * @return {JSX.Element} The toast body.
  */
-function Trashed( { count } ) {
+function Deleted( { count } ) {
 	return (
 		<span>
 			{ sprintf(
 				/* translators: %s: a number of meetings. */
 				_n(
-					'%s meeting cancelled and moved to trash.',
-					'%s meetings cancelled and moved to trash.',
+					'%s meeting deleted.',
+					'%s meetings deleted.',
 					count,
 					'goodmeet'
 				),
 				count
-			) }
-			{ config.trash_url && (
-				<>
-					{ ' ' }
-					<a href={ config.trash_url }>{ __( 'View trash', 'goodmeet' ) }</a>
-				</>
 			) }
 		</span>
 	);
@@ -574,7 +563,6 @@ export default function MeetingList() {
 					start,
 					status: statusOf( meeting, now ),
 					minutes: durationOf( meeting ),
-					webinar: isWebinar( meeting ),
 					recurring: isRecurring( meeting ),
 					recurrence: meeting.settings.recurrence_option || '',
 					/* GoodMeet's form never stores `selected_platform` - there is one
@@ -735,7 +723,7 @@ export default function MeetingList() {
 					method: 'DELETE',
 					data: { ids },
 				} );
-				toast.success( <Trashed count={ ids.length } /> );
+				toast.success( <Deleted count={ ids.length } /> );
 			} else {
 				const response = await wp.apiFetch( {
 					path: `goodmeet/v1/meetings/${ meetingToDelete }`,
@@ -743,7 +731,7 @@ export default function MeetingList() {
 				} );
 
 				if ( response.deleted ) {
-					toast.success( <Trashed count={ 1 } /> );
+					toast.success( <Deleted count={ 1 } /> );
 				} else {
 					toast.error( langString( 'meeting_delete_failed' ) );
 					return;
@@ -1081,7 +1069,7 @@ export default function MeetingList() {
 					</div>
 
 					{ rows.map( ( row ) => {
-						const { meeting, start, status, minutes, webinar, recurring } = row;
+						const { meeting, start, status, minutes, recurring } = row;
 						const clash = clashing.has( meeting.id );
 
 						return (
@@ -1162,8 +1150,8 @@ export default function MeetingList() {
 								  * `repeatLabel`.
 								  */ }
 								<span role="cell" className="gmt-am-cell gmt-am-cell--type">
-									<span className={ `gmt-am-kind${ webinar ? ' is-webinar' : '' }` }>
-										{ webinar ? __( 'Webinar', 'goodmeet' ) : __( 'Meeting', 'goodmeet' ) }
+									<span className="gmt-am-kind">
+										{ __( 'Meeting', 'goodmeet' ) }
 									</span>
 								</span>
 

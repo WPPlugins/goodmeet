@@ -16,7 +16,7 @@
  *
  * Contrast, measured on white unless noted: slate-900 #0F172A 17.85:1,
  * slate-700 #334155 10.35:1, slate-600 #475569 7.46:1, slate-500 #64748B
- * 4.76:1, brand #085DF2 5.44:1, white on brand 5.44:1, edge #8492A6 3.16:1 as a
+ * 4.76:1, brand #188038 5.02:1, white on brand 5.02:1, edge #8492A6 3.16:1 as a
  * control boundary, where WCAG asks 3:1.
  */
 

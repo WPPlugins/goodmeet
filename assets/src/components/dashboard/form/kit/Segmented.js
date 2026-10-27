@@ -120,7 +120,7 @@ export default function Segmented( { name, options = [], value, onChange, label,
 				/*
 				 * One complete class string per state, never a base plus an
 				 * override: Tailwind emits arbitrary colour utilities ahead of
-				 * the named palette in this build, so a `text-[#0A52D0]` loses
+				 * the named palette in this build, so a `text-[#146C30]` loses
 				 * to a `text-slate-600` sitting in the same string whichever is
 				 * written last.
 				 *
@@ -132,7 +132,7 @@ export default function Segmented( { name, options = [], value, onChange, label,
 				 * selected thing on this screen carries it.
 				 */
 				let state = on
-					? 'gmt-bg-white gmt-text-[#0A52D0] gmt-font-semibold gmt-cursor-pointer gmt-shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]'
+					? 'gmt-bg-white gmt-text-[#146C30] gmt-font-semibold gmt-cursor-pointer gmt-shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]'
 					: 'gmt-bg-transparent gmt-text-slate-600 hover:gmt-text-slate-900 hover:gmt-bg-white/60 gmt-font-medium gmt-cursor-pointer';
 
 				/*

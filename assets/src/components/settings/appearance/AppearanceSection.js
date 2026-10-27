@@ -7,6 +7,7 @@ import ColorPicker from './ColorPicker';
 import Segmented from '../../dashboard/form/kit/Segmented';
 import Listbox from '../../dashboard/form/kit/Listbox';
 import { useGoodmeetAdmin } from '../../../App/GoodmeetAdminContext';
+import { proButtonLabel } from '../../../Helpers';
 
 const { __, sprintf } = wp.i18n;
 
@@ -50,7 +51,7 @@ function DesignCard( { theme, selected, onSelect } ) {
 	return (
 		<label
 			htmlFor={ id }
-			className={ `gmt-group gmt-relative gmt-flex gmt-flex-col gmt-gap-2.5 gmt-p-2.5 gmt-rounded-xl gmt-bg-white gmt-cursor-pointer gmt-transition-shadow ${ selected ? 'gmt-shadow-[0_0_0_2px_#085DF2,0_0_0_5px_rgba(8,93,242,0.12)]' : 'gmt-shadow-[inset_0_0_0_1px_#E5E7EB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF]' }` }
+			className={ `gmt-group gmt-relative gmt-flex gmt-flex-col gmt-gap-2.5 gmt-p-2.5 gmt-rounded-xl gmt-bg-white gmt-cursor-pointer gmt-transition-shadow ${ selected ? 'gmt-shadow-[0_0_0_2px_#188038,0_0_0_5px_rgba(24,128,56,0.12)]' : 'gmt-shadow-[inset_0_0_0_1px_#E5E7EB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF]' }` }
 		>
 			<input id={ id } type="radio" name="gmt-meeting-design" value={ theme.slug } checked={ selected } onChange={ () => onSelect( theme.slug ) } className="gmt-sr-only gmt-peer" />
 			{ theme.preview ? (
@@ -175,7 +176,7 @@ function LockedStyleRow( { label, help, choices, onUnlock } ) {
 						</span>
 					) }
 				</span>
-				<span className="gmt-text-[13px] gmt-font-semibold gmt-text-brand gmt-whitespace-nowrap">{ __( 'Upgrade', 'goodmeet' ) }</span>
+				<span className="gmt-text-[13px] gmt-font-semibold gmt-text-brand gmt-whitespace-nowrap">{ proButtonLabel( __( 'Upgrade', 'goodmeet' ) ) }</span>
 			</button>
 		</Row>
 	);
@@ -333,10 +334,10 @@ export default function AppearanceSection() {
 									spellCheck="false"
 									placeholder={ control.placeholder || '' }
 									onChange={ ( e ) => set( key, e.target.value ) }
-									className="gmt-block gmt-w-full gmt-max-w-full gmt-box-border gmt-p-3 gmt-rounded-[10px] gmt-border-0 gmt-bg-slate-50 gmt-text-[12.5px] gmt-leading-5 gmt-font-mono gmt-text-slate-900 gmt-shadow-[inset_0_0_0_1px_#E5E7EB] focus:gmt-outline-none focus:gmt-shadow-[inset_0_0_0_2px_#085DF2] gmt-resize-y"
+									className="gmt-block gmt-w-full gmt-max-w-full gmt-box-border gmt-p-3 gmt-rounded-[10px] gmt-border-0 gmt-bg-slate-50 gmt-text-[12.5px] gmt-leading-5 gmt-font-mono gmt-text-slate-900 gmt-shadow-[inset_0_0_0_1px_#E5E7EB] focus:gmt-outline-none focus:gmt-shadow-[inset_0_0_0_2px_#188038] gmt-resize-y"
 								/>
 							) : 'color' === control.type ? (
-								<ColorPicker id={ id } labelledBy={ `${ id }-label` } value={ value || '' } fallback={ 'accent' === key ? ( ( active && active.accent ) || '#085DF2' ) : '#FFFFFF' } presets={ control.presets } resetLabel={ control.reset } onChange={ ( v ) => set( key, v ) } />
+								<ColorPicker id={ id } labelledBy={ `${ id }-label` } value={ value || '' } fallback={ 'accent' === key ? ( ( active && active.accent ) || '#188038' ) : '#FFFFFF' } presets={ control.presets } resetLabel={ control.reset } onChange={ ( v ) => set( key, v ) } />
 							) : (
 								<ChoiceControl id={ id } value={ value } choices={ control.choices || {} } asList={ !! control.as_list } onChange={ ( v ) => set( key, v ) } />
 							) }

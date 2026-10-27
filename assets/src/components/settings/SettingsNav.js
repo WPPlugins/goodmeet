@@ -69,7 +69,7 @@ export default function SettingsNav( { groups, active } ) {
 													'gmt-group gmt-flex gmt-items-center gmt-gap-2.5 gmt-h-10 gmt-px-2.5 gmt-whitespace-nowrap gmt-no-underline gmt-rounded-[10px] ' +
 													`gmt-text-[13.5px] ${ MOTION_COLORS } ${ RING } ` +
 													( on
-														? 'gmt-bg-brand gmt-text-white gmt-font-semibold gmt-shadow-[0_6px_14px_-8px_rgba(8,93,242,0.9)] hover:gmt-text-white focus:gmt-text-white'
+														? 'gmt-bg-brand gmt-text-white gmt-font-semibold gmt-shadow-[0_6px_14px_-8px_rgba(24,128,56,0.9)] hover:gmt-text-white focus:gmt-text-white'
 														: 'gmt-bg-white min-[900px]:gmt-bg-transparent gmt-text-slate-700 gmt-font-medium gmt-shadow-[inset_0_0_0_1px_#E5E7EB] min-[900px]:gmt-shadow-none hover:gmt-bg-slate-100 hover:gmt-text-slate-900 focus:gmt-text-slate-900' )
 												}
 											>

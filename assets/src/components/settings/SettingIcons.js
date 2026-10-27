@@ -34,7 +34,7 @@ SettingIcons.zoom = (
 );
 
 SettingIcons.config_setting = (
-	<svg fill="#00724a" height="30px" width="30px" version="1.1" id="Layer_1" 
+	<svg fill="#188038" height="30px" width="30px" version="1.1" id="Layer_1" 
 		viewBox="0 0 512 512">
 	<g>
 		<g>

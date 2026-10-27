@@ -525,7 +525,7 @@ export default function LmsCoursesCard( { formData, handleChange, meetingId = 0,
 											type="button"
 											onClick={ add }
 											disabled={ duplicate || 'loading' === lessonsState }
-											className={ `gmt-inline-flex gmt-items-center gmt-justify-center gmt-gap-1.5 gmt-min-h-11 gmt-px-4 max-[600px]:gmt-w-full ${ R_CONTROL } gmt-border-0 gmt-bg-brand gmt-text-white hover:gmt-text-white focus:gmt-text-white gmt-text-[13.5px] gmt-font-semibold gmt-cursor-pointer hover:gmt-bg-[#0A52D0] active:gmt-bg-[#08409E] disabled:gmt-bg-slate-200 disabled:gmt-text-slate-500 disabled:gmt-cursor-not-allowed ${ MOTION_COLORS } ${ RING }` }
+											className={ `gmt-inline-flex gmt-items-center gmt-justify-center gmt-gap-1.5 gmt-min-h-11 gmt-px-4 max-[600px]:gmt-w-full ${ R_CONTROL } gmt-border-0 gmt-bg-brand gmt-text-white hover:gmt-text-white focus:gmt-text-white gmt-text-[13.5px] gmt-font-semibold gmt-cursor-pointer hover:gmt-bg-[#146C30] active:gmt-bg-[#0F5A27] disabled:gmt-bg-slate-200 disabled:gmt-text-slate-500 disabled:gmt-cursor-not-allowed ${ MOTION_COLORS } ${ RING }` }
 										>
 											{ ICON_PLUS }
 											{ __( 'Add to course', 'goodmeet' ) }

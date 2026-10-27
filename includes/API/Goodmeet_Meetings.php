@@ -111,44 +111,30 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		}
 
 		/**
-		 * Check if the current user has permission to edit posts.
+		 * Whether the current user may use the meeting routes at all.
 		 *
-		 * This function checks if the current user has the capability to edit posts.
-		 * It returns true if the user has the 'edit_posts' capability, and false otherwise.
+		 * See goodmeet_can_create_meetings(): publish_posts or the
+		 * goodmeet_create_meetings capability, through its filter.
 		 *
-		 * @return bool True if the current user can edit posts, false otherwise.
+		 * @return bool
 		 */
 		public function check_permissions() {
-			return current_user_can( 'edit_posts' );
+			return goodmeet_can_create_meetings();
 		}
 
 		/**
 		 * Verify the caller is allowed to act on a specific meeting post.
 		 *
-		 * Returns true for admins (manage_options) and meeting owners.
-		 * Returns WP_Error 403 for everyone else, including the post being
-		 * wrong type, which prevents IDOR against arbitrary post IDs.
+		 * Returns true for the meeting's owner and for users who manage
+		 * others' meetings (administrators and editors). Returns WP_Error 403
+		 * for everyone else, including the post being the wrong type, which
+		 * prevents IDOR against arbitrary post IDs.
 		 *
 		 * @param int $post_id Post ID supplied by the request.
 		 * @return true|\WP_Error
 		 */
 		protected function check_meeting_ownership( $post_id ) {
-			$post_id = (int) $post_id;
-			$post    = get_post( $post_id );
-
-			if ( ! $post || 'goodmeet_meeting' !== $post->post_type ) {
-				return new WP_Error(
-					'rest_forbidden',
-					__( 'Sorry, you are not allowed to access this meeting.', 'goodmeet' ),
-					array( 'status' => 403 )
-				);
-			}
-
-			if ( current_user_can( 'manage_options' ) ) {
-				return true;
-			}
-
-			if ( get_current_user_id() === (int) $post->post_author ) {
+			if ( goodmeet_can_manage_meeting( (int) $post_id ) ) {
 				return true;
 			}
 
@@ -243,7 +229,8 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			/**
 			 * Filters the Google Meet event payload before it's sent to the API.
 			 *
-			 * Used by goodmeet-pro to supply premium event options (co-hosts, etc.).
+			 * GoodMeet Pro uses it to add the event options it runs: reminder,
+			 * notifications, visibility, status, show as and the repeat rule.
 			 *
 			 * @param array  $google_meet_data Default event payload.
 			 * @param string $title            Meeting title.
@@ -293,11 +280,10 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		public function update_item( $request ) {
 			$meeting = $this->prepare_item_for_database( $request );
 
-			if ( isset( $meeting['id'] ) ) {
-				$allowed = $this->check_meeting_ownership( $meeting['id'] );
-				if ( is_wp_error( $allowed ) ) {
-					return $allowed;
-				}
+			// A body without an ID used to skip this check.
+			$allowed = $this->check_meeting_ownership( isset( $meeting['id'] ) ? $meeting['id'] : 0 );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
 			}
 
 			$meeting_settings              = maybe_unserialize( $meeting['settings'] );
@@ -344,6 +330,13 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			$prepared = array();
 			$settings = array();
 
+			$url_params = $request->get_url_params();
+
+			// On /meetings/{id} the route names the meeting, not an ID in the body.
+			if ( is_object( $posted ) && ! empty( $url_params['id'] ) ) {
+				$posted->id = absint( $url_params['id'] );
+			}
+
 			if ( isset( $posted ) ) {
 				foreach ( $posted as $key => $post ) {
 					$settings[ $key ] = $post;
@@ -352,7 +345,7 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 				unset( $settings['title'] );
 				unset( $settings['meeting_description'] );
 
-				$settings['host'] = get_current_user_id();
+				$settings['host'] = $this->resolve_host( $posted, $settings );
 
 				// Not checked against the registered designs: a choice from an inactive add-on is kept for when it returns.
 				// A client that does not send the field keeps the meeting's current choice.
@@ -369,8 +362,9 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 					$prepared['id'] = $posted->id;
 				}
 
+				$stored                          = isset( $posted->id ) ? goodmeet_get_meeting_settings_array( absint( $posted->id ) ) : array();
 				$prepared['title']               = sanitize_text_field( $posted->title );
-				$prepared['settings']            = maybe_serialize( $settings );
+				$prepared['settings']            = maybe_serialize( goodmeet_filter_meeting_settings( $settings, $stored ) );
 				$prepared['meeting_description'] = $posted->meeting_description;
 			}
 
@@ -378,11 +372,51 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 		}
 
 		/**
+		 * Who hosts the meeting being saved.
+		 *
+		 * A new meeting is hosted by whoever creates it. An edit keeps the stored
+		 * host, so editing someone else's meeting never makes the editor its host.
+		 * Only a user who manages others' meetings may name a different host, and
+		 * only an existing user who may create meetings.
+		 *
+		 * @param object $posted   Decoded request body.
+		 * @param array  $settings Settings being prepared.
+		 * @return int
+		 */
+		protected function resolve_host( $posted, $settings ) {
+			$stored_host = 0;
+
+			if ( isset( $posted->id ) ) {
+				$stored      = goodmeet_get_meeting_settings_array( absint( $posted->id ) );
+				$stored_host = isset( $stored['host'] ) ? absint( $stored['host'] ) : 0;
+
+				if ( ! $stored_host ) {
+					$stored_host = (int) get_post_field( 'post_author', absint( $posted->id ) );
+				}
+			}
+
+			$host = $stored_host ? $stored_host : get_current_user_id();
+
+			$requested = isset( $settings['host'] ) && is_scalar( $settings['host'] ) ? absint( $settings['host'] ) : 0;
+
+			if ( $requested && $requested !== $host && goodmeet_can_manage_others_meetings() ) {
+				$user = get_userdata( $requested );
+
+				if ( $user && ( user_can( $user, 'publish_posts' ) || user_can( $user, 'goodmeet_create_meetings' ) ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- see goodmeet_can_create_meetings().
+					$host = $requested;
+				}
+			}
+
+			return $host;
+		}
+
+		/**
 		 * Sanitize per-meeting access control keys.
 		 *
 		 * Visibility keys are validated and saved for real. Co-host keys are a
-		 * separate, additional feature not shipped in this codebase and are
-		 * always stripped here regardless of any filter.
+		 * separate feature not shipped in this codebase: they are stripped
+		 * here, and goodmeet_filter_meeting_settings() keeps the stored ones
+		 * unless an extension handles them.
 		 *
 		 * @param array $settings Meeting settings array (mutable).
 		 * @return array
@@ -425,9 +459,8 @@ if ( ! class_exists( 'Goodmeet_Meetings' ) ) {
 			/**
 			 * Filters the sanitized per-meeting access-control meta.
 			 *
-			 * Free provides the real visibility implementation by default and
-			 * always strips co-host keys. This filter exists only as an
-			 * extension point for additional validation tiers.
+			 * GoodMeet saves visibility and strips co-host keys. An extension
+			 * that runs co-hosts restores them from `$raw` here.
 			 *
 			 * @param array $settings Sanitized settings.
 			 * @param array $raw      Raw posted settings.

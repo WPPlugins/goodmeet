@@ -308,7 +308,7 @@ const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice
 
 			{ /*
 			  * The one way out, and the only thing on this card that leaves the
-			  * site. Dark rather than brand blue: it is the first move, but it
+			  * site. Dark rather than brand green: it is the first move, but it
 			  * is not the thing you came here to finish, and two filled blue
 			  * buttons on one card rank nothing.
 			  */ }
@@ -394,7 +394,7 @@ const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice
 							'gmt-min-h-[38px] gmt-px-5 gmt-py-2 gmt-border-0 gmt-rounded-lg ' +
 							'gmt-font-sans gmt-text-sm gmt-font-semibold gmt-leading-5 ' +
 							'gmt-transition-colors gmt-duration-200 ' +
-							/* 5.44:1 white on the brand blue, 6.71:1 on the hover. */
+							/* 5.02:1 white on the brand green, 6.53:1 on the hover. */
 							'gmt-bg-brand gmt-text-white gmt-cursor-pointer ' +
 							'hover:gmt-bg-brand-hover hover:gmt-text-white ' +
 							'focus:gmt-text-white active:gmt-bg-brand-800 ' +

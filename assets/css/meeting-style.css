@@ -280,8 +280,8 @@
 }
 
 .goodmeet-meeting-add-to:hover {
-  background-color: #00724A;
-  border-color: #00724A;
+  background-color: #188038;
+  border-color: #188038;
 }
 
 .goodmeet-meeting-add-to svg {
@@ -488,7 +488,7 @@
 }
 
 .goodmeet-meeting-section .goodmeet-form-input:focus {
-  border-color: #046bd2;
+  border-color: #188038;
   outline: none;
 }
 
@@ -503,12 +503,12 @@
 }
 
 .goodmeet-meeting-section .goodmeet-btn-primary {
-  background-color: #046bd2;
+  background-color: #188038;
   color: #fff;
 }
 
 .goodmeet-meeting-section .goodmeet-btn-primary:hover{
-  background-color:#045cb4;
+  background-color:#146c30;
 }
 
 .goodmeet-meeting-section .goodmeet-btn-secondary {
@@ -663,7 +663,7 @@ a.goodmeet-buy-button:hover {
 
 /* Actions link styles */
 .goodmeet-meeting-orders-table tbody td a {
-  color: #00724A;
+  color: #188038;
   text-decoration: none;
   font-weight: 600;
 }
@@ -683,7 +683,7 @@ a.goodmeet-buy-button:hover {
 
 button.goodmeet-meeting-status{
   border-radius: 8px;
-  background-color: #00724A;
+  background-color: #188038;
   padding: 10px 30px;
   color: #ffffff;
   font-family: inherit;
@@ -695,7 +695,7 @@ button.goodmeet-meeting-status{
 }
 
 button.goodmeet-meeting-status:hover{
-  background-color: #003B28;
+  background-color: #0F5A27;
 }
 
 /* Zoom css start*/
@@ -723,25 +723,25 @@ button.goodmeet-meeting-status:hover{
   margin-right: 10px;
   cursor: pointer;
   text-align: center;
-  border: 1px solid #00724A;
+  border: 1px solid #188038;
 }
 
 .goodmeet-zoom-join-web{
   background-color: transparent;
-  color: #00724A;
+  color: #188038;
 }
 
 .goodmeet-zoom-join-web:hover{
-  background-color: #00724A;
+  background-color: #188038;
   color: white;
 }
 
 .goodmeet-join-app {
   background-color: transparent;
-  color: #00724A;
+  color: #188038;
 }
 .goodmeet-join-app:hover {
-  background-color: #00724A;
+  background-color: #188038;
   color: white;
 }
 
@@ -766,16 +766,16 @@ button.goodmeet-meeting-status:hover{
    margin-right: 10px;
    cursor: pointer;
    text-align: center;
-   border: 1px solid #00724A;
+   border: 1px solid #188038;
  }
  
  .goodmeet-webex-join, .goodmeet-google-meet-join{
    background-color: transparent;
-   color: #00724A;
+   color: #188038;
  }
  
  .goodmeet-webex-join:hover, .goodmeet-google-meet-join:hover{
-   background-color: #00724A;
+   background-color: #188038;
    color: white;
  }
  
@@ -924,7 +924,7 @@ button.goodmeet-meeting-status:hover{
   font-size: 16px;
   font-weight: bold;
   color: #ffffff;
-  background-color: #00724A; /* WordPress Blue */
+  background-color: #188038; /* WordPress Blue */
   border: none;
   border-radius: 5px;
   text-decoration: none;
@@ -934,7 +934,7 @@ button.goodmeet-meeting-status:hover{
 }
 
 .goodmeet-login-button:hover {
-  background-color: #003B28;
+  background-color: #0F5A27;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
   color: #ffffff;
 }
@@ -974,7 +974,7 @@ body :has(> .goodmeet-backlink) {
 }
 
 .goodmeet-backlink a:focus-visible {
-  outline: 2px solid #085df2;
+  outline: 2px solid #188038;
   outline-offset: 2px;
   border-radius: 6px;
 }

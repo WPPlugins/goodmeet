@@ -11,7 +11,7 @@
       box-sizing: border-box;
 
       .gmt-renew-oauth-button {
-        background-color: #085df2;
+        background-color: #188038;
         border: none;
         border-radius: 8px;
         color: #fff;
@@ -46,13 +46,13 @@
         color: #000000;
 
         a {
-          color: #085df2;
+          color: #188038;
           text-decoration: none;
           font-weight: 500;
           font-size: 16px;
 
           &:hover {
-            color: #004dd6;
+            color: #146c30;
             text-decoration: underline;
           }
 
@@ -89,14 +89,14 @@
           &:focus {
             box-shadow: none;
             outline: none;
-            border: 1px solid #1c6dff;
+            border: 1px solid #188038;
           }
         }
 
         .toggle-trigger {
           display: block;
           margin-left: 5px;
-          color: #085df2;
+          color: #188038;
           text-decoration: none;
           font-size: 16px;
 
@@ -107,7 +107,7 @@
 
           &:hover {
             text-decoration: underline;
-            color: #004dd6;
+            color: #146c30;
           }
         }
       }
@@ -130,7 +130,7 @@
       padding: 10px 16px;
       /* Adjusted padding for better spacing */
       font-size: 16px;
-      background-color: #085df2;
+      background-color: #188038;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -138,7 +138,7 @@
       //margin-top: 50px;
 
       &:hover {
-        background-color: #004dd6;
+        background-color: #146c30;
       }
     }
 
@@ -159,7 +159,7 @@
     .gmt-connect-webex {
       padding: 10px 16px;
       font-size: 16px;
-      background-color: #085df2;
+      background-color: #188038;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -169,7 +169,7 @@
       display: inline-block;
 
       &:hover {
-        background-color: #004dd6;
+        background-color: #146c30;
       }
 
       &.disconnect {
@@ -194,7 +194,7 @@
     .gmt-connect-msteams-btn {
       padding: 10px 16px;
       font-size: 16px;
-      background-color: #085df2;
+      background-color: #188038;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -204,7 +204,7 @@
       display: inline-block;
 
       &:hover {
-        background-color: #004dd6;
+        background-color: #146c30;
       }
 
       &.disconnect {
@@ -252,13 +252,13 @@
       color: #000000;
 
       a {
-        color: #085df2;
+        color: #188038;
         text-decoration: none;
         font-weight: 500;
         font-size: 16px;
 
         &:hover {
-          color: #004dd6;
+          color: #146c30;
           text-decoration: underline;
         }
 
@@ -332,12 +332,12 @@
       transition: all 0.2s ease;
 
       &:hover {
-        border-color: #085df2;
+        border-color: #188038;
         box-shadow: 0 0 0 3px rgba(120, 86, 251, 0.08);
       }
 
       &:focus-within {
-        border-color: #085df2;
+        border-color: #188038;
         box-shadow: 0 0 0 3px rgba(120, 86, 251, 0.12);
       }
 
@@ -366,7 +366,7 @@
         border: none;
         border-radius: 6px;
         cursor: pointer;
-        background: #085df2;
+        background: #188038;
         font-size: 14px;
         font-weight: 600;
         transition: all 0.2s ease;
@@ -377,7 +377,7 @@
         margin-left: 8px;
 
         &:hover {
-          background-color: #1a5ac3;
+          background-color: #146c30;
           transform: translateY(-1px);
           box-shadow: 0 4px 12px rgba(120, 86, 251, 0.3);
         }
@@ -612,11 +612,11 @@
           line-height: 1.6;
 
           a {
-            color: #007bff;
+            color: #188038;
             text-decoration: none;
 
             &:hover {
-              color: #0056b3;
+              color: #146c30;
             }
           }
         }
@@ -636,7 +636,7 @@
 
           button {
             padding: 8px 16px;
-            color: #085df2;
+            color: #188038;
             border: none;
             border-radius: 8px;
             cursor: pointer;
@@ -647,11 +647,11 @@
             transform: translateY(-50%);
             font-size: 14px;
             padding: 5px 12px;
-            border: 1px solid #085df2;
+            border: 1px solid #188038;
             font-weight: 600;
 
             &:hover {
-              background-color: #085df2;
+              background-color: #188038;
               color: #ffff;
             }
           }
@@ -692,7 +692,7 @@
           align-items: center;
           justify-content: center;
           font-size: 28px;
-          background: #e9edfb;
+          background: #f0faf3;
           width: 102px;
           height: 102px;
           border-radius: 50%;
@@ -708,7 +708,7 @@
           .button-style {
             display: inline-block;
             padding: 10px 20px;
-            background-color: #085df2;
+            background-color: #188038;
             color: #fff;
             border-radius: 8px;
             font-weight: 600;
@@ -717,7 +717,7 @@
             cursor: pointer;
 
             &:hover {
-              background-color: #004dd6;
+              background-color: #146c30;
             }
           }
         }
@@ -815,17 +815,17 @@
 
     .gmt-consent-screen-btn {
       color: #fff;
-      background: #085df2;
+      background: #188038;
       border-radius: 8px;
       cursor: pointer;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #085df2;
+      border: 1px solid #188038;
       font-weight: 600;
       text-decoration: none;
 
       &:hover {
-        background-color: #004dd6;
+        background-color: #146c30;
         color: #ffff;
       }
 
@@ -833,19 +833,19 @@
 
     .gmt-reset-credential-btn,
     .gmt-change-account-btn {
-      color: #085df2;
+      color: #188038;
       border-radius: 8px;
       cursor: pointer;
       background: #ffff;
       font-size: 18px;
       padding: 10px 20px;
-      border: 1px solid #085df2;
+      border: 1px solid #188038;
       font-weight: 600;
       text-decoration: none;
       margin-top: 20px;
 
       &:hover {
-        background-color: #085df2;
+        background-color: #188038;
         color: #ffff;
       }
     }

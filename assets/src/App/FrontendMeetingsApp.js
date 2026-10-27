@@ -5,7 +5,7 @@ import '../scss/settings/frontend-meetings.scss';
 import { toast } from 'react-toastify';
 import MhubToaster from '../components/common/MhubToaster';
 import Spinner from '../components/common/Spinner';
-import { isProActive, langString, copyToClipboard } from '../Helpers';
+import { isProActive, langString, copyToClipboard, proButtonLabel } from '../Helpers';
 import { useGoodmeetAdmin } from './GoodmeetAdminContext';
 import PageHeader from '../components/common/PageHeader';
 import LockIcon from '../components/common/LockIcon';
@@ -32,7 +32,7 @@ const SHORTCODE = '[goodmeet_frontend-meeting]';
  * specificity reason.
  *
  * Measured on white unless noted: slate-900 17.85:1, slate-700 10.35:1,
- * slate-600 7.46:1, slate-500 4.76:1, brand 5.44:1, white on brand 5.44:1.
+ * slate-600 7.46:1, slate-500 4.76:1, brand 5.02:1, white on brand 5.02:1.
  */
 
 const FOCUS = 'focus-visible:gmt-outline focus-visible:gmt-outline-2 focus-visible:gmt-outline-offset-2 focus-visible:gmt-outline-brand';
@@ -217,10 +217,9 @@ const Icons = {
 	   gives the eye a left edge to run down. */
 	people: icon(
 		<>
-			<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-			<circle cx="9" cy="7" r="4" />
-			<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-			<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+			<path d="M13 4h3a2 2 0 0 1 2 2v14" />
+			<path d="M2 20h3M13 20h9M10 12v.01" />
+			<path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z" />
 		</>,
 		16,
 		1.9
@@ -640,7 +639,7 @@ const Modal = ( { open, labelledBy, onClose, children } ) => {
  * plan while saying nothing about the feature.
  *
  * The plus is white, not the tile's background colour. The badge under it is
- * opaque brand, so white holds at 5.44:1 on it whatever tint the tile is - and
+ * opaque brand, so white holds at 5.02:1 on it whatever tint the tile is - and
  * the neutral variant of that tile is a different grey, which a knocked-out
  * background colour would have quietly got wrong.
  *
@@ -804,6 +803,12 @@ const FrontendMeetingsApp = ( { embedded = false } = {} ) => {
 
 	useEffect( () => {
 		const load = async () => {
+			// The setup routes come with GoodMeet Pro; the locked screen reads nothing.
+			if ( ! licensed ) {
+				setLoading( false );
+				return;
+			}
+
 			try {
 				const [ settings, status ] = await Promise.all( [
 					wp.apiFetch( { path: '/goodmeet/v2/settings/addon', method: 'GET' } ),
@@ -1224,7 +1229,7 @@ const FrontendMeetingsApp = ( { embedded = false } = {} ) => {
 					action={
 						<button type="button" className="gmt-am-btn gmt-am-btn--primary" onClick={ openProModal }>
 							<LockIcon />
-							{ langString( 'upgrade_to_unlock' ) }
+							{ proButtonLabel( langString( 'upgrade_to_unlock' ) ) }
 						</button>
 					}
 				/>
@@ -2052,7 +2057,7 @@ const FrontendMeetingsApp = ( { embedded = false } = {} ) => {
 						</div>
 
 						{ /* A signpost, not a setting: quiet, and the last thing read.
-						     slate-600 is 7.58:1 on the page ground and brand is 5.44:1. */ }
+						     slate-600 is 7.58:1 on the page ground and brand is 5.02:1. */ }
 						<p className="gmt-mx-0.5 gmt-mb-0 gmt-mt-5 gmt-text-[12px] gmt-leading-relaxed gmt-text-slate-600">
 							{ langString( 'fm_vendors_in' ) }{ ' ' }
 							<a

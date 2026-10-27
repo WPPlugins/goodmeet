@@ -7,7 +7,7 @@ const { __ } = wp.i18n;
  *
  * The version this replaces had its two buttons the wrong way round, and not as
  * a matter of taste: `.cancel-button` was `#f44336` and `.confirm-button` was
- * `#085df2`, so "Keep it" was the red one and "Delete" was the calm blue one.
+ * `#188038`, so "Keep it" was the red one and "Delete" was the calm blue one.
  * Colour is the fastest signal in a dialog and the only one people read before
  * they have finished the sentence above it - anyone scanning for "avoid the red
  * one" was being aimed straight at Delete. Red now marks the button that

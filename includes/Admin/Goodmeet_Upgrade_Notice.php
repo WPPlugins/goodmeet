@@ -51,6 +51,12 @@ if ( ! class_exists( 'Goodmeet_Upgrade_Notice' ) ) {
 				return;
 			}
 
+			// Nothing to sell once Pro is licensed and current; an outdated Pro has its own notice.
+			$cta = goodmeet_pro_cta();
+			if ( 'pro' === $cta['state'] || 'update' === $cta['state'] ) {
+				return;
+			}
+
 			$user_id = get_current_user_id();
 			if ( get_user_meta( $user_id, self::DISMISS_META_KEY, true ) ) {
 				return;
@@ -59,28 +65,24 @@ if ( ! class_exists( 'Goodmeet_Upgrade_Notice' ) ) {
 			<div class="notice notice-info is-dismissible goodmeet-upgrade-notice" data-nonce="<?php echo esc_attr( wp_create_nonce( 'goodmeet_dismiss_upgrade_notice' ) ); ?>">
 				<p>
 					<?php
-					printf(
-						/* translators: %s: link to the GoodMeet Pro pricing page. */
-						esc_html__( 'Need co-hosts, recurring meetings, or attendee registration? Check out %s.', 'goodmeet' ),
-						'<a href="https://sovlix.com/goodmeet-pricing/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'GoodMeet Pro', 'goodmeet' ) . '</a>'
-					);
+					if ( 'buy' === $cta['state'] ) {
+						printf(
+							/* translators: %s: link to the GoodMeet Pro pricing page. */
+							esc_html__( 'Need co-hosts, recurring meetings, or attendee registration? Check out %s.', 'goodmeet' ),
+							'<a href="https://sovlix.com/goodmeet-pricing/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'GoodMeet Pro', 'goodmeet' ) . '</a>'
+						);
+					} else {
+						// Pro is on the site already: say what is missing and link the fix.
+						printf(
+							'%1$s. <a href="%2$s">%3$s</a>',
+							esc_html( $cta['title'] ),
+							esc_url( $cta['url'] ),
+							esc_html( $cta['label'] )
+						);
+					}
 					?>
 				</p>
 			</div>
-			<script>
-			( function () {
-				document.addEventListener( 'click', function ( event ) {
-					var notice = event.target.closest( '.goodmeet-upgrade-notice' );
-					if ( ! notice || ! event.target.classList.contains( 'notice-dismiss' ) ) {
-						return;
-					}
-					var data = new FormData();
-					data.append( 'action', 'goodmeet_dismiss_upgrade_notice' );
-					data.append( 'nonce', notice.getAttribute( 'data-nonce' ) );
-					fetch( ajaxurl, { method: 'POST', credentials: 'same-origin', body: data } );
-				} );
-			} )();
-			</script>
 			<?php
 		}
 

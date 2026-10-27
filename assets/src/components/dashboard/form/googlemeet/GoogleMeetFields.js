@@ -544,9 +544,10 @@ export default function googleMeetGroups( {
 			  * The passcode row is gone, because a Google Calendar event has
 			  * nowhere to put one.
 			  *
-			  * `goodmeet_prepare_google_meet_data` sends summary, description,
-			  * start, end, timezone, attendees, reminders, sendUpdates,
-			  * transparency, visibility, status and the conference request. No
+			  * The Calendar event GoodMeet sends carries summary, description,
+			  * start, end, timezone, attendees and the conference request;
+			  * GoodMeet Pro adds reminders, sendUpdates, transparency,
+			  * visibility, status and the repeat rule. No
 			  * password, because Google's API has no field for it and Google
 			  * Meet has no passcode - it admits people by knocking instead.
 			  *
@@ -660,7 +661,6 @@ export default function googleMeetGroups( {
 				name: 'meeting_visibility',
 				value: formData.meeting_visibility,
 				opts: options.meetingVisibility,
-				locked: ! pro,
 			} ) }
 
 			{ 'role_based' === formData.meeting_visibility && (
@@ -669,7 +669,6 @@ export default function googleMeetGroups( {
 						<Select
 							inputId={ id }
 							isMulti
-							isDisabled={ ! pro }
 							options={ lookups.roleOptions }
 							value={ lookups.roleOptions.filter( ( o ) => ( formData.visibility_roles_custom || [] ).includes( o.value ) ) }
 							onChange={ ( picked ) => handleChange( 'visibility_roles_custom', ( picked || [] ).map( ( o ) => o.value ) ) }

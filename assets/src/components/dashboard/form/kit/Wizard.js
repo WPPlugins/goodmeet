@@ -274,7 +274,7 @@ export default function Wizard( {
 	 * than under it, and the colour it needs is whatever the page behind it is.
 	 * That colour is not in any stylesheet this plugin ships: every element from
 	 * the wizard up to `#wpwrap` is transparent, and `#wpwrap` gets its ground
-	 * from the admin colour scheme the user picked. A hardcoded #F4F7FF is right
+	 * from the admin colour scheme the user picked. A hardcoded #F0FAF3 is right
 	 * for the default scheme and paints a pale blue band across Midnight.
 	 *
 	 * So it is read rather than declared: walk up until something is actually

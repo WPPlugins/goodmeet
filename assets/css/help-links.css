@@ -227,7 +227,7 @@
 }
 
 .gmt-help-links__upgrade:focus-visible {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: 2px;
 }
 
@@ -372,7 +372,7 @@
    outline replaces it here. A shadow is not an outline; declaring one without
    removing the other stacks two rings. */
 .gmt-help-links__item:focus-visible {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: 2px;
 }
 

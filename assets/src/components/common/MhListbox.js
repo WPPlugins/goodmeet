@@ -415,7 +415,7 @@ export default function MhListbox( {
 						 * using the failing one at rest and the passing one on hover.
 						 *
 						 * Rest 3.16:1, hover 4.76:1 with a slate-50 fill so hover is a
-						 * step rather than an arrival, open 5.44:1 in brand.
+						 * step rather than an arrival, open 5.02:1 in brand.
 						 */
 						+ ( open
 							? ' gmt-border-brand'

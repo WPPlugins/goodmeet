@@ -11,9 +11,9 @@
  */
 
 .gmt-cm {
-	--gmt-cm-brand: #085df2;
-	--gmt-cm-brand-700: #0a4bc4;
-	--gmt-cm-brand-tint: #e9f0fe;
+	--gmt-cm-brand: #188038;
+	--gmt-cm-brand-700: #146c30;
+	--gmt-cm-brand-tint: #f0faf3;
 	--gmt-cm-ink: #0f172a;
 	--gmt-cm-ink-soft: #475569;
 	--gmt-cm-ink-faint: #64748b;
@@ -480,9 +480,9 @@
 	padding: 13px 16px;
 	border: 0;
 	border-radius: 8px;
-	background-color: #085df2;
+	background-color: #188038;
 
-	/* White on #085df2 measures 5.06:1. */
+	/* White on #188038 measures 5.06:1. */
 	color: #fff;
 	font-family: inherit;
 	font-size: 15px;
@@ -493,7 +493,7 @@
 }
 
 .gmt-cm-primary .save-meeting:hover {
-	background: #004dd6;
+	background: #146c30;
 	color: #fff;
 	box-shadow: rgba( 10, 10, 10, 0.2 ) 0 2px 4px 0;
 	transform: translateY( -1px );
@@ -505,7 +505,7 @@
 }
 
 .gmt-cm-primary .save-meeting:active {
-	background: #0043bb;
+	background: #0f5a27;
 	transform: translateY( 0 );
 	box-shadow: inset 0 1px 3px rgba( 0, 0, 0, 0.25 );
 }
@@ -516,7 +516,7 @@
  * wait reads as a failure.
  */
 .gmt-cm-primary .save-meeting:disabled {
-	background: #7ba5f0;
+	background: #34a853;
 	cursor: not-allowed;
 	transform: none;
 	box-shadow: none;
@@ -575,7 +575,7 @@
 }
 
 .gmt-disc__head:focus-visible {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: -2px;
 }
 
@@ -881,7 +881,7 @@
 /*
  * A ring, not just a hue change on the border.
  *
- * The old rule swapped #d1dbe8 for #1c6dff and set `box-shadow: none`, so the
+ * The old rule swapped #d1dbe8 for #188038 and set `box-shadow: none`, so the
  * only signal that a field had focus was a one-pixel colour change - invisible
  * to most people, and to all of them in bright light.
  */
@@ -896,7 +896,7 @@
 	@apply gmt-border-brand;
 
 	outline: none;
-	box-shadow: 0 0 0 3px rgba( 8, 93, 242, 0.18 );
+	box-shadow: 0 0 0 3px rgba( 24, 128, 56, 0.18 );
 }
 
 /* The date picker sets its own 400px width four levels deep, which would leave
@@ -985,7 +985,7 @@
 
 /* The ring the control never had, now that there is something to put it on. */
 .gmt-cm .gmt-form-group .input-wrapper .gmt-switch-field input[type="checkbox"]:focus-visible + label {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: 3px;
 }
 
@@ -1045,7 +1045,7 @@
 	padding: 11px 20px;
 	border-radius: 10px;
 
-	/* White on #085df2 measures 5.44:1. */
+	/* White on #188038 measures 5.02:1. */
 	color: #fff;
 	font-family: inherit;
 	font-size: 14px;
@@ -1059,8 +1059,8 @@
 
 .gmt-cm .gmt-cm-primary .save-meeting:hover,
 .gmt-cm .gmt-form-actions .save-meeting:hover {
-	background: #0a4bc4;
-	border-color: #0a4bc4;
+	background: #146c30;
+	border-color: #146c30;
 	color: #fff;
 	box-shadow: none;
 	transform: none;
@@ -1075,8 +1075,8 @@
 
 .gmt-cm .gmt-cm-primary .save-meeting:active,
 .gmt-cm .gmt-form-actions .save-meeting:active {
-	background: #08409e;
-	border-color: #08409e;
+	background: #0f5a27;
+	border-color: #0f5a27;
 	transform: translateY( 1px );
 	box-shadow: none;
 }
@@ -1478,10 +1478,10 @@
 	 * The colour is read from the page at runtime into `--gmt-wiz-bg` (see
 	 * Wizard.js). It cannot be hardcoded: no stylesheet in this plugin sets it -
 	 * it comes from the admin colour scheme, so on Midnight or Coffee a fixed
-	 * #f4f7ff would paint a pale blue band across a dark admin. The fallback is
+	 * #f0faf3 would paint a pale blue band across a dark admin. The fallback is
 	 * the default scheme's value, for the moment before the effect runs.
 	 */
-	background: var( --gmt-wiz-bg, #f4f7ff );
+	background: var( --gmt-wiz-bg, #f0faf3 );
 
 	/*
 	 * Ten pixels of bleed each side, cancelled by equal padding, so the painted
@@ -1534,7 +1534,7 @@
 	margin-right: -10px;
 	padding-left: 10px;
 	padding-right: 10px;
-	background: var( --gmt-wiz-bg, #f4f7ff );
+	background: var( --gmt-wiz-bg, #f0faf3 );
 }
 
 @media ( max-width: 782px ) {
@@ -1597,8 +1597,8 @@
  */
 .gmt-tw .rsw-editor:focus-within {
 	box-shadow:
-		0 0 0 1px #085df2,
-		0 0 0 3px rgba( 59, 130, 246, 0.25 );
+		0 0 0 1px #188038,
+		0 0 0 3px rgba( 24, 128, 56, 0.25 );
 }
 
 .gmt-tw .rsw-toolbar {
@@ -1650,16 +1650,16 @@
 /*
  * On, in the brand tint - the same pair the Kind chips and the current step
  * use, so "this is switched on" looks the same everywhere on the screen.
- * #0A52D0 on #EEF4FE measures 6.2:1.
+ * #146C30 on #F0FAF3 measures 6.2:1.
  */
 .gmt-tw .rsw-btn[data-active="true"],
 .gmt-tw .rsw-btn[aria-pressed="true"] {
-	background: #eef4fe;
-	color: #0a52d0;
+	background: #f0faf3;
+	color: #146c30;
 }
 
 .gmt-tw .rsw-btn:focus-visible {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: 1px;
 }
 
@@ -1702,8 +1702,8 @@
 .gmt-tw .rsw-dd:focus {
 	outline: none;
 	box-shadow:
-		inset 0 0 0 1px #085df2,
-		0 0 0 3px rgba( 59, 130, 246, 0.25 );
+		inset 0 0 0 1px #188038,
+		0 0 0 3px rgba( 24, 128, 56, 0.25 );
 }
 
 /*

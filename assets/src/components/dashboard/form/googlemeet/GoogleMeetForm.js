@@ -83,7 +83,7 @@ const GoogleMeetForm = ({ platformStep, platformInfo }) => {
 		// Opens on the signed-in user's name, so the first press of Create
 		// works. Always 'meeting': this platform cannot make a webinar, so it
 		// is never handed the format. See kit/defaults.
-		title: defaultTitle( 'meeting' ),
+		title: defaultTitle(),
 		startDateTime: moment.tz(new Date(), zoneOf(defaultTimezone)).format(),
 		/* A month after the start, never today: see defaultEndDate. */
 		end_date_time: defaultEndDate( new Date(), defaultTimezone ),

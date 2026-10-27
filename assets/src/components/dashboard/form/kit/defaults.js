@@ -17,26 +17,24 @@ const { sprintf, __ } = wp.i18n;
  * already looking. It is also the word every editor uses for the same state,
  * so nobody has to learn it.
  *
- * It follows the format toggle: choose Webinar and an untitled meeting becomes
- * an untitled webinar, because the form's own word for the thing changed. It
- * stops following the moment somebody types, which `isDefaultTitle` decides.
+ * It stops being used the moment somebody types, which `isDefaultTitle`
+ * decides.
  *
- * @param {string} kind 'meeting' or 'webinar'.
  * @return {string} The title to open with.
  */
-export function defaultTitle( kind ) {
-	const noun = 'webinar' === kind ? langString( 'webinar' ) : langString( 'meeting' );
+export function defaultTitle() {
+	const noun = langString( 'meeting' );
 
-	/* translators: %s: the word meeting or webinar. */
+	/* translators: %s: the word meeting. */
 	return sprintf( __( 'Untitled %s', 'goodmeet' ), String( noun || '' ).toLowerCase() );
 }
 
 /*
  * Whether a title is still one this file wrote.
  *
- * Checked against both formats rather than remembered in a ref, because the
- * question "has the person named this yet" has to survive a remount and a
- * platform switch, and a value that can be recomputed should not be stored.
+ * Recomputed rather than remembered in a ref, because the question "has the
+ * person named this yet" has to survive a remount, and a value that can be
+ * recomputed should not be stored.
  *
  * @param {string} title The current value.
  * @return {boolean} True while nobody has typed their own.
@@ -46,5 +44,5 @@ export function isDefaultTitle( title ) {
 		return true;
 	}
 
-	return title === defaultTitle( 'meeting' ) || title === defaultTitle( 'webinar' );
+	return title === defaultTitle();
 }

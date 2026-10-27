@@ -199,7 +199,7 @@ function OptionPill( { label, value, onChange } ) {
 	const current = options.find( ( o ) => o.value === ( value || '' ) ) || options[ 0 ];
 
 	return (
-		<label className="gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-10 max-[600px]:gmt-h-11 gmt-pl-3 gmt-pr-2.5 gmt-rounded-lg gmt-bg-white gmt-text-[13px] gmt-text-slate-700 gmt-cursor-pointer gmt-whitespace-nowrap gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF] focus-within:gmt-shadow-[inset_0_0_0_1.5px_#085DF2,0_0_0_3px_rgba(8,93,242,0.18)]">
+		<label className="gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-10 max-[600px]:gmt-h-11 gmt-pl-3 gmt-pr-2.5 gmt-rounded-lg gmt-bg-white gmt-text-[13px] gmt-text-slate-700 gmt-cursor-pointer gmt-whitespace-nowrap gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF] focus-within:gmt-shadow-[inset_0_0_0_1.5px_#188038,0_0_0_3px_rgba(24,128,56,0.18)]">
 			<span className="gmt-text-slate-500">{ label }</span>
 			<span className="gmt-font-medium gmt-text-slate-900">{ current.label }</span>
 			<Icon name="down" size={ 14 } />

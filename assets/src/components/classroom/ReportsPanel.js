@@ -217,8 +217,8 @@ function PillSelect( { label, value, onChange, options, allLabel } ) {
 	const current = options.find( ( o ) => String( o.value ) === String( value ) );
 
 	return (
-		<label className={ `gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-9 gmt-max-w-full gmt-pl-3 gmt-pr-2.5 gmt-rounded-lg gmt-text-[13px] gmt-cursor-pointer gmt-whitespace-nowrap focus-within:gmt-shadow-[inset_0_0_0_1.5px_#085DF2] ${ active ? 'gmt-bg-brand-50 gmt-text-brand gmt-shadow-[inset_0_0_0_1px_rgba(8,93,242,0.35)]' : 'gmt-bg-white gmt-text-slate-700 gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF]' }` }>
-			<span className={ active ? 'gmt-text-brand/80' : 'gmt-text-slate-500' }>{ label }</span>
+		<label className={ `gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-9 gmt-max-w-full gmt-pl-3 gmt-pr-2.5 gmt-rounded-lg gmt-text-[13px] gmt-cursor-pointer gmt-whitespace-nowrap focus-within:gmt-shadow-[inset_0_0_0_1.5px_#188038] ${ active ? 'gmt-bg-brand-50 gmt-text-brand gmt-shadow-[inset_0_0_0_1px_rgba(24,128,56,0.35)]' : 'gmt-bg-white gmt-text-slate-700 gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF]' }` }>
+			<span className={ active ? 'gmt-text-brand-700' : 'gmt-text-slate-500' }>{ label }</span>
 			<span className="gmt-font-medium gmt-truncate gmt-max-w-[150px]">{ current ? current.label : allLabel }</span>
 			<Icon name="down" size={ 14 } />
 			<select

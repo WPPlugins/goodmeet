@@ -25,10 +25,10 @@
  */
 
 .gmt-am {
-	--gmt-am-brand: #085df2;
-	--gmt-am-brand-700: #0a4bc4;
-	--gmt-am-brand-tint: #eef4ff;
-	--gmt-am-brand-line: #cfe0ff;
+	--gmt-am-brand: #188038;
+	--gmt-am-brand-700: #146c30;
+	--gmt-am-brand-tint: #f0faf3;
+	--gmt-am-brand-line: #c6e9d0;
 
 	--gmt-am-good: #12805c;
 	--gmt-am-good-tint: #e6f6f0;
@@ -213,8 +213,8 @@
 .gmt-am-header .gmt-am-btn--primary,
 .gmt-am-header .gmt-am-btn--primary:link,
 .gmt-am-header .gmt-am-btn--primary:visited {
-	background: #085df2;
-	border-color: #085df2;
+	background: #188038;
+	border-color: #188038;
 	color: #ffffff;
 }
 
@@ -226,8 +226,8 @@
 .gmt-am-header .gmt-am-btn--primary:focus,
 .gmt-am-header .gmt-am-btn--primary:focus-visible,
 .gmt-am-header .gmt-am-btn--primary:active {
-	background: #0a4bc4;
-	border-color: #0a4bc4;
+	background: #146c30;
+	border-color: #146c30;
 	color: #ffffff;
 }
 
@@ -250,9 +250,9 @@
 .gmt-am-header .gmt-am-btn--quiet:focus,
 .gmt-am-header .gmt-am-btn--quiet:focus-visible,
 .gmt-am-header .gmt-am-btn--quiet:active {
-	background: #eef4ff;
-	border-color: #cfe0ff;
-	color: #0a4bc4;
+	background: #f0faf3;
+	border-color: #c6e9d0;
+	color: #146c30;
 }
 
 .gmt-am .gmt-am-btn--danger {
@@ -329,9 +329,9 @@
 .gmt-am .gmt-am-btn--row:focus,
 .gmt-am .gmt-am-btn--row:focus-visible,
 .gmt-am .gmt-am-btn--row:active {
-	background: #eef4fe;
+	background: #f0faf3;
 	border-color: transparent;
-	color: #0a52d0;
+	color: #146c30;
 }
 
 /* Live is the exception the quiet is measured against: it is the one row where
@@ -339,16 +339,16 @@
 .gmt-am .gmt-am-btn--row.is-live,
 .gmt-am .gmt-am-btn--row.is-live:link,
 .gmt-am .gmt-am-btn--row.is-live:visited {
-	background: #085df2;
-	border-color: #085df2;
+	background: #188038;
+	border-color: #188038;
 	color: #ffffff;
 	font-weight: 700;
 }
 
 .gmt-am .gmt-am-btn--row.is-live:hover,
 .gmt-am .gmt-am-btn--row.is-live:focus-visible {
-	background: #0a52d0;
-	border-color: #0a52d0;
+	background: #146c30;
+	border-color: #146c30;
 	color: #ffffff;
 }
 
@@ -914,11 +914,11 @@
  * an invitation to do something the controls underneath do not offer, which is
  * the specific way empty states mislead.
  *
- * The tint is #085DF2 at 9% over white, resolved rather than left to
+ * The tint is #188038 at 9% over white, resolved rather than left to
  * `color-mix`, so it lands identically on every browser wp-admin still runs in.
  */
 .gmt-am-blank.is-brand .gmt-am-blank__tile {
-	background: #e9f0fe;
+	background: #f0faf3;
 	color: var( --gmt-am-brand );
 }
 
@@ -1266,7 +1266,7 @@
  * GoodMeet and DriveHub are the same product family and were reading as two
  * different admins. What is shared here is structural - the surface recipe, the
  * radii, the type scale, the header grammar - and not the colour: DriveHub is
- * #007A56 and GoodMeet stays #085DF2. Consistency between sibling plugins
+ * #007A56 and GoodMeet stays #188038. Consistency between sibling plugins
  * means recognisably the same hand, not the same hue.
  *
  * Ported from drivehub/js-src/admin/src/components/common/surfaces.js and
@@ -1822,7 +1822,7 @@
 }
 
 .gmt-am .gmt-am-row.is-picked:hover::before {
-	background: #e3ecfe;
+	background: #e6f6eb;
 }
 
 /* ---------------------------------------------------------- the checkbox - */
@@ -1865,7 +1865,7 @@
 
 /*
  * The tick, as a mask rather than a background image, so its colour is a
- * property and not baked into the data URI. White on #085df2 is 5.44:1.
+ * property and not baked into the data URI. White on #188038 is 5.02:1.
  */
 .gmt-am .gmt-am-box:checked::after,
 .gmt-am .gmt-am-box:indeterminate::after {
@@ -2589,7 +2589,7 @@
 	@apply gmt-text-slate-600;
 }
 
-/* #6D28D9 on #F3EEFE measures 6.87:1. Violet rather than the brand blue, so a
+/* #6D28D9 on #F3EEFE measures 6.87:1. Violet rather than the brand green, so a
    webinar never reads as something that has been selected. */
 .gmt-am-kind.is-webinar {
 	background: #f3eefe;
@@ -3532,23 +3532,23 @@
 	padding: 0 16px;
 	border: 0;
 	border-radius: 10px;
-	background: #085df2;
+	background: #188038;
 	color: #fff;
 	font-size: 13.5px;
 	font-weight: 600;
 	cursor: pointer;
-	box-shadow: 0 1px 2px rgba(8, 93, 242, 0.22), 0 4px 10px -3px rgba(8, 93, 242, 0.38);
+	box-shadow: 0 1px 2px rgba(24, 128, 56, 0.22), 0 4px 10px -3px rgba(24, 128, 56, 0.38);
 	transition: background-color 0.15s ease;
 }
 
 .gmt-am-header__classroom:hover,
 .gmt-am-header__classroom:focus {
-	background: #0a52d0;
+	background: #146c30;
 	color: #fff;
 }
 
 .gmt-am-header__classroom:focus-visible {
-	outline: 2px solid #085df2;
+	outline: 2px solid #188038;
 	outline-offset: 2px;
 }
 

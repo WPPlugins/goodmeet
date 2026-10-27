@@ -68,7 +68,7 @@
 	margin: 0;
 	padding: 0 32px;
 	border: 0;
-	background-color: var(--gm-accent, #00724a);
+	background-color: var(--gm-accent, #188038);
 	color: var(--gm-accent-ink, #fff);
 	font-size: 16px;
 	font-weight: 600;
@@ -76,7 +76,7 @@
 }
 
 .gm-theme-classic:not(.gm-has-accent) .goodmeet-google-meet-button.goodmeet-google-meet-join {
-	background-color: #00724a;
+	background-color: #188038;
 	color: #fff;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .gm-theme-classic .goodmeet-google-meet-button.goodmeet-google-meet-join:focus-visible {
-	outline: 2px solid #00724a;
+	outline: 2px solid #188038;
 	outline-offset: 2px;
 }
 

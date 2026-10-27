@@ -31,22 +31,21 @@ $slate-800: #1E293B;
 $slate-900: #0F172A; /* 17.85:1 on white. */
 
 /*
- * GoodMeet's own blue, not Tailwind's.
+ * GoodMeet's own green, not Tailwind's.
  *
- * The brand is #085DF2 - registered as `brand` in tailwind.config.js, and what
- * the plugin has always used. An earlier pass here swapped it for Tailwind's
- * blue-600 (#2563EB) on the grounds that it was 'close enough', which is how a
- * product quietly loses its own colour. The ramp is built around the brand
- * instead, so every accent on every screen is the same blue.
+ * The brand is #188038 - registered as `brand` in tailwind.config.js (from
+ * docs/brand/tokens/tailwind-brand.js). The variables keep their old $blue-*
+ * names so the ported SCSS that reads them did not need touching; the values
+ * are the GoodMeet green ramp, so every accent on every screen is the same green.
  */
-$blue-50:  #EEF4FE; /* Brand at ~6% - the tint behind soft buttons. */
-$blue-100: #D8E6FD;
-$blue-200: #B9D0F9;
-$blue-500: #085DF2; /* The brand itself, used for focus rings. */
-$blue-600: #085DF2; /* 5.44:1 against white, which is one number in both
+$blue-50:  #F0FAF3; /* Brand at ~6% - the tint behind soft buttons. */
+$blue-100: #E6F6EB;
+$blue-200: #A8DDB8;
+$blue-500: #188038; /* The brand itself, used for focus rings. */
+$blue-600: #188038; /* 5.02:1 against white, which is one number in both
                         directions - WCAG contrast is symmetric. */
-$blue-700: #0A52D0; /* brand-hover from tailwind.config.js. */
-$blue-800: #08409E;
+$blue-700: #146C30; /* brand-hover from tailwind.config.js. */
+$blue-800: #0F5A27;
 
 /* The Pro band's ink and accent, reused so one identity runs end to end. */
 $brand-ink:  #0A1B33;
@@ -168,8 +167,8 @@ $card-ink-bottom: 22px;
  */
 $settings-measure: 960px;
 
-/* The brand blue, so a primary button glows in the plugin's own colour. */
-$shadow-blue: 0 1px 2px 0 rgba(8, 93, 242, 0.22), 0 4px 10px -3px rgba(8, 93, 242, 0.38);
+/* The brand green, so a primary button glows in the plugin's own colour. */
+$shadow-blue: 0 1px 2px 0 rgba(24, 128, 56, 0.22), 0 4px 10px -3px rgba(24, 128, 56, 0.38);
 
 /* ----------------------------------------------------------------- type -- */
 

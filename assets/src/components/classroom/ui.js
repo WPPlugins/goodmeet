@@ -6,7 +6,7 @@ import { MOTION_COLORS, R_CONTROL, RING } from '../common/tokens';
  * The Classroom screens' vocabulary.
  *
  * Quiet by design: white surfaces on a hairline, slate text, one accent. The
- * brand blue marks the primary action and the selected tab and nothing else,
+ * brand green marks the primary action and the selected tab and nothing else,
  * so the eye lands where the work is. No colour bands, no tinted tiles, no
  * glow under buttons.
  *
@@ -34,7 +34,7 @@ export const H2 = 'gmt-m-0 gmt-text-[15px] gmt-font-semibold gmt-leading-6 gmt-t
 export const TITLE = 'gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-leading-5 gmt-text-slate-900';
 export const TEXT = 'gmt-m-0 gmt-text-[13.5px] gmt-leading-5 gmt-text-slate-600';
 export const SMALL = 'gmt-m-0 gmt-text-[12.5px] gmt-leading-[18px] gmt-text-slate-500';
-export const FIELD = `gmt-h-9 gmt-px-3 ${ R_CONTROL } gmt-border-0 gmt-bg-white gmt-text-[13.5px] gmt-text-slate-900 gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF] focus:gmt-shadow-[inset_0_0_0_1.5px_#085DF2] focus:gmt-outline-none ${ MOTION_COLORS }`;
+export const FIELD = `gmt-h-9 gmt-px-3 ${ R_CONTROL } gmt-border-0 gmt-bg-white gmt-text-[13.5px] gmt-text-slate-900 gmt-shadow-[inset_0_0_0_1px_#D1D5DB] hover:gmt-shadow-[inset_0_0_0_1px_#9CA3AF] focus:gmt-shadow-[inset_0_0_0_1.5px_#188038] focus:gmt-outline-none ${ MOTION_COLORS }`;
 
 /* Status as a dot and a word. Colour is never the only signal. */
 const TONES = {
@@ -84,7 +84,7 @@ export function Tabs( { tabs, active, onChange, label } ) {
 						role="tab"
 						aria-selected={ on }
 						onClick={ () => onChange( t.id ) }
-						className={ `gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-10 gmt-px-0 gmt-border-0 gmt-bg-transparent gmt-cursor-pointer gmt-text-[13.5px] gmt-whitespace-nowrap ${ MOTION_COLORS } ${ RING } ${ on ? 'gmt-font-semibold gmt-text-slate-900 gmt-shadow-[inset_0_-2px_0_#085DF2]' : 'gmt-font-medium gmt-text-slate-500 hover:gmt-text-slate-800' }` }
+						className={ `gmt-relative gmt-inline-flex gmt-items-center gmt-gap-1.5 gmt-h-10 gmt-px-0 gmt-border-0 gmt-bg-transparent gmt-cursor-pointer gmt-text-[13.5px] gmt-whitespace-nowrap ${ MOTION_COLORS } ${ RING } ${ on ? 'gmt-font-semibold gmt-text-slate-900 gmt-shadow-[inset_0_-2px_0_#188038]' : 'gmt-font-medium gmt-text-slate-500 hover:gmt-text-slate-800' }` }
 					>
 						{ t.label }
 						{ undefined !== t.count && <span className="gmt-text-[12px] gmt-font-medium gmt-text-slate-400 gmt-tabular-nums">{ t.count }</span> }

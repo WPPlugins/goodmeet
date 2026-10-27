@@ -11,7 +11,7 @@
  * editor.css and the TinyMCE skin are all loaded in an order we do not own.
  */
 
-$gmt-ed-brand: #085df2;
+$gmt-ed-brand: #188038;
 $gmt-ed-line: #cbd5e1;
 $gmt-ed-hair: #eef2f6;
 $gmt-ed-ink: #0f172a;
@@ -43,7 +43,7 @@ $gmt-ed-ease: cubic-bezier(0.2, 0, 0, 1);
 
 		&:focus-within {
 			border-color: $gmt-ed-brand !important;
-			box-shadow: 0 0 0 3px rgba(8, 93, 242, 0.12) !important;
+			box-shadow: 0 0 0 3px rgba(24, 128, 56, 0.12) !important;
 		}
 	}
 
@@ -253,7 +253,7 @@ $gmt-ed-ease: cubic-bezier(0.2, 0, 0, 1);
 
 		&.mce-active,
 		&.mce-active:hover {
-			background: rgba(8, 93, 242, 0.1) !important;
+			background: rgba(24, 128, 56, 0.1) !important;
 
 			.mce-ico,
 			button {
@@ -267,7 +267,7 @@ $gmt-ed-ease: cubic-bezier(0.2, 0, 0, 1);
 
 		&:focus,
 		&.mce-focus {
-			box-shadow: inset 0 0 0 2px rgba(8, 93, 242, 0.35) !important;
+			box-shadow: inset 0 0 0 2px rgba(24, 128, 56, 0.35) !important;
 			background: #fff !important;
 		}
 	}

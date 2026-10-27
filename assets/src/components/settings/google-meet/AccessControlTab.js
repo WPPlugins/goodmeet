@@ -9,7 +9,7 @@ import Segmented from '../../dashboard/form/kit/Segmented';
 import selectStyles from '../../dashboard/form/kit/selectStyles';
 import { R_CONTROL, MOTION_COLORS, RING } from '../../common/tokens';
 import { useGoodmeetAdmin } from '../../../App/GoodmeetAdminContext';
-import { isProActive } from '../../../Helpers';
+import { isProActive, proButtonLabel } from '../../../Helpers';
 const { __ } = wp.i18n;
 
 /*
@@ -18,10 +18,10 @@ const { __ } = wp.i18n;
  * Rebuilt after a UX audit of the first port, which read as a pile of
  * warnings and locks rather than a settings screen:
  *
- *   One Pro message, not three. Every control here is Pro, so the free view
- *   opens with a single brand-tinted card and one "Upgrade to unlock" button.
- *   The per-row PRO badges went: three identical calls to action on four
- *   rows is noise, and they sat right of one control and under the others.
+ *   One Pro message, not three. Page access is free; only Default co-hosts
+ *   is Pro, so that group opens with a single brand-tinted card and one
+ *   "Upgrade to unlock" button. The per-row PRO badges went: identical calls
+ *   to action on every row is noise.
  *
  *   One disabled look. The visibility select rendered white (enabled-looking)
  *   while the co-host inputs rendered grey. Locked rows now share one
@@ -172,14 +172,13 @@ const AccessControlTab = () => {
 	};
 
 	/**
-	 * Persist the four settings. Returns false so the bar leaves the
-	 * confirmation to `savedAt`, which only moves on success.
+	 * Persist the settings. Page access saves without Pro; the server keeps
+	 * the stored co-hosts when Pro is not there to save them. Returns false so
+	 * the bar leaves the confirmation to `savedAt`, which only moves on success.
 	 *
 	 * @return {Promise<boolean>} Always false.
 	 */
 	const handleSave = async () => {
-		if ( ! proActive ) return false;
-
 		setIsSaving( true );
 		try {
 			const response = await wp.apiFetch( {
@@ -235,32 +234,6 @@ const AccessControlTab = () => {
 
 	return (
 		<div className="goodmeet-access-control">
-			{ locked && (
-				<div className="gmt-tw">
-					<div className={ `gmt-flex gmt-flex-wrap gmt-items-center gmt-gap-4 gmt-mb-5 gmt-p-4 ${ R_CONTROL } gmt-bg-[#EEF4FE] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]` }>
-						<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-10 gmt-h-10 gmt-rounded-[10px] gmt-bg-white gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
-							<Icon d={ LOCK } size={ 18 } />
-						</span>
-						<div className="gmt-min-w-[200px] gmt-flex-1">
-							<p className="gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-text-slate-900">
-								{ __( 'Host Settings are part of GoodMeet Pro', 'goodmeet' ) }
-							</p>
-							<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-slate-600">
-								{ __( 'Choose who can open meeting pages, and who co-hosts every meeting you create.', 'goodmeet' ) }
-							</p>
-						</div>
-						<button
-							type="button"
-							onClick={ openProModal }
-							className={ `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-h-10 gmt-px-4 ${ R_CONTROL } gmt-border-0 gmt-bg-brand hover:gmt-bg-brand-hover gmt-text-white gmt-text-[13.5px] gmt-font-semibold gmt-cursor-pointer ${ MOTION_COLORS } ${ RING }` }
-						>
-							<Icon d={ LOCK } size={ 14 } />
-							{ __( 'Upgrade to unlock', 'goodmeet' ) }
-						</button>
-					</div>
-				</div>
-			) }
-
 			<MhSettingsGroup
 				title={ __( 'Page access', 'goodmeet' ) }
 				summary={ __( 'Who can open a meeting\'s page. Each meeting can override this.', 'goodmeet' ) }
@@ -268,8 +241,6 @@ const AccessControlTab = () => {
 				<Row
 					label={ __( 'Default access', 'goodmeet' ) }
 					hint={ __( 'Everyone, signed-in users only, or chosen roles.', 'goodmeet' ) }
-					locked={ locked }
-					onLockedClick={ openProModal }
 				>
 					{ ( id, labelId ) => (
 						<Segmented
@@ -278,7 +249,6 @@ const AccessControlTab = () => {
 							value={ formData.meeting_visibility }
 							onChange={ ( next ) => handleChange( 'meeting_visibility', String( next ) ) }
 							options={ visibilityOptions }
-							disabled={ locked }
 						/>
 					) }
 				</Row>
@@ -287,14 +257,11 @@ const AccessControlTab = () => {
 					<Row
 						label={ __( 'Allowed roles', 'goodmeet' ) }
 						hint={ __( 'Only these roles can open meeting pages.', 'goodmeet' ) }
-						locked={ locked }
-						onLockedClick={ openProModal }
 					>
 						{ ( id ) => (
 							<Select
 								inputId={ id }
 								isMulti
-								isDisabled={ locked }
 								options={ roleOptions }
 								value={ selectedRoles }
 								onChange={ ( picked ) => handleChange( 'visibility_roles', ( picked || [] ).map( ( o ) => o.value ) ) }
@@ -312,6 +279,32 @@ const AccessControlTab = () => {
 				title={ __( 'Default co-hosts', 'goodmeet' ) }
 				summary={ __( 'Added as Google Meet co-hosts on every new meeting.', 'goodmeet' ) }
 			>
+				{ locked && (
+					<div className="gmt-tw">
+						<div className={ `gmt-flex gmt-flex-wrap gmt-items-center gmt-gap-4 gmt-mx-[18px] gmt-my-2 gmt-p-4 ${ R_CONTROL } gmt-bg-[#F0FAF3] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]` }>
+							<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-10 gmt-h-10 gmt-rounded-[10px] gmt-bg-white gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]">
+								<Icon d={ LOCK } size={ 18 } />
+							</span>
+							<div className="gmt-min-w-[200px] gmt-flex-1">
+								<p className="gmt-m-0 gmt-text-[14px] gmt-font-semibold gmt-text-slate-900">
+									{ __( 'Default co-hosts are part of GoodMeet Pro', 'goodmeet' ) }
+								</p>
+								<p className="gmt-m-0 gmt-mt-0.5 gmt-text-[13px] gmt-leading-5 gmt-text-slate-600">
+									{ __( 'Choose who co-hosts every meeting you create.', 'goodmeet' ) }
+								</p>
+							</div>
+							<button
+								type="button"
+								onClick={ openProModal }
+								className={ `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-h-10 gmt-px-4 ${ R_CONTROL } gmt-border-0 gmt-bg-brand hover:gmt-bg-brand-hover gmt-text-white gmt-text-[13.5px] gmt-font-semibold gmt-cursor-pointer ${ MOTION_COLORS } ${ RING }` }
+							>
+								<Icon d={ LOCK } size={ 14 } />
+								{ proButtonLabel( __( 'Upgrade to unlock', 'goodmeet' ) ) }
+							</button>
+						</div>
+					</div>
+				) }
+
 				{ /*
 				  * The plan requirement, where it applies: inside the one group it
 				  * is about, as information rather than a warning, since nothing
@@ -329,7 +322,7 @@ const AccessControlTab = () => {
 								type="button"
 								onClick={ handleCheckPlan }
 								disabled={ isCheckingPlan }
-								className={ `gmt-inline-flex gmt-items-center gmt-h-8 gmt-px-3 ${ R_CONTROL } gmt-border-0 gmt-bg-white gmt-text-[13px] gmt-font-semibold gmt-text-[#0A52D0] gmt-cursor-pointer gmt-shadow-[inset_0_0_0_1px_rgba(15,23,42,0.12)] hover:gmt-bg-slate-50 disabled:gmt-opacity-60 ${ MOTION_COLORS } ${ RING }` }
+								className={ `gmt-inline-flex gmt-items-center gmt-h-8 gmt-px-3 ${ R_CONTROL } gmt-border-0 gmt-bg-white gmt-text-[13px] gmt-font-semibold gmt-text-[#146C30] gmt-cursor-pointer gmt-shadow-[inset_0_0_0_1px_rgba(15,23,42,0.12)] hover:gmt-bg-slate-50 disabled:gmt-opacity-60 ${ MOTION_COLORS } ${ RING }` }
 							>
 								{ isCheckingPlan ? __( 'Checking…', 'goodmeet' ) : __( 'Check my plan', 'goodmeet' ) }
 							</button>

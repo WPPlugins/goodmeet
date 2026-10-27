@@ -17,7 +17,7 @@
           display: inline-flex;
           align-items: center;
           padding: 10px 20px;
-          background-color: #00724A;
+          background-color: #188038;
           color: #fff;
           text-decoration: none;
           border-radius: 8px;
@@ -29,7 +29,7 @@
           }
 
           &:hover {
-            background-color: #003B28;
+            background-color: #0F5A27;
           }
 
           .dashicons {
@@ -45,10 +45,10 @@
       }
 
       .btn-back-dashboard {
-        border: 2px solid #00724A90;
+        border: 2px solid #18803890;
         padding: 5px 15px 5px 35px;
         border-radius: 8px;
-        color: #00724A;
+        color: #188038;
         display: inline-block;
         transition: 0.3s;
         position: relative;
@@ -61,8 +61,8 @@
 
         &:hover {
           color: #fff;
-          background: #00724A;
-          border-color: #00724A;
+          background: #188038;
+          border-color: #188038;
         }
       }
     }

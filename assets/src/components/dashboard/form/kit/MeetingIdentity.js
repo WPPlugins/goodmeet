@@ -13,11 +13,10 @@ const { __ } = wp.i18n;
  * What this meeting is, and where it runs. Two facts, in the shape the create
  * screen gives the same two answers.
  *
- * Neither can change once a meeting exists: a meeting and a webinar are
- * different objects on the platform's own API, created by different calls and
- * holding different ids, and so is a Zoom meeting against a Webex one. Changing
- * either means deleting the meeting where it lives and making a new one, which
- * is what Add new is for.
+ * Neither can change once a meeting exists: a meeting on one platform is a
+ * different object from a meeting on another, created by a different call and
+ * holding a different id. Changing either means deleting the meeting where it
+ * lives and making a new one, which is what Add new is for.
  *
  * Four passes to get here, and what each one cost is worth keeping in view.
  *
@@ -59,7 +58,7 @@ const PLATFORMS = {
  * honest one, and `not-allowed` in particular reads as an error - the exact
  * complaint that got the disabled radios taken off this form.
  */
-const CHIP = `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-h-9 gmt-px-3 gmt-rounded-[10px] gmt-border-0 gmt-bg-[#EEF4FE] gmt-text-[13px] gmt-font-semibold gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD] ${ MOTION_COLORS }`;
+const CHIP = `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-h-9 gmt-px-3 gmt-rounded-[10px] gmt-border-0 gmt-bg-[#F0FAF3] gmt-text-[13px] gmt-font-semibold gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0] ${ MOTION_COLORS }`;
 
 const NOTE = 'gmt-inline-flex gmt-items-center gmt-text-[12.5px] gmt-leading-[18px] gmt-text-slate-600';
 
@@ -109,10 +108,9 @@ function LockedRow( { label, children, note } ) {
  *
  * @param {Object}  props
  * @param {string}  props.platform    The stored `selected_platform`.
- * @param {boolean} [props.isWebinar] Whether this one is a webinar.
  * @return {JSX.Element|null} Both rows, or nothing for a platform we cannot name.
  */
-export default function MeetingIdentity( { platform, isWebinar = false } ) {
+export default function MeetingIdentity( { platform } ) {
 	const found = PLATFORMS[ platform ];
 
 	if ( ! found ) {
@@ -124,7 +122,7 @@ export default function MeetingIdentity( { platform, isWebinar = false } ) {
 	return (
 		<>
 			<LockedRow label={ langString( 'meeting_type' ) } note={ note }>
-				{ isWebinar ? langString( 'webinar' ) : langString( 'meeting' ) }
+				{ langString( 'meeting' ) }
 			</LockedRow>
 
 			<LockedRow label={ langString( 'cm_platform' ) } note={ note }>

@@ -5,7 +5,7 @@
  * carries the two Google products it actually drives: Meet, which is the
  * company's own logo lifted from MeetingHub's artwork (counter-rotated from
  * the 23 degrees it sits at there), and Calendar, drawn here as a plain glyph
- * in the admin's brand blue rather than a hand-traced copy of Google's mark.
+ * in the GoodMeet brand green rather than a hand-traced copy of Google's mark.
  */
 
 import React from 'react';
@@ -21,19 +21,35 @@ export function MeetMark( props ) {
 	);
 }
 
-/** A calendar, in brand blue. Not Google's logo, on purpose. */
+/**
+ * GoodMeet's own mark, "Embedded Meet" (docs/brand/logo/goodmeet-mark.svg),
+ * cropped to the mark so it sits in a line of type like a glyph:
+ * a green camera body, a white window (the embed) and a Sunshine lens. Use
+ * this wherever the product itself is meant; MeetMark is Google's platform.
+ */
+export function GoodMeetMark( props ) {
+	return (
+		<svg viewBox="16 46 166 108" fill="none" aria-hidden="true" focusable="false" { ...props }>
+			<rect x="22" y="52" width="112" height="96" rx="28" fill="#188038" />
+			<rect x="48" y="70" width="56" height="60" rx="15" fill="#FFFFFF" />
+			<path d="M138 92 L172 72 V128 L138 108 Z" fill="#FBBC04" stroke="#FBBC04" strokeWidth="10" strokeLinejoin="round" />
+		</svg>
+	);
+}
+
+/** A calendar, in the GoodMeet brand green. Not Google's logo, on purpose. */
 export function CalendarMark( props ) {
 	return (
 		<svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false" { ...props }>
 			<rect x="4" y="7" width="40" height="37" rx="7" fill="#FFFFFF" />
-			<path d="M4 14a7 7 0 0 1 7-7h26a7 7 0 0 1 7 7v4H4v-4Z" fill="#085DF2" />
-			<rect x="13" y="3" width="4" height="9" rx="2" fill="#0A52D0" />
-			<rect x="31" y="3" width="4" height="9" rx="2" fill="#0A52D0" />
-			<rect x="11" y="24" width="7" height="6" rx="1.5" fill="#B9D0F9" />
-			<rect x="21" y="24" width="7" height="6" rx="1.5" fill="#085DF2" />
-			<rect x="31" y="24" width="7" height="6" rx="1.5" fill="#B9D0F9" />
-			<rect x="11" y="33" width="7" height="6" rx="1.5" fill="#B9D0F9" />
-			<rect x="21" y="33" width="7" height="6" rx="1.5" fill="#B9D0F9" />
+			<path d="M4 14a7 7 0 0 1 7-7h26a7 7 0 0 1 7 7v4H4v-4Z" fill="#188038" />
+			<rect x="13" y="3" width="4" height="9" rx="2" fill="#146C30" />
+			<rect x="31" y="3" width="4" height="9" rx="2" fill="#146C30" />
+			<rect x="11" y="24" width="7" height="6" rx="1.5" fill="#A8DDB8" />
+			<rect x="21" y="24" width="7" height="6" rx="1.5" fill="#188038" />
+			<rect x="31" y="24" width="7" height="6" rx="1.5" fill="#A8DDB8" />
+			<rect x="11" y="33" width="7" height="6" rx="1.5" fill="#A8DDB8" />
+			<rect x="21" y="33" width="7" height="6" rx="1.5" fill="#A8DDB8" />
 		</svg>
 	);
 }

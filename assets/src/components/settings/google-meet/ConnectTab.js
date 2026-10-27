@@ -229,7 +229,7 @@ const ConnectTab = ( {
 		const step = ( done, n, title, note ) => (
 			<li className="gmt-flex gmt-items-start gmt-gap-3 gmt-m-0">
 				<span
-					className={ `gmt-grid gmt-place-items-center gmt-flex-none gmt-w-6 gmt-h-6 gmt-mt-px gmt-rounded-full gmt-text-[12px] gmt-font-bold ${ done ? 'gmt-bg-[#ECFDF3] gmt-text-[#067647] gmt-shadow-[inset_0_0_0_1px_#ABEFC6]' : 'gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]' }` }
+					className={ `gmt-grid gmt-place-items-center gmt-flex-none gmt-w-6 gmt-h-6 gmt-mt-px gmt-rounded-full gmt-text-[12px] gmt-font-bold ${ done ? 'gmt-bg-[#ECFDF3] gmt-text-[#067647] gmt-shadow-[inset_0_0_0_1px_#ABEFC6]' : 'gmt-bg-[#F0FAF3] gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]' }` }
 				>
 					{ done ? <Tick /> : n }
 				</span>
@@ -392,9 +392,9 @@ const ConnectTab = ( {
 					href={ setupGuideUrl }
 					target="_blank"
 					rel="noopener noreferrer"
-					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-2 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-[#EEF4FE] gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#C7DCFD] hover:gmt-shadow-[inset_0_0_0_1px_#9CC2FB] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
+					className="gmt-flex gmt-items-center gmt-gap-3 gmt-mb-2 gmt-p-3.5 gmt-rounded-[12px] gmt-bg-[#F0FAF3] gmt-text-slate-900 hover:gmt-text-slate-900 gmt-no-underline gmt-shadow-[inset_0_0_0_1px_#C6E9D0] hover:gmt-shadow-[inset_0_0_0_1px_#A8DDB8] gmt-transition-shadow focus-visible:gmt-outline-none focus-visible:gmt-ring-2 focus-visible:gmt-ring-brand focus-visible:gmt-ring-offset-2"
 				>
-					<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-white gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]">
+					<span className="gmt-grid gmt-place-items-center gmt-flex-none gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-bg-white gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]">
 						<Icon name="book" size={ 17 } />
 					</span>
 					<span className="gmt-min-w-0 gmt-flex-1">

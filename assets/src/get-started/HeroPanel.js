@@ -1,7 +1,7 @@
 import React from 'react';
 
 import HeroArtwork from './HeroArtwork';
-import { MeetMark } from './PlatformMarks';
+import { GoodMeetMark } from './PlatformMarks';
 
 const { __, sprintf, _n } = wp.i18n;
 import { ArrowRight, Zap } from './icons';
@@ -33,7 +33,7 @@ import { LINKS, PRO_CTA } from './content';
  * a masthead that rewrites itself is a feed.
  *
  * The highlight is the marketing site's own device: sovlix.com sets "Meeting &
- * Webinar" in brand blue inside an otherwise dark headline, so the two words
+ * Webinar" in brand green inside an otherwise dark headline, so the two words
  * that carry the meaning are the two that carry the colour. Doing the same here
  * means the admin and the site are recognisably one product.
  */
@@ -126,7 +126,7 @@ export default function HeroPanel( { hasMeetings, hasConnection, meetingCount, c
 					  * It is also what the orbit behind the panel is centred on.
 					  */ }
 					<span className="gmt-gs-h1__lockup">
-						<MeetMark className="gmt-gs-h1__mark" />
+						<GoodMeetMark className="gmt-gs-h1__mark" />
 						{ ' ' }GoodMeet.
 					</span>
 					<span className="gmt-gs-h1__line2">
@@ -153,7 +153,7 @@ export default function HeroPanel( { hasMeetings, hasConnection, meetingCount, c
 				{ /*
 				  * Upgrade, in the corner every other screen keeps it in.
 				  *
-				  * Gold rather than the brand blue, and outlined rather than
+				  * Gold rather than the brand green, and outlined rather than
 				  * filled: the action above is the one thing a new user should
 				  * press first, and a second filled button would compete for it.
 				  *

@@ -87,7 +87,7 @@ export default function SetupCard( { status, busy, onToggle } ) {
 					return (
 						<li
 							key={ step.key }
-							className={ `gmt-flex gmt-gap-3.5 gmt-p-4 gmt-rounded-lg ${ MOTION_COLORS } ${ current ? 'gmt-bg-white gmt-shadow-[inset_0_0_0_1.5px_#085DF2]' : 'gmt-bg-white gmt-shadow-[inset_0_0_0_1px_#EEF0F3]' }` }
+							className={ `gmt-flex gmt-gap-3.5 gmt-p-4 gmt-rounded-lg ${ MOTION_COLORS } ${ current ? 'gmt-bg-white gmt-shadow-[inset_0_0_0_1.5px_#188038]' : 'gmt-bg-white gmt-shadow-[inset_0_0_0_1px_#EEF0F3]' }` }
 						>
 							<span
 								className={ `gmt-flex-none gmt-inline-flex gmt-items-center gmt-justify-center gmt-w-6 gmt-h-6 gmt-rounded-full gmt-text-[12px] gmt-font-semibold ${ step.done ? 'gmt-bg-slate-900 gmt-text-white' : current ? 'gmt-bg-brand gmt-text-white' : 'gmt-bg-white gmt-text-slate-500 gmt-shadow-[inset_0_0_0_1px_#D1D5DB]' }` }

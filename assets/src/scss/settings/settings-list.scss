@@ -457,7 +457,7 @@
 
     /* ring-2 ring-blue-500 on focus, the Tailwind form idiom. */
     &:focus {
-        box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(59, 130, 246, 0.25);
+        box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(24, 128, 56, 0.25);
         outline: none;
     }
 }
@@ -484,7 +484,7 @@
     font-size: $text-sm;
 
     &:focus {
-        box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(59, 130, 246, 0.25);
+        box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(24, 128, 56, 0.25);
         outline: none;
     }
 }
@@ -658,7 +658,7 @@ button.gmt-cred__head:focus-visible {
     padding: 0;
     border: 0;
     background: none;
-    color: $blue-600; /* 5.44:1. */
+    color: $blue-600; /* 5.02:1. */
     font-family: $font-sans;
     font-size: 13px;
     font-weight: 500;
@@ -852,7 +852,7 @@ button.gmt-cred__head:focus-visible {
             font-size: $text-sm;
 
             &:focus {
-                box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(59, 130, 246, 0.25);
+                box-shadow: 0 0 0 1px $blue-500, 0 0 0 3px rgba(24, 128, 56, 0.25);
                 outline: none;
             }
         }
@@ -1240,7 +1240,7 @@ button.gmt-cred__head:focus-visible {
     }
     transition: color $dur $ease, transform $dur $ease;
 
-    /* The brand blue and a tinted disc - the mark answers the pointer before
+    /* The brand green and a tinted disc - the mark answers the pointer before
        the tooltip does, so the hover never feels like nothing happened. */
     &:hover,
     &[aria-describedby] {
@@ -1393,7 +1393,7 @@ button.gmt-cred__head:focus-visible {
 /*
  * The one link on a credential card that leaves the site.
  *
- * Dark rather than brand blue. It is the first move, but the thing you came to
+ * Dark rather than brand green. It is the first move, but the thing you came to
  * finish is the form under it, and two filled blue buttons on one card rank
  * nothing. Its state is answered on every pseudo-class because wp-admin colours
  * every anchor state at a specificity a single class cannot beat.

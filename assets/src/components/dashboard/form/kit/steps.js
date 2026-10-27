@@ -72,19 +72,17 @@ export const GLYPH = {
 		</>
 	),
 	/*
-	 * Two figures, not a padlock and not a camera.
+	 * An open door, not a padlock and not a camera.
 	 *
-	 * The step holds the door and the room, and it was drawn with one or the
-	 * other - each of which names half of it. What both halves have in common
-	 * is who they are about: a passcode, a sign-up rule, a mute default and a
-	 * recording setting are all decisions about the people in the meeting.
+	 * The step holds the door and the room: a passcode, a sign-up rule, a mute
+	 * default and a recording setting all decide who comes in and how. It used
+	 * to be two figures; GoodMeet draws no people, so the door carries it.
 	 */
 	people: glyph(
 		<>
-			<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-			<circle cx="9" cy="7" r="4" />
-			<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-			<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+			<path d="M13 4h3a2 2 0 0 1 2 2v14" />
+			<path d="M2 20h3M13 20h9M10 12v.01" />
+			<path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z" />
 		</>
 	),
 	schedule: glyph(

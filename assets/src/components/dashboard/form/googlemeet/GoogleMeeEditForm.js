@@ -470,7 +470,6 @@ const GoogleMeeEditForm = ({ meetingId, meetingDetails }) => {
 								  */ }
 								<MeetingIdentity
 									platform="google_meet"
-									isWebinar={ false }
 								/>
 
 								{ groups.basicsRows }

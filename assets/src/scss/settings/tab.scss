@@ -180,7 +180,7 @@
             &.active {
               background: transparent;
               border-bottom-color: $blue-600;
-              color: $blue-600; /* 5.44:1 on the page. */
+              color: $blue-700; /* 5.73:1 on the #F0F0F1 admin page; brand-600 is only 4.41:1 there. */
               font-weight: 600;
               box-shadow: none;
             }
@@ -233,9 +233,9 @@
         box-sizing: border-box;
         min-height: 44px;
         padding: 11px 18px;
-        border: 1px solid #085DF2;
+        border: 1px solid #188038;
         border-radius: 10px;
-        background: #085DF2;
+        background: #188038;
         color: #fff;
         font-size: 14px;
         font-weight: 600;
@@ -246,20 +246,20 @@
         transition: background-color 0.18s ease, border-color 0.18s ease;
 
         &:hover {
-          background: #0A4CC4;
-          border-color: #0A4CC4;
+          background: #146C30;
+          border-color: #146C30;
           color: #fff;
         }
 
         &:focus-visible {
-          outline: 2px solid #085DF2;
+          outline: 2px solid #188038;
           outline-offset: 2px;
           color: #fff;
         }
 
         &:active {
-          background: #08409E;
-          border-color: #08409E;
+          background: #0F5A27;
+          border-color: #0F5A27;
           color: #fff;
         }
 
@@ -292,7 +292,7 @@
     .button-style {
       display: inline-block;
       padding: 8px 16px;
-      background-color: #0073e6;
+      background-color: #188038;
       color: #fff;
       border-radius: 4px;
       text-align: center;
@@ -320,7 +320,7 @@
  * when it did, which reads as focus having vanished.
  */
 [role="tabpanel"][id^="gmt-"]:focus-visible {
-    outline: 2px solid #085DF2;
+    outline: 2px solid #188038;
     outline-offset: 4px;
     border-radius: 12px;
 }

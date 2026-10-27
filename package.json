@@ -1,0 +1,69 @@
+{
+  "name": "goodmeet",
+  "version": "2.2.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "webpack --watch",
+    "build": "webpack",
+    "prod": "webpack --mode production --env production --node-env production",
+    "build:getstarted": "webpack --config webpack.getstarted.js",
+    "dev:getstarted": "webpack --config webpack.getstarted.js --watch"
+  },
+  "author": "SOVLIX",
+  "license": "ISC",
+  "devDependencies": {
+    "@babel/core": "^7.24.7",
+    "@babel/preset-env": "^7.24.7",
+    "@babel/preset-react": "^7.24.7",
+    "autoprefixer": "^10.6.1",
+    "babel-loader": "^9.1.3",
+    "babel-plugin-add-module-exports": "^1.0.4",
+    "babel-plugin-transform-react-jsx": "^6.24.1",
+    "browser-sync-webpack-plugin": "^2.3.0",
+    "css-loader": "^6.11.0",
+    "css-minimizer-webpack-plugin": "^7.0.0",
+    "file-loader": "^6.2.0",
+    "mini-css-extract-plugin": "^2.9.0",
+    "postcss": "^8.5.28",
+    "postcss-loader": "^8.1.1",
+    "sass": "^1.63.6",
+    "sass-loader": "^13.3.3",
+    "style-loader": "^3.3.3",
+    "tailwindcss": "^3.4.19",
+    "terser-webpack-plugin": "^5.3.10",
+    "webpack": "^5.88.1",
+    "webpack-cli": "^5.1.3"
+  },
+  "dependencies": {
+    "@types/classnames": "^2.3.1",
+    "@wordpress/data": "^9.4.0",
+    "@wordpress/icons": "^9.25.0",
+    "axios": "^1.7.2",
+    "crypto-js": "^4.2.0",
+    "moment-timezone": "^0.5.47",
+    "prop-types": "^15.8.1",
+    "react": "^18.2.0",
+    "react-datepicker": "^6.9.0",
+    "react-datetime": "^3.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.13.0",
+    "react-select": "^5.8.0",
+    "react-simple-wysiwyg": "^3.0.3",
+    "react-time-picker": "^7.0.0",
+    "react-toastify": "^10.0.5",
+    "react-tooltip": "^5.26.4",
+    "uuid-random": "^1.3.2"
+  },
+  "babel": {
+    "presets": [
+      "@babel/preset-env",
+      [
+        "@babel/preset-react",
+        {
+          "runtime": "automatic"
+        }
+      ]
+    ]
+  }
+}

@@ -57,7 +57,7 @@ if ( ! class_exists( 'Goodmeet_Meeting_Themes' ) ) {
 					'template'    => GOODMEET_INCLUDES . '/Templates/goodmeet-google-meet-singal-meeting.php',
 					'style'       => GOODMEET_ASSETS . '/css/themes/classic.css',
 					'preview'     => GOODMEET_ASSETS . '/img/themes/classic.jpg',
-					'accent'      => '#00724A',
+					'accent'      => '#188038',
 					'supports'    => array( 'sidebar' => true ),
 				),
 				'paper'   => array(
@@ -66,7 +66,7 @@ if ( ! class_exists( 'Goodmeet_Meeting_Themes' ) ) {
 					'template'    => GOODMEET_INCLUDES . '/Templates/themes/paper.php',
 					'style'       => GOODMEET_ASSETS . '/css/themes/paper.css',
 					'preview'     => GOODMEET_ASSETS . '/img/themes/paper.jpg',
-					'accent'      => '#085DF2',
+					'accent'      => '#188038',
 					'supports'    => array( 'sidebar' => 'left' ),
 				),
 			);
@@ -95,7 +95,7 @@ if ( ! class_exists( 'Goodmeet_Meeting_Themes' ) ) {
 						'description' => '',
 						'style'       => '',
 						'preview'     => '',
-						'accent'      => '#085DF2',
+						'accent'      => '#188038',
 						'supports'    => array(),
 					)
 				);

@@ -40,7 +40,7 @@ if ( ! class_exists( 'Goodmeet_Translate' ) ) {
 				'minutes'                        => __( 'Minutes', 'goodmeet' ),
 				'second'                         => __( 'Second', 'goodmeet' ),
 				'seconds'                        => __( 'Seconds', 'goodmeet' ),
-				'are_you_sure_you_want_to_end'   => __( 'Are you sure you want to end this meeting or webinar?', 'goodmeet' ),
+				'are_you_sure_you_want_to_end'   => __( 'Are you sure you want to end this meeting?', 'goodmeet' ),
 				'are_you_sure_you_want_to_start' => __( 'Are you sure you want to Start this meeting?', 'goodmeet' ),
 
 				/*
@@ -231,7 +231,6 @@ if ( ! class_exists( 'Goodmeet_Translate' ) ) {
 				'transparent_not_block'          => __( 'Free', 'goodmeet' ),
 				'upload_thumbnail'               => __( 'Upload thumbnail', 'goodmeet' ),
 				'visibility_on_calendar'         => __( 'Visibility', 'goodmeet' ),
-				'webinar'                        => __( 'Webinar', 'goodmeet' ),
 				'wiz_back'                       => __( 'Back', 'goodmeet' ),
 				'wiz_next'                       => __( 'Next', 'goodmeet' ),
 				'wiz_optional'                   => __( 'Optional', 'goodmeet' ),

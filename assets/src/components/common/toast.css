@@ -134,17 +134,17 @@
 
 .gmt-toaster .Toastify__toast--info {
 	/* Inherited by the close button, which has no colour of its own. */
-	color: #0a52d0;
-	background: #eef4fe;
+	color: #146c30;
+	background: #f0faf3;
 	box-shadow:
-		inset 0 0 0 1px #93c5fd,
-		0 8px 20px -8px rgba( 10, 82, 208, 0.22 ),
+		inset 0 0 0 1px #a8ddb8,
+		0 8px 20px -8px rgba( 24, 128, 56, 0.22 ),
 		0 2px 4px -2px rgba( 15, 23, 42, 0.06 );
 }
 
-/* #0A3B8F on #EEF4FE is 9.34:1, and the mark 6.07:1. */
+/* #0F5A27 on #F0FAF3 is 7.83:1, and the mark 6.07:1. */
 .gmt-toaster .Toastify__toast--info .Toastify__toast-body {
-	color: #0a3b8f;
+	color: #0f5a27;
 }
 
 /* ---------------------------------------------------------------- the mark - */
@@ -184,7 +184,7 @@
 }
 
 .gmt-toaster .Toastify__toast--info .Toastify__toast-icon {
-	color: #0a52d0;
+	color: #146c30;
 }
 
 /*
@@ -341,7 +341,7 @@
 }
 
 .gmt-toaster .Toastify__toast--info .Toastify__progress-bar {
-	color: #0a52d0;
+	color: #146c30;
 }
 
 /* ---------------------------------------------------------------- motion - */

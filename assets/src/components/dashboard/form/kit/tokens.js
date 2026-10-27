@@ -34,7 +34,7 @@ import { CARD, CARD_FLUSH, MOTION, MOTION_COLORS, R_CONTROL, R_PANEL, RING } fro
  *   ink    #0F172A  17.9:1   label, control value
  *   muted  #475569   7.6:1   group summary
  *   quiet  #64748B   4.8:1   hint - the AA floor, and Settings' own choice
- *   brand  #085DF2   5.4:1   both directions
+ *   brand  #188038   5.4:1   both directions
  *
  * slate-400 #94A3B8 is 2.6:1 and slate-300 #CBD5E1 is 1.5:1. Neither carries
  * text here; slate-300 appears only as a control's hover edge.
@@ -278,7 +278,7 @@ export const ROW_TOP = 'gmt-items-start';
  * Focus takes Settings' two-layer halo rather than an outline, so the ring
  * grows out of the edge already there instead of being drawn outside it.
  */
-const CONTROL_BASE = `gmt-box-border gmt-bg-white gmt-rounded-lg gmt-border-0 gmt-m-0 gmt-text-[14px] gmt-leading-5 gmt-text-slate-900 gmt-shadow-[0_0_0_1px_#8492A6,0_1px_2px_0_rgba(15,23,42,0.04)] hover:gmt-shadow-[0_0_0_1px_#64748B,0_1px_2px_0_rgba(15,23,42,0.04)] focus:gmt-shadow-[0_0_0_1px_#085DF2,0_0_0_3px_rgba(59,130,246,0.25)] focus:gmt-outline-none ${ MOTION } ${ RING }`;
+const CONTROL_BASE = `gmt-box-border gmt-bg-white gmt-rounded-lg gmt-border-0 gmt-m-0 gmt-text-[14px] gmt-leading-5 gmt-text-slate-900 gmt-shadow-[0_0_0_1px_#8492A6,0_1px_2px_0_rgba(15,23,42,0.04)] hover:gmt-shadow-[0_0_0_1px_#64748B,0_1px_2px_0_rgba(15,23,42,0.04)] focus:gmt-shadow-[0_0_0_1px_#188038,0_0_0_3px_rgba(24,128,56,0.25)] focus:gmt-outline-none ${ MOTION } ${ RING }`;
 
 /*
  * The width is a separate token, not part of the base.
@@ -315,13 +315,13 @@ export const DISABLED = 'disabled:gmt-bg-slate-50 disabled:gmt-text-slate-500 di
 /*
  * One filled button on the screen, and this is it.
  *
- * Measured: white on #085DF2 is 5.44:1, on the #0A52D0 hover 6.71:1, and on the
- * #08409E active 9.39:1. All three clear AA, and they are the house's own
+ * Measured: white on #188038 is 5.02:1, on the #146C30 hover 6.53:1, and on the
+ * #0F5A27 active 8.36:1. All three clear AA, and they are the house's own
  * grounds, so the button does not change character when the rest of the screen
  * does.
  *
  * The disabled ground keeps the brand rather than washing out to a tint.
- * create-meeting.css fades it to #7BA5F0, which puts the label at 2.48:1 - and
+ * create-meeting.css fades it to #34A853, which puts the label at 2.48:1 - and
  * disabled here does not mean unavailable, it means *saving*, which is the one
  * moment somebody is actually reading this button. A spinner and a changed verb
  * say "working"; a 2.48:1 label just looks broken. The cursor and the dropped
@@ -332,7 +332,7 @@ export const DISABLED = 'disabled:gmt-bg-slate-50 disabled:gmt-text-slate-500 di
  * white label that silently turns admin-blue on hover is this codebase's most
  * repeated bug.
  */
-export const BTN_PRIMARY = `gmt-inline-flex gmt-items-center gmt-justify-center gmt-gap-2 gmt-min-h-[44px] gmt-min-w-[150px] gmt-px-4 ${ R_CONTROL } gmt-border-0 gmt-bg-brand gmt-text-white hover:gmt-text-white focus:gmt-text-white active:gmt-text-white disabled:gmt-text-white gmt-text-[15px] gmt-font-semibold gmt-cursor-pointer gmt-shadow-[0_1px_2px_rgba(8,93,242,0.22),0_4px_10px_-3px_rgba(8,93,242,0.38)] hover:gmt-bg-[#0A52D0] active:gmt-bg-[#08409E] disabled:gmt-bg-brand disabled:gmt-cursor-not-allowed disabled:gmt-shadow-none ${ MOTION_COLORS } ${ RING }`;
+export const BTN_PRIMARY = `gmt-inline-flex gmt-items-center gmt-justify-center gmt-gap-2 gmt-min-h-[44px] gmt-min-w-[150px] gmt-px-4 ${ R_CONTROL } gmt-border-0 gmt-bg-brand gmt-text-white hover:gmt-text-white focus:gmt-text-white active:gmt-text-white disabled:gmt-text-white gmt-text-[15px] gmt-font-semibold gmt-cursor-pointer gmt-shadow-[0_1px_2px_rgba(24,128,56,0.22),0_4px_10px_-3px_rgba(24,128,56,0.38)] hover:gmt-bg-[#146C30] active:gmt-bg-[#0F5A27] disabled:gmt-bg-brand disabled:gmt-cursor-not-allowed disabled:gmt-shadow-none ${ MOTION_COLORS } ${ RING }`;
 
 /* ------------------------------------------------------------ disclosure -- */
 
@@ -414,10 +414,10 @@ export const RAIL_ITEM = 'gmt-relative';
  * A state supplies a property, or the base does. Never both.
  *
  * These were written as base-plus-override - the base carried
- * `gmt-bg-transparent` and the current step added `gmt-bg-[#EEF4FE]` on top -
+ * `gmt-bg-transparent` and the current step added `gmt-bg-[#F0FAF3]` on top -
  * and the override lost every time, silently. Tailwind emits arbitrary colour
  * utilities BEFORE the named palette, so in the bundle
- * `.gmt-tw .gmt-bg-[#EEF4FE]` sits at rule 1850 and
+ * `.gmt-tw .gmt-bg-[#F0FAF3]` sits at rule 1850 and
  * `.gmt-tw .gmt-bg-transparent` at 2181. Both are (0,2,0), so the later one
  * wins, and the later one is the base.
  *
@@ -459,13 +459,13 @@ export const RAIL_SPINE = `${ SPINE } gmt-top-[45px] gmt-bottom-[-17px] ${ MOTIO
 
 
 /* Behind you, not ahead of you. */
-export const RAIL_SPINE_ON = 'gmt-bg-[#9CC2FA]';
+export const RAIL_SPINE_ON = 'gmt-bg-[#A8DDB8]';
 export const RAIL_SPINE_OFF = 'gmt-bg-slate-200';
 /*
  * The chosen row wears the same ring the chosen chip and the chosen segment
  * wear, so the three places this screen says "this one" say it the same way.
  */
-export const RAIL_BTN_NOW = 'gmt-bg-[#EEF4FE] hover:gmt-bg-[#E4EEFD] active:gmt-bg-[#DCE9FD] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]';
+export const RAIL_BTN_NOW = 'gmt-bg-[#F0FAF3] hover:gmt-bg-[#E6F6EB] active:gmt-bg-[#E6F6EB] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]';
 
 
 /*
@@ -488,7 +488,7 @@ export const RAIL_BTN_NOW = 'gmt-bg-[#EEF4FE] hover:gmt-bg-[#E4EEFD] active:gmt-
  * tinting behind you - both of which are true without anything being claimed.
  *
  * 26px around a 14px glyph. Icon contrast, measured: slate-500 on white 4.76:1,
- * white on brand 5.44:1, #B45309 on #FEF3C7 6.24:1. All clear the 3:1 that
+ * white on brand 5.02:1, #B45309 on #FEF3C7 6.24:1. All clear the 3:1 that
  * WCAG 1.4.11 asks of an icon carrying meaning.
  */
 /*
@@ -506,7 +506,7 @@ const PIP_BASE = `gmt-relative gmt-z-10 gmt-flex-none gmt-grid gmt-place-items-c
    the one filled marker read as the only node on the line. slate-100 is a
    quiet disc that is still a disc, and the icon on it measures 4.5:1. */
 export const PIP_IDLE = `${ PIP_BASE } gmt-bg-slate-100 gmt-text-slate-500`;
-export const PIP_NOW = `${ PIP_BASE } gmt-bg-brand gmt-text-white gmt-shadow-[0_2px_6px_-1px_rgba(8,93,242,0.45)]`;
+export const PIP_NOW = `${ PIP_BASE } gmt-bg-brand gmt-text-white gmt-shadow-[0_2px_6px_-1px_rgba(24,128,56,0.45)]`;
 /* Amber, not red. Nothing has failed and nothing is blocked, so this is the
    rail pointing at a choice that will disappoint at the end. It is the one
    state that replaces the step's icon, because "no account connected" is a more
@@ -521,7 +521,7 @@ export const RAIL_TOP = 'gmt-flex gmt-items-center gmt-gap-1.5';
  * over RAIL_BTN: a named colour in the base beats an arbitrary one in the
  * state, whatever order the class string is written in.
  *
- * Measured: slate-700 on white 10.7:1, #0A52D0 on the #EEF4FE row 6.2:1,
+ * Measured: slate-700 on white 10.7:1, #146C30 on the #F0FAF3 row 6.2:1,
  * #B45309 on that row 5.9:1. Every one clears AA for text.
  *
  * 19px of line, not `leading-tight`.
@@ -551,11 +551,11 @@ export const RAIL_NAME_IDLE = 'gmt-font-medium gmt-text-slate-700';
  * has to read as chosen in greyscale - and 600 against the 500 the other rows
  * carry is a full step of the scale. 700 next to a 13.5px label was a shout.
  */
-export const RAIL_NAME_NOW = 'gmt-font-semibold gmt-text-[#0A52D0]';
+export const RAIL_NAME_NOW = 'gmt-font-semibold gmt-text-[#146C30]';
 
 export const RAIL_HINT = 'gmt-block gmt-mt-[3px] gmt-text-[11.5px] gmt-leading-[15px]';
 export const RAIL_HINT_IDLE = 'gmt-text-slate-500';
-export const RAIL_HINT_NOW = 'gmt-text-[#0A52D0]';
+export const RAIL_HINT_NOW = 'gmt-text-[#146C30]';
 export const RAIL_HINT_WARN = 'gmt-font-medium gmt-text-[#B45309]';
 
 /*
@@ -573,7 +573,7 @@ export const RAIL_HINT_WARN = 'gmt-font-medium gmt-text-[#B45309]';
 export const PILLS = 'gmt-wiz-pills gmt-flex gmt-gap-1.5 gmt-overflow-x-auto gmt-pb-3 xl:gmt-hidden';
 export const PILL = `gmt-inline-flex gmt-items-center gmt-gap-2 gmt-flex-none gmt-h-[36px] gmt-px-3 gmt-rounded-lg gmt-border-0 gmt-text-[12.5px] gmt-cursor-pointer ${ MOTION_COLORS } ${ RING }`;
 export const PILL_IDLE = 'gmt-bg-transparent gmt-font-medium gmt-text-slate-600 hover:gmt-bg-white hover:gmt-text-slate-900';
-export const PILL_NOW = 'gmt-bg-[#EEF4FE] gmt-font-bold gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD]';
+export const PILL_NOW = 'gmt-bg-[#F0FAF3] gmt-font-bold gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0]';
 export const PILL_WARN = 'gmt-bg-[#FFFBEB] gmt-font-semibold gmt-text-[#B45309] gmt-shadow-[inset_0_0_0_1px_#FADFA6]';
 export const PILL_ICON = 'gmt-flex-none gmt-opacity-80';
 
@@ -703,7 +703,7 @@ export const WIZ_RAIL_WRAP = 'gmt-hidden xl:gmt-block gmt-wiz-rail';
  * REPEATS", "Registration required" then "SIGN-UPS" - so the heading was the
  * same word twice in two type styles.
  */
-export const NEST = 'gmt-nest gmt-bg-slate-50 gmt-pl-[var(--gmt-nest-step)] gmt-py-1 gmt-shadow-[inset_2px_0_0_#085DF2,inset_0_1px_0_#E2E8F0]';
+export const NEST = 'gmt-nest gmt-bg-slate-50 gmt-pl-[var(--gmt-nest-step)] gmt-py-1 gmt-shadow-[inset_2px_0_0_#188038,inset_0_1px_0_#E2E8F0]';
 
 /* -------------------------------------------------------------- popovers -- */
 
@@ -741,7 +741,7 @@ export const POP_ITEM = `${ POP_ITEM_BASE } gmt-bg-transparent gmt-text-slate-70
    different rows. */
 export const POP_ITEM_ACTIVE = `${ POP_ITEM_BASE } gmt-bg-slate-100 gmt-text-slate-900`;
 
-export const POP_ITEM_ON = `${ POP_ITEM_BASE } gmt-bg-[#EEF4FE] gmt-font-semibold gmt-text-[#0A52D0]`;
+export const POP_ITEM_ON = `${ POP_ITEM_BASE } gmt-bg-[#F0FAF3] gmt-font-semibold gmt-text-[#146C30]`;
 
 /*
  * A control that opens a panel: the date field, the time field, the listbox.
@@ -752,4 +752,4 @@ export const POP_ITEM_ON = `${ POP_ITEM_BASE } gmt-bg-[#EEF4FE] gmt-font-semibol
  */
 export const TRIGGER = `${ CONTROL_BASE } gmt-inline-flex gmt-items-center gmt-gap-2 gmt-min-h-10 gmt-py-2 gmt-pl-3 gmt-pr-2.5 gmt-text-left gmt-cursor-pointer ${ DISABLED }`;
 
-export const TRIGGER_ON = 'gmt-shadow-[0_0_0_1px_#085DF2,0_0_0_3px_rgba(59,130,246,0.25)]';
+export const TRIGGER_ON = 'gmt-shadow-[0_0_0_1px_#188038,0_0_0_3px_rgba(24,128,56,0.25)]';

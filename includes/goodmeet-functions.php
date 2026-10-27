@@ -29,6 +29,88 @@ if ( ! function_exists( 'goodmeet_delete_meeting' ) ) {
 }
 
 
+if ( ! function_exists( 'goodmeet_can_create_meetings' ) ) {
+	/**
+	 * Whether the current user may create meetings and manage their own.
+	 *
+	 * Creating a meeting makes a live event on the site owner's Google account
+	 * and publishes a public page, so it asks for publish_posts, which WordPress
+	 * does not give Contributors. A site grants it to anyone else with the
+	 * goodmeet_create_meetings capability, or through the filter (instructors,
+	 * vendors, chosen roles).
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return bool
+	 */
+	function goodmeet_can_create_meetings() {
+		// phpcs:ignore WordPress.WP.Capabilities.Unknown -- a custom capability site owners or role plugins grant; GoodMeet never registers it itself.
+		$can = current_user_can( 'publish_posts' ) || current_user_can( 'goodmeet_create_meetings' );
+
+		/**
+		 * Filters whether the current user may create meetings.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param bool $can Whether the user may create meetings.
+		 */
+		return (bool) apply_filters( 'goodmeet_can_create_meetings', $can );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_can_manage_others_meetings' ) ) {
+	/**
+	 * Whether the current user may manage meetings other people own.
+	 *
+	 * Mirrors WordPress roles: administrators and editors (edit_others_posts).
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return bool
+	 */
+	function goodmeet_can_manage_others_meetings() {
+		$can = current_user_can( 'manage_options' ) || current_user_can( 'edit_others_posts' );
+
+		/**
+		 * Filters whether the current user may manage other people's meetings.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param bool $can Whether the user may manage every meeting.
+		 */
+		return (bool) apply_filters( 'goodmeet_can_manage_others_meetings', $can );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_can_manage_meeting' ) ) {
+	/**
+	 * Whether the current user may edit or delete one meeting.
+	 *
+	 * Its owner (the post author) may, and so may anyone who manages others'
+	 * meetings.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param int $post_id Meeting post ID.
+	 * @return bool
+	 */
+	function goodmeet_can_manage_meeting( $post_id ) {
+		$post = get_post( (int) $post_id );
+
+		if ( ! $post || 'goodmeet_meeting' !== $post->post_type ) {
+			return false;
+		}
+
+		if ( goodmeet_can_manage_others_meetings() ) {
+			return true;
+		}
+
+		$user_id = get_current_user_id();
+
+		return $user_id > 0 && (int) $post->post_author === $user_id;
+	}
+}
+
 if ( ! function_exists( 'goodmeet_meetings' ) ) {
 	/**
 	 * Fetch the meetings the current user manages, with their full settings.
@@ -55,8 +137,8 @@ if ( ! function_exists( 'goodmeet_meetings' ) ) {
 			'posts_per_page' => -1,
 		);
 
-		// If the user does not have the manage_options capability, limit the query to their own meetings.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Only administrators and editors see other people's meetings.
+		if ( ! goodmeet_can_manage_others_meetings() ) {
 			$args['author'] = $user_id;
 		}
 
@@ -548,22 +630,136 @@ if ( ! function_exists( 'goodmeet_public_meetings' ) ) {
 	}
 }
 
+if ( ! function_exists( 'goodmeet_filter_meeting_settings' ) ) {
+	/**
+	 * Hold back the settings GoodMeet has no feature behind.
+	 *
+	 * Repeating schedules, registration, the attendee password, co-hosts, the
+	 * Google Calendar event options and the site-wide "vendors use their own
+	 * calendar" switch are taken as posted only when a plugin
+	 * that handles them names them through `goodmeet_meeting_feature_switches`.
+	 * Otherwise the stored value is kept, so saving without that plugin leaves
+	 * an existing schedule or option alone, and something new stores the
+	 * switches off and the rest not at all.
+	 *
+	 * Used for event settings and for the site-wide Google Meet settings.
+	 *
+	 * @param array $settings Settings about to be saved.
+	 * @param array $stored   What is saved now, empty for something new.
+	 *
+	 * @return array
+	 */
+	function goodmeet_filter_meeting_settings( $settings, $stored = array() ) {
+		if ( ! is_array( $settings ) ) {
+			return $settings;
+		}
+
+		$switches = array( 'enable_recurring_meeting', 'enable_should_register', 'allow_vendor_own_calendar' );
+		$keys     = array_merge(
+			$switches,
+			array(
+				// The repeat rule.
+				'recurrence_option',
+				'end_type',
+				'end_date_time',
+				'set_number_of_occurrences',
+				'repeat_day',
+				'repeat_weekly',
+				'repeat_monthly',
+				'repeat_year',
+				'weekdays',
+				'occurs_on_monthly',
+				'set_month_order',
+				'set_monthly_weekday',
+				// Registration.
+				'password',
+				// Co-hosts.
+				'cohost_mode',
+				'cohost_users_custom',
+				'cohost_emails_custom',
+				// Google Calendar event options.
+				'reminder_time',
+				'send_updates',
+				'transparency',
+				'event_visibility',
+				'event_status',
+			)
+		);
+
+		/**
+		 * Filters the settings a plugin handles, so they are saved as posted.
+		 *
+		 * @param string[] $handled Setting keys. Default empty.
+		 */
+		$handled = (array) apply_filters( 'goodmeet_meeting_feature_switches', array() );
+
+		foreach ( $keys as $key ) {
+			if ( in_array( $key, $handled, true ) ) {
+				continue;
+			}
+
+			if ( is_array( $stored ) && array_key_exists( $key, $stored ) ) {
+				$settings[ $key ] = $stored[ $key ];
+			} elseif ( in_array( $key, $switches, true ) ) {
+				if ( isset( $settings[ $key ] ) ) {
+					$settings[ $key ] = false;
+				}
+			} else {
+				unset( $settings[ $key ] );
+			}
+		}
+
+		return $settings;
+	}
+}
+
+if ( ! function_exists( 'goodmeet_meeting_start_timestamp' ) ) {
+	/**
+	 * When a meeting starts, as a Unix timestamp.
+	 *
+	 * The form sends the start with its UTC offset ("2026-12-01T10:00:00+06:00").
+	 * A start without an offset is read in the meeting's timezone. Adding the
+	 * timezone offset to strtotime() and labelling the result +00:00 sent
+	 * Google Calendar an event that started late by the offset.
+	 *
+	 * @param array $meeting_settings Meeting settings with startDateTime and meeting_timezone.
+	 * @return int
+	 */
+	function goodmeet_meeting_start_timestamp( $meeting_settings ) {
+		$raw = isset( $meeting_settings['startDateTime'] ) ? (string) $meeting_settings['startDateTime'] : '';
+
+		try {
+			$zone = new DateTimeZone( isset( $meeting_settings['meeting_timezone'] ) ? (string) $meeting_settings['meeting_timezone'] : '' );
+		} catch ( Exception $e ) {
+			$zone = wp_timezone();
+		}
+
+		try {
+			$start = new DateTime( '' === $raw ? 'now' : $raw, $zone );
+		} catch ( Exception $e ) {
+			$start = new DateTime( 'now', $zone );
+		}
+
+		return $start->getTimestamp();
+	}
+}
+
 if ( ! function_exists( 'goodmeet_prepare_google_meet_data' ) ) {
 	/**
-	 * Prepares meeting data for Webex API.
+	 * Prepares the Google Calendar event for a new meeting.
+	 *
+	 * Reminders, notifications, visibility, status and show-as are left to
+	 * Google's defaults; GoodMeet Pro sets them through `goodmeet_google_meet_data`.
 	 *
 	 * @param string $title The title of the meeting.
 	 * @param array  $meeting_settings Meeting settings including start time, agenda, password, and more.
 	 * @param int    $duration The duration of the meeting in minutes.
 	 *
-	 * @return array Formatted meeting data for Webex API.
+	 * @return array Formatted event data for the Google Calendar API.
 	 */
 	function goodmeet_prepare_google_meet_data( $title, $meeting_settings, $duration ) {
-		$gmt_array      = goodmeet_get_gmt_offset( $meeting_settings['meeting_timezone'] );
-		$gmt_offset_val = $gmt_array['gmt_offset_val'];
-
 		// Calculate timestamps.
-		$start_timestamp    = strtotime( $meeting_settings['startDateTime'] ) + $gmt_offset_val;
+		$start_timestamp    = goodmeet_meeting_start_timestamp( $meeting_settings );
 		$iso_start_datetime = gmdate( 'Y-m-d\TH:i:sP', $start_timestamp );
 		$duration_seconds   = $duration * 60;
 		$end_timestamp      = $start_timestamp + $duration_seconds;
@@ -583,23 +779,6 @@ if ( ! function_exists( 'goodmeet_prepare_google_meet_data' ) ) {
 			),
 			'timezone'       => $meeting_settings['meeting_timezone'],
 			'attendees'      => isset( $meeting_settings['attendees'] ) ? $meeting_settings['attendees'] : array(),
-			'reminders'      => array(
-				'useDefault' => false,
-				'overrides'  => array(
-					array(
-						'method'  => 'email',
-						'minutes' => isset( $meeting_settings['reminder_time'] ) ? $meeting_settings['reminder_time'] : 30,
-					),
-					array(
-						'method'  => 'popup',
-						'minutes' => isset( $meeting_settings['reminder_time'] ) ? $meeting_settings['reminder_time'] : 30,
-					),
-				),
-			),
-			'sendUpdates'    => isset( $meeting_settings['send_updates'] ) ? $meeting_settings['send_updates'] : 'all',
-			'transparency'   => isset( $meeting_settings['transparency'] ) ? $meeting_settings['transparency'] : 'transparent',
-			'visibility'     => isset( $meeting_settings['event_visibility'] ) ? $meeting_settings['event_visibility'] : 'public',
-			'status'         => isset( $meeting_settings['event_status'] ) ? $meeting_settings['event_status'] : 'confirmed',
 			'conferenceData' => array(
 				'createRequest' => array(
 					'requestId' => 'meet_demo_' . microtime( true ),
@@ -646,18 +825,104 @@ if ( ! function_exists( 'goodmeet_upgrade_url' ) ) {
 	/**
 	 * Where Upgrade goes: Freemius' own checkout when it is available.
 	 *
+	 * Freemius' get_upgrade_url() returns the in-admin pricing page whether or not
+	 * Freemius registered it, and it registers it only while the pricing page
+	 * is visible (not with a licence held, not under white-label). An
+	 * unregistered admin page answers "Sorry, you are not allowed to access
+	 * this page", so the public pricing page stands in then.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @return string
 	 */
 	function goodmeet_upgrade_url() {
-		return function_exists( 'goodmeet_fs' ) ? goodmeet_fs()->get_upgrade_url() : 'https://sovlix.com/goodmeet-pricing/';
+		$public = 'https://sovlix.com/goodmeet-pricing/';
+
+		if ( ! function_exists( 'goodmeet_fs' ) ) {
+			return $public;
+		}
+
+		$fs = goodmeet_fs();
+
+		if ( ! method_exists( $fs, 'is_pricing_page_visible' ) || ! $fs->is_pricing_page_visible() ) {
+			return $public;
+		}
+
+		if ( method_exists( $fs, 'is_whitelabeled' ) && $fs->is_whitelabeled() ) {
+			return $public;
+		}
+
+		return $fs->get_upgrade_url();
+	}
+}
+
+if ( ! function_exists( 'goodmeet_pro_plugins_screen_url' ) ) {
+	/**
+	 * The Plugins screen filtered to GoodMeet Pro's row.
+	 *
+	 * The Plugins search matches header values only, never the folder name, so
+	 * it searches by the plugin's own Name.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return string
+	 */
+	function goodmeet_pro_plugins_screen_url() {
+		$name = 'GoodMeet Pro';
+		$file = WP_PLUGIN_DIR . '/goodmeet-pro/goodmeet-pro.php';
+
+		if ( file_exists( $file ) ) {
+			if ( ! function_exists( 'get_plugin_data' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
+			$data = get_plugin_data( $file, false, false );
+			$name = ! empty( $data['Name'] ) ? $data['Name'] : $name;
+		}
+
+		return admin_url( 'plugins.php?s=' . rawurlencode( $name ) );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_pro_license_url' ) ) {
+	/**
+	 * Where a site running GoodMeet Pro without a licence enters its key.
+	 *
+	 * A connected site manages its licence on the Account screen. A site that
+	 * skipped the opt-in is in Freemius' anonymous mode, where the activation
+	 * URL is only the plugin's own screen; the reconnect URL leaves anonymous
+	 * mode and opens the screen that asks for the licence key.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @return string
+	 */
+	function goodmeet_pro_license_url() {
+		if ( ! function_exists( 'goodmeet_fs' ) ) {
+			return admin_url( 'admin.php?page=goodmeet-account' );
+		}
+
+		$fs = goodmeet_fs();
+
+		if ( $fs->is_registered() ) {
+			return $fs->get_account_url();
+		}
+
+		if ( $fs->is_anonymous() && method_exists( $fs, 'get_reconnect_url' ) ) {
+			return $fs->get_reconnect_url();
+		}
+
+		return $fs->get_activation_url();
 	}
 }
 
 if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 	/**
 	 * What the Pro control on a screen should say, and where it goes.
+	 *
+	 * The states are goodmeet_pro_state()'s, plus `update`: Pro is licensed but
+	 * older than this GoodMeet needs (see goodmeet_pro_ready()), so its
+	 * screens stay locked until it is updated.
 	 *
 	 * @since 2.0.0
 	 *
@@ -666,6 +931,16 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 	 */
 	function goodmeet_pro_cta( $buy_label = '' ) {
 		$state = goodmeet_pro_state();
+
+		if ( 'pro' === $state && ! goodmeet_pro_ready() ) {
+			return array(
+				'state'   => 'update',
+				'heading' => __( 'Update GoodMeet Pro', 'goodmeet' ),
+				'label'   => __( 'Update Pro', 'goodmeet' ),
+				'title'   => __( 'This version of GoodMeet needs GoodMeet Pro 2.2.0 or later', 'goodmeet' ),
+				'url'     => goodmeet_pro_plugins_screen_url(),
+			);
+		}
 
 		if ( 'pro' === $state ) {
 			return array(
@@ -683,7 +958,7 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 				'heading' => __( 'Activate your license', 'goodmeet' ),
 				'label'   => __( 'Activate license', 'goodmeet' ),
 				'title'   => __( 'GoodMeet Pro is active but has no license', 'goodmeet' ),
-				'url'     => goodmeet_fs()->is_registered() ? goodmeet_fs()->get_account_url() : goodmeet_fs()->get_activation_url(),
+				'url'     => goodmeet_pro_license_url(),
 			);
 		}
 
@@ -693,7 +968,7 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 				'heading' => __( 'Turn Pro on', 'goodmeet' ),
 				'label'   => __( 'Activate Pro', 'goodmeet' ),
 				'title'   => __( 'GoodMeet Pro is installed but not active', 'goodmeet' ),
-				'url'     => admin_url( 'plugins.php?s=' . rawurlencode( 'GoodMeet Pro' ) ),
+				'url'     => goodmeet_pro_plugins_screen_url(),
 			);
 		}
 
@@ -718,3 +993,45 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 }
 
 require_once __DIR__ . '/goodmeet-theme-functions.php';
+
+if ( ! function_exists( 'goodmeet_pro_ready' ) ) {
+	/**
+	 * Whether GoodMeet Pro is running, licensed and new enough for this version.
+	 *
+	 * GoodMeet 2.2.0 moved the Pro server code into GoodMeet Pro 2.2.0. An older
+	 * Pro does not carry it, so the Pro screens stay locked until Pro is
+	 * updated rather than open onto routes that do not exist.
+	 *
+	 * @return bool
+	 */
+	function goodmeet_pro_ready() {
+		return 'pro' === goodmeet_pro_state() && version_compare( GOODMEET_PRO_VERSION, '2.2.0', '>=' );
+	}
+}
+
+if ( ! function_exists( 'goodmeet_pro_update_notice' ) ) {
+	/**
+	 * Ask for a GoodMeet Pro update on GoodMeet's own screens when Pro is too old.
+	 *
+	 * @return void
+	 */
+	function goodmeet_pro_update_notice() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads the screen slug only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		if ( 0 !== strpos( $page, 'goodmeet' ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+
+		if ( 'pro' !== goodmeet_pro_state() || goodmeet_pro_ready() ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning is-dismissible"><p>%s</p></div>',
+			esc_html__( 'Update GoodMeet Pro to version 2.2.0 or later to use its features with this version of GoodMeet.', 'goodmeet' )
+		);
+	}
+
+	add_action( 'admin_notices', 'goodmeet_pro_update_notice' );
+}

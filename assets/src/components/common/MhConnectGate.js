@@ -50,7 +50,7 @@ const MhConnectGate = ( { title, action, onAction, children } ) => (
 			className={
 				'gmt-flex gmt-flex-wrap gmt-items-center gmt-gap-x-4 gmt-gap-y-3 gmt-mb-4 ' +
 				'gmt-px-5 gmt-py-4 gmt-rounded-[14px] gmt-bg-brand-50 ' +
-				'gmt-shadow-[inset_0_0_0_1px_rgba(8,93,242,0.16)]'
+				'gmt-shadow-[inset_0_0_0_1px_rgba(24,128,56,0.16)]'
 			}
 		>
 			<span className="gmt-text-brand-600">

@@ -124,7 +124,7 @@ function ProClassroom() {
 			<Group title={ __( 'Instructors', 'goodmeet' ) } summary={ __( 'Which Google account instructors’ classes use.', 'goodmeet' ) }>
 				<div className="gmt-grid gmt-gap-2.5 min-[1280px]:gmt-grid-cols-3 gmt-py-4" role="radiogroup" aria-label={ __( 'Google account for instructors', 'goodmeet' ) }>
 					{ modes.map( ( m ) => (
-						<label key={ m.id } className={ `gmt-flex gmt-flex-col gmt-gap-1 gmt-p-3.5 gmt-rounded-lg gmt-cursor-pointer ${ form.instructor_mode === m.id ? 'gmt-bg-white gmt-shadow-[inset_0_0_0_1.5px_#085DF2]' : 'gmt-bg-white gmt-shadow-[inset_0_0_0_1px_#E5E7EB] hover:gmt-shadow-[inset_0_0_0_1px_#CBD5E1]' }` }>
+						<label key={ m.id } className={ `gmt-flex gmt-flex-col gmt-gap-1 gmt-p-3.5 gmt-rounded-lg gmt-cursor-pointer ${ form.instructor_mode === m.id ? 'gmt-bg-white gmt-shadow-[inset_0_0_0_1.5px_#188038]' : 'gmt-bg-white gmt-shadow-[inset_0_0_0_1px_#E5E7EB] hover:gmt-shadow-[inset_0_0_0_1px_#CBD5E1]' }` }>
 							<span className="gmt-flex gmt-items-center gmt-gap-2 gmt-text-[13.5px] gmt-font-medium gmt-text-slate-900">
 								<input type="radio" name="gmt-cr-mode" value={ m.id } checked={ form.instructor_mode === m.id } onChange={ () => setField( 'instructor_mode' )( m.id ) } />
 								{ m.title }

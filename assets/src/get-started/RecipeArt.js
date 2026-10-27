@@ -20,7 +20,7 @@ import React from 'react';
  * - a class inside a lesson is a sequence with a live one in it, so it is a
  *   course rail with the live session lit up.
  *
- * Colour carries the plan. Free recipes are drawn in the page's brand blue and
+ * Colour carries the plan. Free recipes are drawn in the page's brand green and
  * Pro ones in its gold, which is the same pair the PRO pill and the upgrade
  * band already use, so a row of four reads as two and two before a word of it
  * is read. The tones come from CSS custom properties, so the card decides them

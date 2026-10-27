@@ -102,7 +102,7 @@ body[class*="page_goodmeet"] #wpbody-content {
     text-decoration: none;
     font-size: 16px;
     font-weight: 700;
-    color:  #00724A;
+    color:  #188038;
     margin-top: 5px;
   }
 
@@ -281,11 +281,11 @@ body .woocommerce_options_panel p.form-field._goodmeet_booking_meeting_minutes_f
 }
 
 .goodmeet-woo_booking_warning a {
-  color: #0066cc; /* Link color */
+  color: #188038; /* Link color */
   text-decoration: underline; /* Underline links */
 }
 
 .goodmeet-woo_booking_warning a:hover {
   text-decoration: none; /* Remove underline on hover */
-  color: #004d99; /* Darker color on hover */
+  color: #146c30; /* Darker color on hover */
 }

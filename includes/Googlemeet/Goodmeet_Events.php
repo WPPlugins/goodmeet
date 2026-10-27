@@ -45,7 +45,7 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 				try {
 					$this->google_client->service = new \Google_Service_Calendar( $this->google_client->client );
 				} catch ( \Throwable $e ) {
-					$error = new WP_Error( 'google_service_error', 'Error initializing Google Service', array( 'error_message' => $e->getMessage() ) );
+					$error = new \WP_Error( 'google_service_error', 'Error initializing Google Service', array( 'error_message' => $e->getMessage() ) );
 				}
 			}
 		}
@@ -90,7 +90,7 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 		 *
 		 * @param string $event_id The ID of the event to update.
 		 * @param string $title    The new title for the event.
-		 * @param array  $data     The event details to update (e.g., time, attendees, visibility).
+		 * @param array  $data     The event details to update (e.g., time, attendees).
 		 *
 		 * @return array|\Google_Service_Calendar_Event Updated event or an error array.
 		 *
@@ -160,37 +160,19 @@ if ( ! class_exists( 'Goodmeet_Events' ) ) {
 					$event->setAttendees( $attendees );
 				}
 
-				// Update reminders (if provided).
-				if ( ! empty( $data['reminder_time'] ) ) {
-					$event->setReminders(
-						new \Google_Service_Calendar_EventReminders(
-							array(
-								'useDefault' => false,
-								'overrides'  => array(
-									array(
-										'method'  => 'popup',
-										'minutes' => $data['reminder_time'],
-									),
-								),
-							)
-						)
-					);
-				}
-
-				// Update visibility.
-				if ( ! empty( $data['event_visibility'] ) ) {
-					$event->setVisibility( $data['event_visibility'] );
-				}
-
-				// Update event status.
-				if ( ! empty( $data['event_status'] ) ) {
-					$event->setStatus( $data['event_status'] );
-				}
-
-				// Optionally handle transparency.
-				if ( ! empty( $data['transparency'] ) ) {
-					$event->setTransparency( $data['transparency'] );
-				}
+				/**
+				 * Filters the Google Calendar event before an update is sent.
+				 *
+				 * The update counterpart of `goodmeet_google_meet_data`. GoodMeet
+				 * sets the title, description, times and attendees; GoodMeet Pro
+				 * sets the event options it runs (reminder, visibility, status,
+				 * show as).
+				 *
+				 * @param \Google_Service_Calendar_Event $event Event fetched from Google, with GoodMeet's changes.
+				 * @param string                         $title Meeting title.
+				 * @param array                          $data  Meeting settings.
+				 */
+				$event = apply_filters( 'goodmeet_google_meet_update_event', $event, $title, $data );
 
 				// Update the event in the calendar.
 				return $this->google_client->service->events->update(

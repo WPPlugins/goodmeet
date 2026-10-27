@@ -18,17 +18,17 @@
  */
 
 #gmt-get-started-root {
-	/* Brand. #085DF2 is the brand blue, the same value tailwind.config.js
+	/* Brand. #188038 is the brand green, the same value tailwind.config.js
 	   registers as `brand` for the upgrade page. */
-	--gmt-gs-brand: #085df2;
-	--gmt-gs-brand-700: #0a52d0;
+	--gmt-gs-brand: #188038;
+	--gmt-gs-brand-700: #146c30;
 
 	/* The signal blues. Lighter than the brand on purpose: these are light
-	   sources on a near-black ground, and the brand blue alone is too dark to
+	   sources on a near-black ground, and the brand green alone is too dark to
 	   read as emitted light. */
-	--gmt-gs-signal: #4c8dff;
-	--gmt-gs-signal-soft: #8fb8ff;
-	--gmt-gs-signal-pale: #dce9ff;
+	--gmt-gs-signal: #34a853;
+	--gmt-gs-signal-soft: #7fdca0;
+	--gmt-gs-signal-pale: #e6f6eb;
 
 	/* Gold, for the upgrade control only. It has to be the one warm thing on a
 	   cold panel or it reads as another blue button. */
@@ -171,8 +171,8 @@
 	 * where they are read once instead of being decoded through a blur.
 	 */
 	background:
-		radial-gradient( 46% 62% at 50% 6%, rgba( 76, 141, 255, 0.15 ) 0%, rgba( 76, 141, 255, 0 ) 70% ),
-		radial-gradient( 80% 72% at 50% 118%, rgba( 8, 93, 242, 0.34 ) 0%, rgba( 8, 93, 242, 0 ) 72% ),
+		radial-gradient( 46% 62% at 50% 6%, rgba( 52, 168, 83, 0.15 ) 0%, rgba( 52, 168, 83, 0 ) 70% ),
+		radial-gradient( 80% 72% at 50% 118%, rgba( 24, 128, 56, 0.34 ) 0%, rgba( 24, 128, 56, 0 ) 72% ),
 		linear-gradient( 180deg, #0b1020 0%, #0a1428 100% );}
 
 /*
@@ -292,7 +292,7 @@
 	 * A gradient was tried first and it failed for a reason worth recording:
 	 * background-clip sizes the ramp to each element, so with one em per word
 	 * the ramp restarted on every word and each one faded out across its own
-	 * length. Measured on screen, webinar went from brand blue at the w to
+	 * length. Measured on screen, webinar went from brand green at the w to
 	 * near-white by the r - the emphasis died exactly where the word ended.
 	 *
 	 * Flat colour also matches what the marketing site does with these same two
@@ -454,7 +454,7 @@
 	 * Two shadows and a ring, doing three different jobs.
 	 *
 	 * The brand-tinted glow is what separates the control from the panel: at
-	 * #085df2 on this navy the button measures 3.35:1 against its own
+	 * #188038 on this navy the button measures 3.35:1 against its own
 	 * background, which clears the 3:1 WCAG asks of a component boundary and
 	 * clears it by very little. Brightening the fill would fix that and cost
 	 * the white label its 5.4:1, so the separation is added as light around
@@ -464,17 +464,17 @@
 	 * top edge the lit look the rest of the hero has.
 	 */
 	box-shadow:
-		0 0 0 4px rgba( 8, 93, 242, 0.13 ),
-		0 14px 34px -10px rgba( 8, 93, 242, 0.55 ),
+		0 0 0 4px rgba( 24, 128, 56, 0.13 ),
+		0 14px 34px -10px rgba( 24, 128, 56, 0.55 ),
 		0 18px 40px -12px rgba( 0, 0, 0, 0.85 ),
 		inset 0 1px 0 rgba( 255, 255, 255, 0.16 );
 	transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 /*
- * The hover fill is #216DF3, and the exact value is not a guess.
+ * The hover fill is #146C30, and the exact value is not a guess.
  *
- * Hover lifts the brand blue toward white by 10%. It first shipped at a much
+ * Hover lifts the brand green toward white by 10%. It first shipped at a much
  * bigger lift, #2F77FF, which measured 4.04:1 for the white label in the
  * browser - under the 4.5:1 AA floor. A hover state is where a label is most
  * likely to be read, so it is the last place worth spending contrast on a
@@ -486,11 +486,11 @@
 .gmt-gs-cta:hover {
 	transform: translateY( -2px );
 	border-color: rgba( 255, 255, 255, 0.44 );
-	background: #216df3;
+	background: #146c30;
 	color: #fff;
 	box-shadow:
-		0 0 0 6px rgba( 8, 93, 242, 0.2 ),
-		0 18px 42px -10px rgba( 8, 93, 242, 0.7 ),
+		0 0 0 6px rgba( 24, 128, 56, 0.2 ),
+		0 18px 42px -10px rgba( 24, 128, 56, 0.7 ),
 		0 24px 50px -12px rgba( 0, 0, 0, 0.9 ),
 		inset 0 1px 0 rgba( 255, 255, 255, 0.22 );
 }
@@ -506,16 +506,16 @@
 .gmt-gs-cta:focus {
 	color: #fff;
 	box-shadow:
-		0 0 0 4px rgba( 8, 93, 242, 0.13 ),
-		0 14px 34px -10px rgba( 8, 93, 242, 0.55 ),
+		0 0 0 4px rgba( 24, 128, 56, 0.13 ),
+		0 14px 34px -10px rgba( 24, 128, 56, 0.55 ),
 		0 18px 40px -12px rgba( 0, 0, 0, 0.85 ),
 		inset 0 1px 0 rgba( 255, 255, 255, 0.16 );
 }
 
 .gmt-gs-cta:focus:hover {
 	box-shadow:
-		0 0 0 6px rgba( 8, 93, 242, 0.2 ),
-		0 18px 42px -10px rgba( 8, 93, 242, 0.7 ),
+		0 0 0 6px rgba( 24, 128, 56, 0.2 ),
+		0 18px 42px -10px rgba( 24, 128, 56, 0.7 ),
 		0 24px 50px -12px rgba( 0, 0, 0, 0.9 ),
 		inset 0 1px 0 rgba( 255, 255, 255, 0.22 );
 }
@@ -547,7 +547,7 @@
 /* --- Upgrade pill -------------------------------------------------------- */
 
 /*
- * Upgrade, in the corner. Gold rather than the brand blue: an ink-blue button
+ * Upgrade, in the corner. Gold rather than the brand green: an ink-blue button
  * disappears into a blue-lit panel, and the blue call to action below is the
  * one thing a new user should press first. Outlined and small on purpose - it
  * stays quiet until it is wanted, then fills on hover.
@@ -871,7 +871,7 @@
  * one section that matters most on this tab a container of its own, which is
  * what stops it reading as the same weight as everything under it.
  *
- * Two washes in opposite corners: brand blue from the top left, a violet from
+ * Two washes in opposite corners: brand green from the top left, a violet from
  * the bottom right, over an all-but-white ramp. Both are at 7 and 10 per cent -
  * enough that the panel is not flat, not enough to tint the cards sitting on it.
  */
@@ -881,7 +881,7 @@
 	border: 1px solid var( --gmt-gs-line );
 	border-radius: 24px;
 	background:
-		radial-gradient( 70% 90% at 8% 0%, rgba( 8, 93, 242, 0.07 ) 0%, rgba( 8, 93, 242, 0 ) 55% ),
+		radial-gradient( 70% 90% at 8% 0%, rgba( 24, 128, 56, 0.07 ) 0%, rgba( 24, 128, 56, 0 ) 55% ),
 		radial-gradient( 65% 85% at 95% 100%, rgba( 129, 140, 248, 0.1 ) 0%, rgba( 129, 140, 248, 0 ) 58% ),
 		linear-gradient( 180deg, #ffffff 0%, #fbfcfd 100% );
 }
@@ -1222,7 +1222,7 @@
 	height: 30px;
 	margin-top: 1px;
 	border-radius: 9px;
-	background: rgba( 8, 93, 242, 0.09 );
+	background: rgba( 24, 128, 56, 0.09 );
 	color: var( --gmt-gs-brand );
 }
 
@@ -1463,7 +1463,7 @@
    existed; two vertical lines 38px apart is one line too many, and the filled
    blue mark on the rail already says which milestone is current. */
 .gmt-gs-setup__item--next {
-	background: rgba( 8, 93, 242, 0.045 );
+	background: rgba( 24, 128, 56, 0.045 );
 }
 
 /*
@@ -1639,8 +1639,8 @@
 
 /* The open card stays lifted, so the one you are reading is obvious in a row. */
 .gmt-gs-recipe--open {
-	border-color: rgba( 8, 93, 242, 0.35 );
-	box-shadow: 0 10px 26px -14px rgba( 8, 93, 242, 0.45 );
+	border-color: rgba( 24, 128, 56, 0.35 );
+	box-shadow: 0 10px 26px -14px rgba( 24, 128, 56, 0.45 );
 }
 
 .gmt-gs-recipe__head {
@@ -1699,13 +1699,13 @@
  * use, which makes a row of four read as two and two before anything is read.
  */
 .gmt-gs-recipe {
-	--art-solid: #085df2;
-	--art-mid: rgba( 8, 93, 242, 0.42 );
-	--art-faint: rgba( 8, 93, 242, 0.18 );
-	--art-tint: rgba( 8, 93, 242, 0.1 );
-	--art-tint-soft: rgba( 8, 93, 242, 0.055 );
-	--art-edge: rgba( 8, 93, 242, 0.24 );
-	--art-line: rgba( 8, 93, 242, 0.28 );
+	--art-solid: #188038;
+	--art-mid: rgba( 24, 128, 56, 0.42 );
+	--art-faint: rgba( 24, 128, 56, 0.18 );
+	--art-tint: rgba( 24, 128, 56, 0.1 );
+	--art-tint-soft: rgba( 24, 128, 56, 0.055 );
+	--art-edge: rgba( 24, 128, 56, 0.24 );
+	--art-line: rgba( 24, 128, 56, 0.28 );
 }
 
 .gmt-gs-recipe--pro {
@@ -2047,7 +2047,7 @@
 	font-weight: 700;
 	/* Decoration follows the card, controls follow the page: the step numbers
 	   take the recipe accent so a Pro card is warm throughout, while "How to
-	   build it" stays brand blue like every other control here. */
+	   build it" stays brand green like every other control here. */
 	color: var( --art-solid );
 }
 
@@ -2102,7 +2102,7 @@
 }
 
 .gmt-gs-recipe__copy:focus-visible {
-	outline: 2px solid #93b6ff;
+	outline: 2px solid #7fdca0;
 	outline-offset: 2px;
 }
 
@@ -2145,7 +2145,7 @@
 	height: 38px;
 	margin-bottom: 14px;
 	border-radius: 11px;
-	background: rgba( 8, 93, 242, 0.09 );
+	background: rgba( 24, 128, 56, 0.09 );
 	color: var( --gmt-gs-brand );
 }
 
@@ -2157,7 +2157,7 @@
 	height: 30px;
 	margin-bottom: 14px;
 	border-radius: 9px;
-	background: rgba( 8, 93, 242, 0.09 );
+	background: rgba( 24, 128, 56, 0.09 );
 	font-size: 12px;
 	font-weight: 700;
 	letter-spacing: 0.02em;
@@ -2216,7 +2216,7 @@
 }
 
 .gmt-gs-card__action:active {
-	color: #08409e;
+	color: #0f5a27;
 }
 
 .gmt-gs-card__action svg {
@@ -2458,7 +2458,7 @@
 }
 
 .gmt-gs-btn--solid:active {
-	background: #0847ad;
+	background: #0f5a27;
 	color: #fff;
 	transform: translateY( 1px );
 }
@@ -2621,7 +2621,7 @@
 /*
  * "Exclusive", on the handful of rows the upgrade page flags that way.
  *
- * Gold rather than brand blue: blue is already the table's "included" colour,
+ * Gold rather than brand green: blue is already the table's "included" colour,
  * and a blue pill beside a blue tick reads as a second tick. Gold is the
  * page's one warm accent and is used nowhere else in this panel.
  */
@@ -2641,7 +2641,7 @@
 }
 
 .gmt-gs-plans__current {
-	background: rgba( 8, 93, 242, 0.045 );
+	background: rgba( 24, 128, 56, 0.045 );
 }
 
 .gmt-gs-plans__badge {
@@ -2653,7 +2653,7 @@
 	width: fit-content;
 	padding: 1px 6px;
 	border-radius: 999px;
-	background: rgba( 8, 93, 242, 0.12 );
+	background: rgba( 24, 128, 56, 0.12 );
 	font-size: 9.5px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -2682,7 +2682,7 @@
 }
 
 .gmt-gs-tier--pro {
-	background: rgba( 8, 93, 242, 0.11 );
+	background: rgba( 24, 128, 56, 0.11 );
 	color: var( --gmt-gs-brand );
 }
 

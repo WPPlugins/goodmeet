@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { langString } from '../../../Helpers';
+import { langString, proButtonLabel } from '../../../Helpers';
 import { CopyIcon, TickIcon, LockIcon, ChevronIcon } from '../card-icons';
 import '../../../scss/settings/shortcode-tab.scss';
 
@@ -152,7 +152,7 @@ function ShortcodeRow( { item, index, copied, onCopy, locked, onUpgrade } ) {
 						<span className="gmt-sc-lockover">
 							<button type="button" className="gmt-sc-unlock" onClick={ onUpgrade }>
 								<LockIcon />
-								{ langString( 'sc_upgrade_now' ) }
+								{ proButtonLabel( langString( 'sc_upgrade_now' ) ) }
 							</button>
 						</span>
 					</>

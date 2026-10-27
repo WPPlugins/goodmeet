@@ -6,7 +6,7 @@ import MhubToaster from '../components/common/MhubToaster';
 import Spinner from "../components/common/Spinner";
 import { isProActive } from '../Helpers';
 import { useGoodmeetAdmin } from './GoodmeetAdminContext';
-import { langString } from '../Helpers';
+import { langString, proButtonLabel } from '../Helpers';
 import PageHeader from '../components/common/PageHeader';
 import LockIcon from '../components/common/LockIcon';
 import RequestIntegrationCard from '../components/settings/RequestIntegrationCard';
@@ -271,6 +271,15 @@ const IntegrationApp = () => {
 		: searchedGroups.filter( ( group ) => group.key === category );
 
 	useEffect( () => {
+		/*
+		 * The settings routes come with GoodMeet Pro. Without it every card is
+		 * locked and there is nothing to read.
+		 */
+		if ( ! isProActive() ) {
+			setLoading( false );
+			return;
+		}
+
 		const fetchSettings = async () => {
 			try {
 				const [ response, addons ] = await Promise.all( [
@@ -432,7 +441,7 @@ const IntegrationApp = () => {
 				return (
 					<button type="button" className="gmt-upgrade-btn" onClick={ openProModal }>
 						<LockIcon />
-						{ langString( 'upgrade_to_unlock' ) }
+						{ proButtonLabel( langString( 'upgrade_to_unlock' ) ) }
 					</button>
 				);
 

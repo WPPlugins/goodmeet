@@ -74,8 +74,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'goodmeet_timezone'             => goodmeet_timezone_offset(),
 						'goodmeet_password'             => wp_generate_password( 8, false ),
 						'installed'                     => goodmeet_pro_plugin_exists(),
-						'active'                        => goodmeet_fs()->can_use_premium_code__premium_only(),
-						'license'                       => goodmeet_fs()->can_use_premium_code__premium_only(),
+						// Pro screens unlock only with GoodMeet Pro installed, active and licensed.
+						'active'                        => goodmeet_pro_ready(),
 						'google_meet_redirect_url'      => admin_url( 'admin.php?page=goodmeet-settings&platform=google-meet' ),
 						'assets_path'                   => GOODMEET_ASSETS,
 						'host_plugins'                  => $this->get_host_plugin_status(),
@@ -84,8 +84,9 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'meeting_stats'                 => array( 'live' => $this->get_live_meeting() ),
 						'server_now'                    => time(),
 						'plugin_install_url'            => admin_url( 'plugin-install.php' ),
-						'checkout_url'                  => goodmeet_fs()->get_upgrade_url(),
-						'is_paying'                     => goodmeet_fs()->is_paying(),
+						'checkout_url'                  => goodmeet_upgrade_url(),
+						// What the Pro dialog's button says and where it goes, for this site's Pro state.
+						'pro_cta'                       => goodmeet_pro_cta( _x( 'Upgrade to Pro', 'upgrade modal button', 'goodmeet' ) ),
 						'ajax_url'                      => admin_url( 'admin-ajax.php' ),
 						'nonce'                         => wp_create_nonce( 'goodmeet_admin_nonce' ),
 						'siteurl'                       => get_site_url(),
@@ -95,6 +96,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'is_admin'                      => is_admin(),
 						// Site-owner lookups (all users, default co-hosts) are skipped without it.
 						'can_manage'                    => current_user_can( 'manage_options' ),
+						// Whether the meeting routes will answer this user. See goodmeet_can_create_meetings().
+						'can_create'                    => goodmeet_can_create_meetings(),
 						// The meeting form's theme picker.
 						'meeting_themes'                => Goodmeet_Meeting_Themes::form_data(),
 						// The Description editor shows Add media only to users who may upload.
@@ -273,9 +276,11 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'goodmeet_timezone'             => goodmeet_timezone_offset(),
 						'goodmeet_password'             => wp_generate_password( 8, false ),
 						'installed'                     => goodmeet_pro_plugin_exists(),
-						'active'                        => goodmeet_fs()->can_use_premium_code__premium_only(),
-						'license'                       => goodmeet_fs()->can_use_premium_code__premium_only(),
+						// Pro screens unlock only with GoodMeet Pro installed, active and licensed.
+						'active'                        => goodmeet_pro_ready(),
 						'checkout_url'                  => '',
+						/** The Pro dialog's button, as in the admin. */
+						'pro_cta'                       => goodmeet_pro_cta( _x( 'Upgrade to Pro', 'upgrade modal button', 'goodmeet' ) ),
 						'siteurl'                       => get_site_url(),
 						'hide_floating_create_btn'      => true,
 						'hide_floating_update_btn'      => true,
@@ -283,6 +288,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'is_admin'                      => is_admin(),
 						// Site-owner lookups (all users, default co-hosts) are skipped without it.
 						'can_manage'                    => current_user_can( 'manage_options' ),
+						// Whether the meeting routes will answer this user. See goodmeet_can_create_meetings().
+						'can_create'                    => goodmeet_can_create_meetings(),
 						// The meeting form's theme picker.
 						'meeting_themes'                => Goodmeet_Meeting_Themes::form_data(),
 						// The Description editor shows Add media only to users who may upload.

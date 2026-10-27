@@ -2,11 +2,11 @@
  * GoodMeet meeting page design: Paper.
  */
 .gm-theme-paper {
-	--gm-accent: #085df2;
+	--gm-accent: #188038;
 	--gm-ink: #0b1220;
 	--gm-muted: #5b6475;
 	--gm-line: #dce4f2;
-	--gm-soft: #f3f7ff;
+	--gm-soft: #f0faf3;
 	padding: 44px 24px 56px;
 	background: linear-gradient(180deg, color-mix(in srgb, var(--gm-accent) 9%, #fff) 0, #f7f9fd 340px, #f7f9fd 100%);
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

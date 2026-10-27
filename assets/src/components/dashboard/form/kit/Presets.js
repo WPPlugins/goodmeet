@@ -36,7 +36,7 @@ export default function Presets( { options = [], onPick, label } ) {
 					aria-pressed={ option.active }
 					className={ `gmt-inline-flex gmt-items-center gmt-h-8 gmt-px-2.5 gmt-rounded-lg gmt-border-0 gmt-text-[12.5px] gmt-font-medium gmt-cursor-pointer ${ MOTION_COLORS } ${ RING } ${
 						option.active
-							? 'gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-font-semibold gmt-shadow-[inset_0_0_0_1px_#C7DCFD]'
+							? 'gmt-bg-[#F0FAF3] gmt-text-[#146C30] gmt-font-semibold gmt-shadow-[inset_0_0_0_1px_#C6E9D0]'
 							: 'gmt-bg-white gmt-text-slate-600 hover:gmt-text-slate-900 gmt-shadow-[inset_0_0_0_1px_#E2E8F0] hover:gmt-bg-slate-50'
 					}` }
 				>

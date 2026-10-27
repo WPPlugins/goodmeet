@@ -183,7 +183,8 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 					$gmt_offset_val    = $recurrence_data['recurring_gmt_offset_val'];
 					$is_schedule       = $occurrence['is_schedule'];
 				} else {
-					$start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $options['startDateTime'] ) + $gmt_offset_val );
+					// A start without a UTC offset is read in the meeting's timezone.
+					$start_time = gmdate( 'Y-m-d\TH:i:s.v\Z', goodmeet_meeting_start_timestamp( $options ) + $gmt_offset_val );
 
 					if ( ( strtotime( gmdate( 'Y-m-d H:i:s' ) ) + $gmt_offset_val ) - strtotime( $start_time ) <= 0 ) {
 						$next_meeting_time = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $start_time ) - $gmt_offset_val );
@@ -445,10 +446,10 @@ if ( ! class_exists( 'Goodmeet_Shortcodes' ) ) {
 		/**
 		 * Renders the Google Meeting list shortcode.
 		 *
-		 * This function starts output buffering, prints the container for the Zoom webinar list,
+		 * This function starts output buffering, prints the container for the meeting list,
 		 * and then returns the buffered content.
 		 *
-		 * @return string The buffered output of the Zoom webinar list container.
+		 * @return string The buffered output of the meeting list container.
 		 */
 		public function goodmeet_google_meeting_list_shortcode_render() {
 			ob_start();

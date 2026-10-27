@@ -61,7 +61,7 @@ const FEATURES = [
 	__( 'Recurring meetings', 'goodmeet' ),
 	__( 'Paid bookings', 'goodmeet' ),
 	__( 'Meetings inside courses', 'goodmeet' ),
-	__( 'Co-hosts and page access', 'goodmeet' ),
+	__( 'Co-hosts and registration', 'goodmeet' ),
 ];
 
 /**

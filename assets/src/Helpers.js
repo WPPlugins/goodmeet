@@ -15,12 +15,46 @@ export function langString(key) {
     return (config.strings || {})[key];
 }
 
-export function isLicenseActive() {
-    return config.license;
-}
-
+/**
+ * Whether GoodMeet Pro is installed, active and licensed.
+ *
+ * @return {boolean} True when the Pro screens may unlock.
+ */
 export function isProActive() {
 	return config.active;
+}
+
+/**
+ * Where this site stands with GoodMeet Pro, and what its Pro button says.
+ *
+ * Localized from goodmeet_pro_cta(): `state` is buy, install, activate,
+ * license, update or pro. Only buy sells anything; the others finish a job
+ * already started (download, switch on, activate the license, update).
+ *
+ * @return {{state: string, heading: string, label: string, title: string, url: string}} The CTA.
+ */
+export function proCta() {
+	const cta = config.pro_cta || {};
+
+	return {
+		state: cta.state || 'buy',
+		heading: cta.heading || '',
+		label: cta.label || '',
+		title: cta.title || '',
+		url: cta.url || config.checkout_url || 'https://sovlix.com/goodmeet-pricing/',
+	};
+}
+
+/**
+ * The label for a button that opens the Pro dialog.
+ *
+ * @param {string} buyLabel What the button says while there is Pro to buy.
+ * @return {string} The label for this site's Pro state.
+ */
+export function proButtonLabel( buyLabel ) {
+	const cta = proCta();
+
+	return 'buy' === cta.state || ! cta.label ? buyLabel : cta.label;
 }
 
 export function isValidEmail(value) {

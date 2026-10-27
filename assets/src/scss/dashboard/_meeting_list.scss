@@ -29,7 +29,7 @@
 
         i {
           font-size: 16px;
-          color: #00724A; /* Different color for each icon */
+          color: #188038; /* Different color for each icon */
         }
 
         &:hover {
@@ -55,13 +55,13 @@
     }
 
     .action-text-btn{
-      background:#00724A;
+      background:#188038;
       margin: 0;
       font-size: 14px;
       padding: 10px;
       color: #ffff;
       &:hover{
-        background:#003B28ed;
+        background:#0F5A27ed;
       }
     }
 
@@ -111,7 +111,7 @@
           margin-left: 10px;
           cursor: pointer;
           i{
-            color: #00724A;
+            color: #188038;
           }
         }
       }
@@ -123,13 +123,13 @@
       }
 
       thead {
-        background-color: #00724A !important;
+        background-color: #188038 !important;
         /* Header color */
         color: #fff;
 
         /* Header text color */
         th {
-          background-color: #00724A !important;
+          background-color: #188038 !important;
           font-size: 15px;
           text-align: center;
         }
@@ -236,9 +236,9 @@
   }
 
   &.active {
-    background-color: #00724A;
+    background-color: #188038;
     color: #fff;
-    border-color: #00724A;
+    border-color: #188038;
   }
 
   &.disabled {
@@ -297,7 +297,7 @@
 .selected-meetings {
   display: flex;
   padding: 8px 20px;
-  background: rgba(25, 118, 210, 0.12);
+  background: rgba(24, 128, 56, 0.12);
   margin: 20px;
   justify-content: space-between;
   border-radius: 8px;

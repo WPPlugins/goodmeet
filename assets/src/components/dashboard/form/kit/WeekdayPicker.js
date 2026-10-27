@@ -79,7 +79,7 @@ function shortFor( label, index ) {
  * Focus is an outline rather than a ring for the same reason: the ring would be
  * a second `box-shadow` competing with the one drawing the chip's edge.
  */
-const DAY_BASE = `gmt-inline-flex gmt-items-center gmt-justify-center gmt-w-11 gmt-h-11 gmt-rounded-[10px] gmt-text-[13px] gmt-font-semibold gmt-select-none peer-focus-visible:gmt-outline peer-focus-visible:gmt-outline-2 peer-focus-visible:gmt-outline-offset-2 peer-focus-visible:gmt-outline-[#085DF2] ${ MOTION_COLORS }`;
+const DAY_BASE = `gmt-inline-flex gmt-items-center gmt-justify-center gmt-w-11 gmt-h-11 gmt-rounded-[10px] gmt-text-[13px] gmt-font-semibold gmt-select-none peer-focus-visible:gmt-outline peer-focus-visible:gmt-outline-2 peer-focus-visible:gmt-outline-offset-2 peer-focus-visible:gmt-outline-[#188038] ${ MOTION_COLORS }`;
 
 /* #8492A6 is the house's control edge, from the secondary button: 3.14:1 on
    white, where #CBD5E1 would be 1.47:1 and effectively not there. */
@@ -87,7 +87,7 @@ const DAY_OFF = `${ DAY_BASE } gmt-bg-white gmt-text-slate-600 gmt-shadow-[inset
 
 /* Filled against outlined, so the selected days differ in shape and not only in
    colour. White on brand measures 5.4:1. */
-const DAY_ON = `${ DAY_BASE } gmt-bg-brand gmt-text-white hover:gmt-bg-[#0A52D0] gmt-shadow-[0_1px_2px_rgba(8,93,242,0.24)]`;
+const DAY_ON = `${ DAY_BASE } gmt-bg-brand gmt-text-white hover:gmt-bg-[#146C30] gmt-shadow-[0_1px_2px_rgba(24,128,56,0.24)]`;
 
 export default function WeekdayPicker( { label, hint, weekdays = [], onChange } ) {
 	return (

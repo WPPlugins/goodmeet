@@ -111,9 +111,8 @@ if ( ! function_exists( 'goodmeet_get_meeting_schedule' ) ) {
 			$schedule['gmt_offset_val']    = $recurrence_data['recurring_gmt_offset_val'];
 			$schedule['is_schedule']       = $occurrence['is_schedule'];
 		} else {
-			$start_datetime = isset( $options['startDateTime'] ) ? $options['startDateTime'] : '';
-
-			$schedule['start_time'] = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $start_datetime ) + $gmt_offset_val );
+			// A start without a UTC offset (older WooCommerce Bookings meetings) is read in the meeting's timezone.
+			$schedule['start_time'] = gmdate( 'Y-m-d\TH:i:s.v\Z', goodmeet_meeting_start_timestamp( $options ) + $gmt_offset_val );
 
 			if ( ( strtotime( gmdate( 'Y-m-d H:i:s' ) ) + $gmt_offset_val ) - strtotime( $schedule['start_time'] ) <= 0 ) {
 				$schedule['next_meeting_time'] = gmdate( 'Y-m-d\TH:i:s.v\Z', strtotime( $schedule['start_time'] ) - $gmt_offset_val );

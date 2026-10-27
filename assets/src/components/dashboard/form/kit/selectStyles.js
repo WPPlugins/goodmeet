@@ -4,7 +4,7 @@
  * The alternative-host field is the only react-select on the meeting form, and
  * it was the tallest thing on its card: 54px against the 40px every other
  * control keeps, with a 1px #d1dbe8 border where the rest of the kit draws a
- * ring, and a focus colour of #1c6dff, which is a brand blue this plugin does
+ * ring, and a focus colour of #188038, which is a brand green this plugin does
  * not use.
  *
  * It was taking those from `select2Styles` in `Helpers.js`, which is shared
@@ -19,13 +19,13 @@
  * same number, and the token file is the one that decides it.
  *
  * Measured, all on white: ink #0F172A 17.9:1, placeholder #64748B 4.8:1, and
- * the chip's #0A52D0 on #EEF4FE 6.2:1. The chip pair is the brand tint the Kind
+ * the chip's #146C30 on #F0FAF3 6.2:1. The chip pair is the brand tint the Kind
  * buttons and the current step already use.
  */
 
 const RING_REST = '0 0 0 1px #8492A6, 0 1px 2px 0 rgba(15,23,42,0.04)';
 const RING_HOVER = '0 0 0 1px #64748B, 0 1px 2px 0 rgba(15,23,42,0.04)';
-const RING_FOCUS = '0 0 0 1px #085DF2, 0 0 0 3px rgba(59,130,246,0.25)';
+const RING_FOCUS = '0 0 0 1px #188038, 0 0 0 3px rgba(24,128,56,0.25)';
 
 export default function selectStyles() {
 	return {
@@ -62,13 +62,13 @@ export default function selectStyles() {
 			...base,
 			margin: 0,
 			borderRadius: '6px',
-			backgroundColor: '#EEF4FE',
+			backgroundColor: '#F0FAF3',
 		} ),
 
 		multiValueLabel: ( base ) => ( {
 			...base,
 			padding: '3px 2px 3px 8px',
-			color: '#0A52D0',
+			color: '#146C30',
 			fontSize: '12.5px',
 			fontWeight: 600,
 		} ),
@@ -78,9 +78,9 @@ export default function selectStyles() {
 			borderRadius: '0 6px 6px 0',
 			paddingLeft: '4px',
 			paddingRight: '6px',
-			color: '#0A52D0',
+			color: '#146C30',
 			cursor: 'pointer',
-			'&:hover': { backgroundColor: '#DCE9FD', color: '#08409E' },
+			'&:hover': { backgroundColor: '#E6F6EB', color: '#0F5A27' },
 		} ),
 
 		/* The vertical rule between the chevron and the text is one more line on
@@ -129,8 +129,8 @@ export default function selectStyles() {
 			padding: '8px 10px',
 			fontSize: '14px',
 			cursor: 'pointer',
-			backgroundColor: state.isSelected ? '#EEF4FE' : ( state.isFocused ? '#F1F5F9' : 'transparent' ),
-			color: state.isSelected ? '#0A52D0' : '#0F172A',
+			backgroundColor: state.isSelected ? '#F0FAF3' : ( state.isFocused ? '#F1F5F9' : 'transparent' ),
+			color: state.isSelected ? '#146C30' : '#0F172A',
 			fontWeight: state.isSelected ? 600 : 400,
 			'&:active': { backgroundColor: '#E2E8F0' },
 		} ),

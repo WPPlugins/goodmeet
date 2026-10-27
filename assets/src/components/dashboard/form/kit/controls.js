@@ -68,7 +68,7 @@ import { DISABLED, INPUT, SELECT, TEXTAREA } from './tokens';
 /*
  * The "New" badge.
  *
- * Measured: #0A52D0 on #EEF4FE is 6.71:1. The brand ramp rather than a second
+ * Measured: #146C30 on #F0FAF3 is 6.11:1. The brand ramp rather than a second
  * accent, because "new" is the plugin talking about itself and the plugin's
  * colour is blue.
  *
@@ -77,7 +77,7 @@ import { DISABLED, INPUT, SELECT, TEXTAREA } from './tokens';
  */
 export function NewTag() {
 	return (
-		<span className="gmt-inline-flex gmt-items-center gmt-flex-none gmt-px-2 gmt-py-0.5 gmt-rounded-md gmt-bg-[#EEF4FE] gmt-text-[#0A52D0] gmt-text-[11px] gmt-font-semibold gmt-uppercase gmt-tracking-[0.04em]">
+		<span className="gmt-inline-flex gmt-items-center gmt-flex-none gmt-px-2 gmt-py-0.5 gmt-rounded-md gmt-bg-[#F0FAF3] gmt-text-[#146C30] gmt-text-[11px] gmt-font-semibold gmt-uppercase gmt-tracking-[0.04em]">
 			{ langString( 'new' ) }
 		</span>
 	);
@@ -207,7 +207,7 @@ export function Switch( { id, name, checked, onChange, disabled } ) {
 	 * own order rather than the class string's. `peer-hover:bg-slate-400` is
 	 * emitted after `peer-hover:bg-slate-300`, so a *disabled* switch still
 	 * darkened under the pointer, and a disabled switch that was *on* flipped
-	 * from brand blue to grey on hover, because the arbitrary `#0A52D0` is
+	 * from brand green to grey on hover, because the arbitrary `#146C30` is
 	 * emitted before the named slate.
 	 *
 	 * Both are the same failure: a control that cannot act was answering the
@@ -217,7 +217,7 @@ export function Switch( { id, name, checked, onChange, disabled } ) {
 	const track = disabled
 		? `${ checked ? 'gmt-bg-brand' : 'gmt-bg-slate-300' } gmt-opacity-50`
 		: ( checked
-			? 'gmt-bg-brand peer-hover:gmt-bg-[#0A52D0]'
+			? 'gmt-bg-brand peer-hover:gmt-bg-[#146C30]'
 			: 'gmt-bg-slate-300 peer-hover:gmt-bg-slate-400' );
 
 	return (

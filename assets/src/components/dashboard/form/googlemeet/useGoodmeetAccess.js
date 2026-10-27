@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isProActive } from '../../../../Helpers';
 
 /**
  * GoodMeet's co-host and visibility plumbing, shared by Create and Edit.
@@ -33,7 +34,8 @@ export default function useGoodmeetAccess( formData, setFormData ) {
 				const results = await Promise.allSettled( [
 					get( 'goodmeet/v2/settings/roles' ),
 					isVendor ? Promise.resolve( [] ) : get( 'goodmeet/v2/settings/users' ),
-					isVendor ? Promise.resolve( null ) : get( 'goodmeet/v2/settings/global_cohost_defaults' ),
+					// Default co-hosts come with GoodMeet Pro, which serves this route.
+					isVendor || ! isProActive() ? Promise.resolve( null ) : get( 'goodmeet/v2/settings/global_cohost_defaults' ),
 				] );
 				const [ roles, users, defaults ] = results.map( ( r ) => ( 'fulfilled' === r.status ? r.value : null ) );
 				if ( Array.isArray( roles ) ) setRoleOptions( roles );

@@ -143,13 +143,15 @@ const ConfigTab = ({ formData, setFormData, isLoading }) => {
 			  */ }
 			{ ! isVendor && (
 				<MhSettingsGroup title={ langString('group_calendar') } summary={ langString('sum_group_calendar') }>
-					{ /* Whose Google calendar a vendor's meetings go on: a calendar choice, not a meeting page one. */ }
+					{ /* Whose Google calendar a vendor's meetings go on: a calendar choice, not a meeting page one. Only Pro's marketplace integrations read it. */ }
 					<MhSwitcher
 						label={ langString('allow_vendor_own_calendar') }
 						hint={ langString('tip_vendor_own_calendar') }
 						name="allow_vendor_own_calendar"
 						checked={ allow_vendor_own_calendar }
 						onChange={ (name, value) => handleChange(name, value) }
+						disabled={ locked }
+						isLocked={ locked }
 					/>
 
 					<MhSelect

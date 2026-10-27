@@ -43,11 +43,11 @@ const CELL = `gmt-flex gmt-items-center gmt-justify-center gmt-w-9 gmt-h-9 gmt-r
 
 const CELL_IDLE = `${ CELL } gmt-bg-transparent gmt-text-slate-700 hover:gmt-bg-slate-100 hover:gmt-text-slate-900`;
 const CELL_MUTED = `${ CELL } gmt-bg-transparent gmt-text-slate-400 hover:gmt-bg-slate-100`;
-const CELL_ON = `${ CELL } gmt-bg-brand gmt-font-semibold gmt-text-white hover:gmt-bg-[#0A52D0]`;
+const CELL_ON = `${ CELL } gmt-bg-brand gmt-font-semibold gmt-text-white hover:gmt-bg-[#146C30]`;
 
 /* Today, when today is not the chosen day: a ring rather than a fill, so the
    two never compete for the same meaning. */
-const CELL_TODAY = `${ CELL } gmt-bg-white gmt-font-semibold gmt-text-[#0A52D0] gmt-shadow-[inset_0_0_0_1px_#C7DCFD] hover:gmt-bg-[#EEF4FE]`;
+const CELL_TODAY = `${ CELL } gmt-bg-white gmt-font-semibold gmt-text-[#146C30] gmt-shadow-[inset_0_0_0_1px_#C6E9D0] hover:gmt-bg-[#F0FAF3]`;
 
 const CELL_OFF = 'gmt-flex gmt-items-center gmt-justify-center gmt-w-9 gmt-h-9 gmt-rounded-[10px] gmt-border-0 gmt-bg-transparent gmt-text-[13px] gmt-text-slate-300 gmt-cursor-not-allowed';
 

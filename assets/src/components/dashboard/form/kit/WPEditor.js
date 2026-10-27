@@ -84,7 +84,7 @@ const CONTENT_STYLE = `
 	body.gmt-desc-body > :first-child { margin-top: 0; }
 	body.gmt-desc-body ul, body.gmt-desc-body ol { margin: 0 0 12px; padding-left: 22px; }
 	body.gmt-desc-body li { margin: 2px 0; }
-	body.gmt-desc-body a { color: #085df2; text-decoration: underline; text-underline-offset: 2px; }
+	body.gmt-desc-body a { color: #188038; text-decoration: underline; text-underline-offset: 2px; }
 	body.gmt-desc-body blockquote { margin: 0 0 12px; padding: 4px 0 4px 14px; border-left: 3px solid #cbd5e1; color: #475569; }
 	body.gmt-desc-body pre { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: #f1f5f9; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; white-space: pre-wrap; }
 	body.gmt-desc-body hr { border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0; }

@@ -137,8 +137,9 @@ if ( ! class_exists( __NAMESPACE__ . '\\Goodmeet_Get_Started' ) ) {
 		 * @return array
 		 */
 		private function get_config() {
+			// An outdated Pro counts as not Pro here, so the page asks for the update.
 			$user   = wp_get_current_user();
-			$is_pro = function_exists( 'goodmeet_fs' ) && goodmeet_fs()->can_use_premium_code__premium_only();
+			$is_pro = goodmeet_pro_ready();
 			$count  = $this->meeting_count();
 
 			return array(
@@ -149,7 +150,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Goodmeet_Get_Started' ) ) {
 				'hasEmbed'         => $this->has_embed(),
 				'connected'        => $this->has_connection() ? array( __( 'Google Meet', 'goodmeet' ) ) : array(),
 				'isPro'            => $is_pro,
-				'proCta'           => $this->pro_cta( $is_pro ),
+				'proCta'           => goodmeet_pro_cta( __( 'Upgrade', 'goodmeet' ) ),
 
 				'setupDismissed'   => (bool) get_user_meta( get_current_user_id(), self::DISMISS_META, true ),
 				'actions'          => $this->next_actions( $count ),
@@ -163,42 +164,13 @@ if ( ! class_exists( __NAMESPACE__ . '\\Goodmeet_Get_Started' ) ) {
 				'meetingsUrl'      => admin_url( 'admin.php?page=goodmeet' ),
 				'settingsUrl'      => admin_url( 'admin.php?page=goodmeet-settings' ),
 				'integrationsUrl'  => admin_url( 'admin.php?page=goodmeet-integrations' ),
-				'upgradeUrl'       => $this->upgrade_url(),
+				'upgradeUrl'       => goodmeet_upgrade_url(),
 
 				'docsUrl'          => 'https://sovlix.com/docs/',
 				'tutorialUrl'      => 'https://www.youtube.com/@Sovlix/',
 				'communityUrl'     => 'https://www.facebook.com/groups/sovlixcommunity',
 				'supportUrl'       => 'https://sovlix.com/support/',
 			);
-		}
-
-		/**
-		 * The upgrade button's state and wording.
-		 *
-		 * @param bool $is_pro Whether Pro is active.
-		 * @return array
-		 */
-		private function pro_cta( $is_pro ) {
-			return array(
-				'state'   => $is_pro ? 'pro' : 'buy',
-				'heading' => __( 'Unlock every feature', 'goodmeet' ),
-				'label'   => __( 'Upgrade', 'goodmeet' ),
-				'title'   => '',
-				'url'     => $this->upgrade_url(),
-			);
-		}
-
-		/**
-		 * Where Upgrade goes. Freemius' own checkout when it is available.
-		 *
-		 * @return string
-		 */
-		private function upgrade_url() {
-			if ( function_exists( 'goodmeet_fs' ) ) {
-				return goodmeet_fs()->get_upgrade_url();
-			}
-
-			return 'https://sovlix.com/goodmeet-pricing/';
 		}
 
 		/**
