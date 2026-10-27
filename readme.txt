@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -224,6 +224,9 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.1 - 28 Oct, 2026 =
+* **Enhancement:** A larger logo on the WordPress.org listing icon, so it reads clearly in search results.
 
 = 2.2.0 - 25 Oct, 2026 =
 * **Change:** GoodMeet now needs PHP 8.1 or later, which its Google API library requires, and WordPress 5.3 or later.
