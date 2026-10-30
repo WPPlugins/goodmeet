@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -212,7 +212,7 @@ This service is provided by Freemius, Inc.: [Terms of Service](https://freemius.
 
 == Source Code ==
 
-The admin interface is built with React and compiled to the minified JavaScript and CSS in `assets/dist/`. The uncompiled source ships with the plugin in `assets/src/`, and `package.json` and the webpack, Tailwind and PostCSS configuration are in the plugin root. To rebuild it, run `npm install`, then `npm run build` and `npm run build:getstarted` with `NODE_ENV=production`. The PHP libraries in `vendor/` are listed in `composer.json`.
+The admin interface is built with React and compiled to the minified JavaScript and CSS in `assets/dist/`. The uncompiled source ships with the plugin in `assets/src/`, and `package.json` in the plugin root lists the build tools (webpack, Tailwind CSS, PostCSS and Babel) and the build commands, `npm run build` and `npm run build:getstarted`, run with `NODE_ENV=production`. The PHP libraries in `vendor/` are listed in `composer.json`.
 
 == Screenshots ==
 1. All Meetings: every meeting at a glance, with live, upcoming and past filters and one-click Join
@@ -224,6 +224,9 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.2 - 31 Oct, 2026 =
+* **Enhancement:** A smaller plugin package: the build configuration files are no longer included. The JavaScript source still ships, and package.json lists the build tools.
 
 = 2.2.1 - 28 Oct, 2026 =
 * **Enhancement:** A larger logo on the WordPress.org listing icon, so it reads clearly in search results.
