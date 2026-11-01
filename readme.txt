@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -224,6 +224,10 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.3 - 1 Nov, 2026 =
+* **Fix:** With GoodMeet Pro installed, a Pro update could replace the free GoodMeet plugin with a second copy of Pro, leaving neither able to activate. Updates now go to the right plugin.
+* **Security:** Updated the Freemius SDK to 2.13.5, which fixes a stored cross-site scripting issue in admin notices and two low-severity issues.
 
 = 2.2.2 - 31 Oct, 2026 =
 * **Enhancement:** A smaller plugin package: the build configuration files are no longer included. The JavaScript source still ships, and package.json lists the build tools.
