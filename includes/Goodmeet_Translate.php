@@ -267,12 +267,35 @@ if ( ! class_exists( 'Goodmeet_Translate' ) ) {
 				'type_email_enter'               => __( 'Type an email and press Enter', 'goodmeet' ),
 
 				// The upgrade dialog.
-				'pro_modal_heading'              => __( 'Unlock every feature', 'goodmeet' ),
-				'pro_modal_sub'                  => __( 'Recurring meetings, co-hosts, registration, WooCommerce and your course plugin.', 'goodmeet' ),
-				'pro_modal_cta'                  => _x( 'Upgrade to Pro', 'upgrade modal button', 'goodmeet' ),
-				'pro_modal_secondary'            => __( 'Compare plans', 'goodmeet' ),
+				/* translators: the Get Pro popup's heading with no sale running. A flame icon sits before it. */
+				'pro_modal_heading'              => __( 'Unlock All Features!', 'goodmeet' ),
+				/* translators: one line under the heading with no sale running: what Pro adds. */
+				'pro_modal_value'                => __( 'Recurring meetings, Classroom tools and every meeting theme.', 'goodmeet' ),
+				/* translators: the popup's one button with no sale running. Keep it short, it sits in a button about 200px wide. */
+				'pro_modal_cta'                  => _x( 'Upgrade Now', 'upgrade modal button', 'goodmeet' ),
+				/* translators: link under the popup's button to the live demo site. */
+				'pro_modal_secondary'            => __( 'Try Free Demo', 'goodmeet' ),
+				/* translators: %s: the sovlix.com campaign's name, for example "Black Friday". The popup's heading during the sale. */
+				'campaign_heading'               => __( '%s Sale', 'goodmeet' ),
+				/* translators: the line under the sale heading. */
+				'campaign_line'                  => __( 'Limited-Time Deal', 'goodmeet' ),
+				/* translators: %s: the sale's last day, for example "Dec 10". Follows "Limited-Time Deal - ". */
+				'campaign_ends'                  => __( 'Ends %s', 'goodmeet' ),
+				/* translators: replaces "Ends Dec 10" in the sale's last 72 hours. */
+				'campaign_ending_soon'           => __( 'Ending Soon!', 'goodmeet' ),
+				/* translators: %d: the sale's largest discount, a whole number; %% is the percent sign. The popup's button during a sale. */
+				'campaign_cta'                   => __( 'Claim up to %d%% OFF', 'goodmeet' ),
 				'pro_modal_close'                => __( 'Close', 'goodmeet' ),
+				/* translators: read out after the link text by a screen reader. */
 				'pro_modal_new_tab'              => __( 'opens in a new tab', 'goodmeet' ),
+				/* translators: countdown unit under a 30px box. Keep to roughly five characters; abbreviate if your language needs to. */
+				'pro_modal_unit_days'            => __( 'Days', 'goodmeet' ),
+				/* translators: countdown unit under a 30px box. Keep to roughly five characters. */
+				'pro_modal_unit_hours'           => __( 'Hours', 'goodmeet' ),
+				/* translators: short for minutes. Countdown unit under a 30px box. Keep to roughly five characters. */
+				'pro_modal_unit_minutes'         => __( 'Mins', 'goodmeet' ),
+				/* translators: short for seconds. Countdown unit under a 30px box. Keep to roughly five characters. */
+				'pro_modal_unit_seconds'         => __( 'Secs', 'goodmeet' ),
 
 				// The Add-ons screen.
 				'addons_title'                   => __( 'Add-ons', 'goodmeet' ),

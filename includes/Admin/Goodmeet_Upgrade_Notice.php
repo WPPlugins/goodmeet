@@ -57,6 +57,11 @@ if ( ! class_exists( 'Goodmeet_Upgrade_Notice' ) ) {
 				return;
 			}
 
+			// A sovlix.com sale has its own bar; one promotion at a time.
+			if ( \SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns::promo_running() ) {
+				return;
+			}
+
 			$user_id = get_current_user_id();
 			if ( get_user_meta( $user_id, self::DISMISS_META_KEY, true ) ) {
 				return;

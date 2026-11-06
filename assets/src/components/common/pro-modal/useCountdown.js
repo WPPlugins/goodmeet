@@ -1,72 +1,61 @@
 import { useEffect, useState } from 'react';
 
-/* Five days, restarting forever, anchored to a fixed date. */
-const CYCLE_MS = 5 * 24 * 60 * 60 * 1000;
-const ANCHOR_MS = Date.UTC( 2025, 0, 1 );
-
 /**
- * How long is left in the current cycle.
+ * Time left until a real instant, or null once it has passed.
  *
- * The anchor is a constant rather than the moment of first view, so every visitor
- * on every install sees the same number and a reload does not put time back on
- * the clock. A per-visitor timer that restarted on each view is the more
- * deceptive shape of this and is deliberately not what runs here.
- *
- * The double modulo is for a machine clock set before the anchor date, which a
- * plain `%` would hand back as a negative.
- *
- * @param {number} cycleMs  Length of one cycle.
- * @param {number} anchorMs Fixed epoch the cycle counts from.
- * @return {{days: number, hours: number, minutes: number, seconds: number}} Time left.
+ * @param {number} endsMs The end, in milliseconds.
+ * @return {?{ms: number, days: number, hours: number, minutes: number, seconds: number}} Time left.
  */
-function remaining( cycleMs, anchorMs ) {
-	const elapsed = Date.now() - anchorMs;
-	const left = cycleMs - ( ( ( elapsed % cycleMs ) + cycleMs ) % cycleMs );
+export function timeLeft( endsMs ) {
+	const ms = endsMs - Date.now();
+
+	if ( ! ( ms > 0 ) ) {
+		return null;
+	}
+
+	const s = Math.floor( ms / 1000 );
 
 	return {
-		days: Math.floor( left / 86400000 ),
-		hours: Math.floor( left / 3600000 ) % 24,
-		minutes: Math.floor( left / 60000 ) % 60,
-		seconds: Math.floor( left / 1000 ) % 60,
+		ms,
+		days: Math.floor( s / 86400 ),
+		hours: Math.floor( s / 3600 ) % 24,
+		minutes: Math.floor( s / 60 ) % 60,
+		seconds: s % 60,
 	};
 }
 
 /**
- * A ticking countdown, or nothing at all.
+ * A ticking countdown to a campaign's real end, never a made-up one.
  *
- * `active` is a real guard rather than a convenience: when it is false no
- * interval is created, so a dialog that does not show a clock is not paying for
- * one behind a hidden element. Callers that hide the countdown should pass false
- * rather than ignoring the return value.
+ * It counts to the instant it is given and stops there; it never restarts. The
+ * five-day cycle that used to run here, the same for every visitor whether or
+ * not a sale existed, was removed with the sovlix.com campaign calendar
+ * (2026-11-05): a clock now appears only for a real campaign with a real end.
  *
- * @param {Object}  options          Options.
- * @param {boolean} options.active   Whether the clock should run.
- * @param {number}  [options.cycleMs] Length of one cycle. Defaults to five days.
- * @param {number}  [options.anchorMs] Fixed epoch. Defaults to 2025-01-01 UTC.
- * @return {?{days: number, hours: number, minutes: number, seconds: number}} Time
- *         left, or null when inactive.
+ * The time is computed on every render, so the first render after `active`
+ * turns true already has it; the interval only asks for a render every `every` ms.
+ * `active` is a real guard: when false no interval is created.
+ *
+ * @param {Object}  options        Options.
+ * @param {string}  options.endsAt ISO 8601 end, e.g. "2026-12-10T23:59:59Z".
+ * @param {boolean} options.active Whether the clock should run.
+ * @param {number}  options.every  Milliseconds between renders, 1000 by default.
+ * @return {?Object} Time left (see timeLeft()), or null when inactive or over.
  */
-export default function useCountdown( {
-	active,
-	cycleMs = CYCLE_MS,
-	anchorMs = ANCHOR_MS,
-} ) {
-	const [ left, setLeft ] = useState( () => remaining( cycleMs, anchorMs ) );
+export default function useCountdown( { endsAt, active, every = 1000 } ) {
+	const endsMs = endsAt ? Date.parse( endsAt ) : NaN;
+	const running = Boolean( active ) && Number.isFinite( endsMs );
+	const [ , setTick ] = useState( 0 );
 
 	useEffect( () => {
-		if ( ! active ) {
+		if ( ! running ) {
 			return undefined;
 		}
 
-		setLeft( remaining( cycleMs, anchorMs ) );
-
-		const id = setInterval(
-			() => setLeft( remaining( cycleMs, anchorMs ) ),
-			1000
-		);
+		const id = setInterval( () => setTick( ( tick ) => tick + 1 ), every );
 
 		return () => clearInterval( id );
-	}, [ active, cycleMs, anchorMs ] );
+	}, [ running, endsMs, every ] );
 
-	return active ? left : null;
+	return running ? timeLeft( endsMs ) : null;
 }

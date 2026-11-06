@@ -924,10 +924,13 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 	 * older than this GoodMeet needs (see goodmeet_pro_ready()), so its
 	 * screens stay locked until it is updated.
 	 *
+	 * `line` is the Get Pro popup's sentence under the title: what to do next.
+	 * Only the license, activate and install states have one.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @param string $buy_label Optional label for the buy state.
-	 * @return array{state:string,heading:string,label:string,title:string,url:string}
+	 * @return array{state:string,heading:string,label:string,title:string,line?:string,url:string}
 	 */
 	function goodmeet_pro_cta( $buy_label = '' ) {
 		$state = goodmeet_pro_state();
@@ -958,6 +961,8 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 				'heading' => __( 'Activate your license', 'goodmeet' ),
 				'label'   => __( 'Activate license', 'goodmeet' ),
 				'title'   => __( 'GoodMeet Pro is active but has no license', 'goodmeet' ),
+				/* translators: the Get Pro popup's line under "GoodMeet Pro is active but has no license". */
+				'line'    => __( 'Add your license key to switch on every Pro feature.', 'goodmeet' ),
 				'url'     => goodmeet_pro_license_url(),
 			);
 		}
@@ -968,6 +973,8 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 				'heading' => __( 'Turn Pro on', 'goodmeet' ),
 				'label'   => __( 'Activate Pro', 'goodmeet' ),
 				'title'   => __( 'GoodMeet Pro is installed but not active', 'goodmeet' ),
+				/* translators: the Get Pro popup's line under "GoodMeet Pro is installed but not active". */
+				'line'    => __( 'Switch it on from the Plugins screen to use every Pro feature.', 'goodmeet' ),
 				'url'     => goodmeet_pro_plugins_screen_url(),
 			);
 		}
@@ -978,6 +985,8 @@ if ( ! function_exists( 'goodmeet_pro_cta' ) ) {
 				'heading' => __( 'Install Pro', 'goodmeet' ),
 				'label'   => __( 'Download Pro', 'goodmeet' ),
 				'title'   => __( 'Your license is active, but Pro is not installed', 'goodmeet' ),
+				/* translators: the Get Pro popup's line under "Your license is active, but Pro is not installed". */
+				'line'    => __( 'Download it from your account and install it like any plugin.', 'goodmeet' ),
 				'url'     => goodmeet_fs()->get_account_url(),
 			);
 		}

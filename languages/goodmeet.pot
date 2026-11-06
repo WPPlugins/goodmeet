@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: GoodMeet 2.2.0\n"
+"Project-Id-Version: GoodMeet 2.2.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goodmeet\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T17:38:33+00:00\n"
+"POT-Creation-Date: 2026-11-06T07:10:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goodmeet\n"
@@ -36,10 +36,42 @@ msgstr ""
 msgid "https://sovlix.com/"
 msgstr ""
 
+#: includes/Admin/Goodmeet_Campaign_Bar.php:77
+#: includes/Admin/Goodmeet_Campaign_Bar.php:97
+msgid "Ending soon"
+msgstr ""
+
+#. translators: %s: the campaign's last day, for example "Dec 10".
+#. translators: %s: the sale's last day, for example "Dec 10". Follows "Limited-Time Deal - ".
+#: includes/Admin/Goodmeet_Campaign_Bar.php:99
+#: includes/Goodmeet_Translate.php:283
+#, php-format
+msgid "Ends %s"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Campaign_Bar.php:102
+msgctxt "screen reader name of the discount campaign bar"
+msgid "Sale"
+msgstr ""
+
+#. translators: 1: campaign name, for example "Black Friday". 2: largest discount, a whole number.
+#: includes/Admin/Goodmeet_Campaign_Bar.php:109
+#, php-format
+msgid "%1$s: up to %2$d%% off GoodMeet Pro"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Campaign_Bar.php:123
+msgid "Get the deal"
+msgstr ""
+
+#: includes/Admin/Goodmeet_Campaign_Bar.php:124
+msgid "Dismiss for this sale"
+msgstr ""
+
 #: includes/Admin/Goodmeet_Get_Started.php:151
 #: includes/goodmeet-theme-functions.php:417
-#: includes/Goodmeet_Assets.php:396
-#: includes/Goodmeet_Translate.php:517
+#: includes/Goodmeet_Assets.php:399
+#: includes/Goodmeet_Translate.php:540
 #: includes/Templates/themes/paper.php:72
 #: assets/src/components/settings/GoogleMeetSettings.js:505
 #: assets/src/components/settings/GoogleMeetSettings.js:600
@@ -48,7 +80,7 @@ msgid "Google Meet"
 msgstr ""
 
 #: includes/Admin/Goodmeet_Get_Started.php:153
-#: includes/goodmeet-functions.php:956
+#: includes/goodmeet-functions.php:997
 #: assets/src/components/settings/appearance/AppearanceSection.js:179
 #: assets/src/get-started/content.js:41
 msgid "Upgrade"
@@ -114,8 +146,8 @@ msgstr ""
 
 #: includes/Admin/Goodmeet_Menu.php:80
 #: includes/Admin/Goodmeet_Menu.php:81
-#: includes/Goodmeet_Translate.php:280
-#: includes/Goodmeet_Translate.php:446
+#: includes/Goodmeet_Translate.php:303
+#: includes/Goodmeet_Translate.php:469
 msgid "Frontend Meetings"
 msgstr ""
 
@@ -137,8 +169,8 @@ msgstr ""
 
 #: includes/Admin/Goodmeet_Menu.php:101
 #: includes/Admin/Goodmeet_Menu.php:102
-#: includes/Goodmeet_Translate.php:410
-#: includes/Goodmeet_Translate.php:497
+#: includes/Goodmeet_Translate.php:433
+#: includes/Goodmeet_Translate.php:520
 msgid "Integrations"
 msgstr ""
 
@@ -173,12 +205,12 @@ msgid "Upgrade to Pro"
 msgstr ""
 
 #: includes/Admin/Goodmeet_Upgrade_Card.php:316
-#: includes/Admin/Goodmeet_Upgrade_Notice.php:72
+#: includes/Admin/Goodmeet_Upgrade_Notice.php:77
 msgid "GoodMeet Pro"
 msgstr ""
 
 #. translators: %s: link to the GoodMeet Pro pricing page.
-#: includes/Admin/Goodmeet_Upgrade_Notice.php:71
+#: includes/Admin/Goodmeet_Upgrade_Notice.php:76
 #, php-format
 msgid "Need co-hosts, recurring meetings, or attendee registration? Check out %s."
 msgstr ""
@@ -349,59 +381,74 @@ msgstr ""
 msgid "Sorry, the address could not be updated."
 msgstr ""
 
-#: includes/goodmeet-functions.php:906
+#: includes/goodmeet-functions.php:941
 msgid "Update GoodMeet Pro"
 msgstr ""
 
-#: includes/goodmeet-functions.php:907
+#: includes/goodmeet-functions.php:942
 msgid "Update Pro"
 msgstr ""
 
-#: includes/goodmeet-functions.php:908
+#: includes/goodmeet-functions.php:943
 msgid "This version of GoodMeet needs GoodMeet Pro 2.2.0 or later"
 msgstr ""
 
-#: includes/goodmeet-functions.php:926
+#: includes/goodmeet-functions.php:961
 msgid "Activate your license"
 msgstr ""
 
-#: includes/goodmeet-functions.php:927
+#: includes/goodmeet-functions.php:962
 msgid "Activate license"
 msgstr ""
 
-#: includes/goodmeet-functions.php:928
+#: includes/goodmeet-functions.php:963
 msgid "GoodMeet Pro is active but has no license"
 msgstr ""
 
-#: includes/goodmeet-functions.php:936
+#. translators: the Get Pro popup's line under "GoodMeet Pro is active but has no license".
+#: includes/goodmeet-functions.php:965
+msgid "Add your license key to switch on every Pro feature."
+msgstr ""
+
+#: includes/goodmeet-functions.php:973
 msgid "Turn Pro on"
 msgstr ""
 
-#: includes/goodmeet-functions.php:937
+#: includes/goodmeet-functions.php:974
 msgid "Activate Pro"
 msgstr ""
 
-#: includes/goodmeet-functions.php:938
+#: includes/goodmeet-functions.php:975
 msgid "GoodMeet Pro is installed but not active"
 msgstr ""
 
-#: includes/goodmeet-functions.php:946
+#. translators: the Get Pro popup's line under "GoodMeet Pro is installed but not active".
+#: includes/goodmeet-functions.php:977
+msgid "Switch it on from the Plugins screen to use every Pro feature."
+msgstr ""
+
+#: includes/goodmeet-functions.php:985
 msgid "Install Pro"
 msgstr ""
 
-#: includes/goodmeet-functions.php:947
+#: includes/goodmeet-functions.php:986
 msgid "Download Pro"
 msgstr ""
 
-#: includes/goodmeet-functions.php:948
+#: includes/goodmeet-functions.php:987
 msgid "Your license is active, but Pro is not installed"
 msgstr ""
 
-#: includes/goodmeet-functions.php:955
+#. translators: the Get Pro popup's line under "Your license is active, but Pro is not installed".
+#: includes/goodmeet-functions.php:989
+msgid "Download it from your account and install it like any plugin."
+msgstr ""
+
+#: includes/goodmeet-functions.php:996
 msgid "Unlock all features"
 msgstr ""
 
-#: includes/goodmeet-functions.php:1000
+#: includes/goodmeet-functions.php:1041
 msgid "Update GoodMeet Pro to version 2.2.0 or later to use its features with this version of GoodMeet."
 msgstr ""
 
@@ -436,33 +483,32 @@ msgstr ""
 msgid "Paid meeting"
 msgstr ""
 
-#: includes/Goodmeet_Ajax.php:197
-#: includes/Goodmeet_Ajax.php:234
-#: includes/Goodmeet_Ajax.php:264
-#: includes/Goodmeet_Ajax.php:295
+#: includes/Goodmeet_Ajax.php:201
+#: includes/Goodmeet_Ajax.php:238
+#: includes/Goodmeet_Ajax.php:268
+#: includes/Goodmeet_Ajax.php:299
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/Goodmeet_Ajax.php:203
-#: includes/Goodmeet_Ajax.php:229
-#: includes/Goodmeet_Ajax.php:259
-#: includes/Goodmeet_Ajax.php:290
+#: includes/Goodmeet_Ajax.php:207
+#: includes/Goodmeet_Ajax.php:233
+#: includes/Goodmeet_Ajax.php:263
+#: includes/Goodmeet_Ajax.php:294
 msgid "You are not authorized to perform this operation."
 msgstr ""
 
-#: includes/Goodmeet_Ajax.php:274
+#: includes/Goodmeet_Ajax.php:278
 msgid "Failed to retrieve the consent screen URL."
 msgstr ""
 
 #: includes/Goodmeet_Assets.php:89
-#: includes/Goodmeet_Assets.php:283
-#: includes/Goodmeet_Translate.php:272
+#: includes/Goodmeet_Assets.php:286
 msgctxt "upgrade modal button"
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/Goodmeet_Assets.php:93
-#: includes/Goodmeet_Assets.php:287
+#: includes/Goodmeet_Assets.php:96
+#: includes/Goodmeet_Assets.php:290
 #: includes/Goodmeet_Translate.php:189
 #: includes/Goodmeet_Translate.php:193
 #: assets/src/components/classroom/ReportsPanel.js:474
@@ -609,7 +655,7 @@ msgid "Right"
 msgstr ""
 
 #: includes/Goodmeet_Meeting_Themes.php:165
-#: includes/Goodmeet_Translate.php:334
+#: includes/Goodmeet_Translate.php:357
 msgid "Thumbnail"
 msgstr ""
 
@@ -640,7 +686,7 @@ msgstr ""
 
 #: includes/Goodmeet_Meeting_Themes.php:468
 #: includes/Goodmeet_Translate.php:129
-#: includes/Goodmeet_Translate.php:495
+#: includes/Goodmeet_Translate.php:518
 #: assets/src/components/classroom/ProRoster.js:522
 #: assets/src/components/classroom/RosterDrawer.js:131
 #: assets/src/components/dashboard/LiveNow.js:261
@@ -690,7 +736,7 @@ msgid "Add New"
 msgstr ""
 
 #: includes/Goodmeet_Post_Types.php:48
-#: includes/Goodmeet_Translate.php:292
+#: includes/Goodmeet_Translate.php:315
 msgid "Add New Meeting"
 msgstr ""
 
@@ -699,7 +745,7 @@ msgid "New Meeting"
 msgstr ""
 
 #: includes/Goodmeet_Post_Types.php:50
-#: includes/Goodmeet_Translate.php:316
+#: includes/Goodmeet_Translate.php:339
 msgid "Edit Meeting"
 msgstr ""
 
@@ -836,7 +882,9 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
+#. translators: countdown unit under a 30px box. Keep to roughly five characters; abbreviate if your language needs to.
 #: includes/Goodmeet_Translate.php:36
+#: includes/Goodmeet_Translate.php:292
 #: includes/Templates/parts/countdown.php:40
 msgid "Days"
 msgstr ""
@@ -845,7 +893,9 @@ msgstr ""
 msgid "Hour"
 msgstr ""
 
+#. translators: countdown unit under a 30px box. Keep to roughly five characters.
 #: includes/Goodmeet_Translate.php:38
+#: includes/Goodmeet_Translate.php:294
 #: includes/Templates/parts/countdown.php:41
 msgid "Hours"
 msgstr ""
@@ -862,7 +912,7 @@ msgid "Minutes"
 msgstr ""
 
 #: includes/Goodmeet_Translate.php:41
-#: includes/Goodmeet_Translate.php:349
+#: includes/Goodmeet_Translate.php:372
 msgid "Second"
 msgstr ""
 
@@ -895,12 +945,12 @@ msgid "Discard"
 msgstr ""
 
 #: includes/Goodmeet_Translate.php:59
-#: includes/Goodmeet_Translate.php:293
+#: includes/Goodmeet_Translate.php:316
 msgid "On"
 msgstr ""
 
 #: includes/Goodmeet_Translate.php:60
-#: includes/Goodmeet_Translate.php:485
+#: includes/Goodmeet_Translate.php:508
 #: assets/src/components/settings/google-meet/ConnectTab.js:199
 msgid "Off"
 msgstr ""
@@ -1568,21 +1618,51 @@ msgstr ""
 msgid "Type an email and press Enter"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:270
-#: assets/src/get-started/content.js:40
-msgid "Unlock every feature"
-msgstr ""
-
+#. translators: the Get Pro popup's heading with no sale running. A flame icon sits before it.
 #: includes/Goodmeet_Translate.php:271
-msgid "Recurring meetings, co-hosts, registration, WooCommerce and your course plugin."
+msgid "Unlock All Features!"
 msgstr ""
 
+#. translators: one line under the heading with no sale running: what Pro adds.
 #: includes/Goodmeet_Translate.php:273
-msgid "Compare plans"
+msgid "Recurring meetings, Classroom tools and every meeting theme."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:274
-#: includes/Goodmeet_Translate.php:472
+#. translators: the popup's one button with no sale running. Keep it short, it sits in a button about 200px wide.
+#: includes/Goodmeet_Translate.php:275
+msgctxt "upgrade modal button"
+msgid "Upgrade Now"
+msgstr ""
+
+#. translators: link under the popup's button to the live demo site.
+#: includes/Goodmeet_Translate.php:277
+msgid "Try Free Demo"
+msgstr ""
+
+#. translators: %s: the sovlix.com campaign's name, for example "Black Friday". The popup's heading during the sale.
+#: includes/Goodmeet_Translate.php:279
+#, php-format
+msgid "%s Sale"
+msgstr ""
+
+#. translators: the line under the sale heading.
+#: includes/Goodmeet_Translate.php:281
+msgid "Limited-Time Deal"
+msgstr ""
+
+#. translators: replaces "Ends Dec 10" in the sale's last 72 hours.
+#: includes/Goodmeet_Translate.php:285
+msgid "Ending Soon!"
+msgstr ""
+
+#. translators: %d: the sale's largest discount, a whole number; %% is the percent sign. The popup's button during a sale.
+#: includes/Goodmeet_Translate.php:287
+#, php-format
+msgid "Claim up to %d%% OFF"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:288
+#: includes/Goodmeet_Translate.php:495
 #: assets/src/components/classroom/ClassConfirmDialog.js:70
 #: assets/src/components/classroom/ClassConfirmDialog.js:124
 #: assets/src/components/classroom/CreateClassModal.js:90
@@ -1594,859 +1674,870 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:275
-#: includes/Goodmeet_Translate.php:415
+#. translators: read out after the link text by a screen reader.
+#: includes/Goodmeet_Translate.php:290
+#: includes/Goodmeet_Translate.php:438
 msgid "opens in a new tab"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:278
+#. translators: short for minutes. Countdown unit under a 30px box. Keep to roughly five characters.
+#: includes/Goodmeet_Translate.php:296
+msgid "Mins"
+msgstr ""
+
+#. translators: short for seconds. Countdown unit under a 30px box. Keep to roughly five characters.
+#: includes/Goodmeet_Translate.php:298
+msgid "Secs"
+msgstr ""
+
+#: includes/Goodmeet_Translate.php:301
 msgid "Add-ons"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:279
+#: includes/Goodmeet_Translate.php:302
 msgid "Extra places your members and vendors can run meetings from."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:281
+#: includes/Goodmeet_Translate.php:304
 msgid "Let signed-in members schedule and manage their own meetings from the front of your site."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:282
+#: includes/Goodmeet_Translate.php:305
 msgid "Multivendor"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:283
+#: includes/Goodmeet_Translate.php:306
 msgid "Vendors on Dokan, WCFM and MultiVendorX host and sell Google Meet sessions from their own dashboards."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:286
+#: includes/Goodmeet_Translate.php:309
 msgid "Vendors use their own calendar"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:287
+#: includes/Goodmeet_Translate.php:310
 msgid "When on, vendors get a Configure page under Google Meeting in their dashboard to link their own Google account. When off, every meeting uses the site owner's account."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:294
+#: includes/Goodmeet_Translate.php:317
 msgid "After"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:295
+#: includes/Goodmeet_Translate.php:318
 msgid "Check your Google Meet settings and ensure your credentials are set up properly."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:296
+#: includes/Goodmeet_Translate.php:319
 msgid "Check your Google meet settings and ensure your OAuth credentials are set up properly."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:297
+#: includes/Goodmeet_Translate.php:320
 msgid "1 hour"
 msgstr ""
 
 #. translators: %d: Number of minutes.
-#: includes/Goodmeet_Translate.php:299
+#: includes/Goodmeet_Translate.php:322
 #, php-format
 msgid "%d min"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:300
+#: includes/Goodmeet_Translate.php:323
 msgid "Next week"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:301
+#: includes/Goodmeet_Translate.php:324
 msgid "Who can join?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:302
+#: includes/Goodmeet_Translate.php:325
 msgid "Password, co-hosts and calendar."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:303
+#: includes/Goodmeet_Translate.php:326
 msgid "What are you making?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:304
-#: includes/Goodmeet_Translate.php:305
+#: includes/Goodmeet_Translate.php:327
+#: includes/Goodmeet_Translate.php:328
 msgid "Name and short summary."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:306
+#: includes/Goodmeet_Translate.php:329
 msgid "What do visitors see?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:307
+#: includes/Goodmeet_Translate.php:330
 msgid "Description, image and layout."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:308
+#: includes/Goodmeet_Translate.php:331
 msgid "When is it?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:309
+#: includes/Goodmeet_Translate.php:332
 msgid "Start, length and repeats."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:310
+#: includes/Goodmeet_Translate.php:333
 #: assets/src/components/classroom/ReportsPanel.js:48
 #: assets/src/components/dashboard/meeting-utils.js:337
 #: assets/src/components/dashboard/MeetingList.js:148
 msgid "Today"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:311
+#: includes/Goodmeet_Translate.php:334
 #: assets/src/components/dashboard/meeting-utils.js:341
 msgid "Tomorrow"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:312
-#: includes/Goodmeet_Translate.php:454
+#: includes/Goodmeet_Translate.php:335
+#: includes/Goodmeet_Translate.php:477
 msgid "Creating"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:313
+#: includes/Goodmeet_Translate.php:336
 msgid "Daily"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:314
+#: includes/Goodmeet_Translate.php:337
 msgid "What is this meeting for, and what should people bring?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:315
+#: includes/Goodmeet_Translate.php:338
 msgid "Duration"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:317
+#: includes/Goodmeet_Translate.php:340
 msgid "Ends"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:318
+#: includes/Goodmeet_Translate.php:341
 msgid "Give the meeting a name before creating it."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:319
+#: includes/Goodmeet_Translate.php:342
 msgid "Tentative marks it as not yet certain."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:320
+#: includes/Goodmeet_Translate.php:343
 msgid "Could not create the meeting"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:321
+#: includes/Goodmeet_Translate.php:344
 msgid "Could not update the meeting"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:322
+#: includes/Goodmeet_Translate.php:345
 msgid "First"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:323
+#: includes/Goodmeet_Translate.php:346
 msgid "Fourth"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:324
+#: includes/Goodmeet_Translate.php:347
 msgid "Friday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:325
+#: includes/Goodmeet_Translate.php:348
 msgid "Who can see the event on the calendar."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:326
+#: includes/Goodmeet_Translate.php:349
 msgid "Last"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:327
+#: includes/Goodmeet_Translate.php:350
 msgid "Meeting created"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:328
+#: includes/Goodmeet_Translate.php:351
 #: assets/src/components/classroom/CreateClassModal.js:128
 msgid "Description"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:329
+#: includes/Goodmeet_Translate.php:352
 msgid "Shown above the join button."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:330
+#: includes/Goodmeet_Translate.php:353
 msgid "Meeting name"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:331
+#: includes/Goodmeet_Translate.php:354
 msgid "Weekly standup"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:332
+#: includes/Goodmeet_Translate.php:355
 msgid "Meeting summary"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:333
+#: includes/Goodmeet_Translate.php:356
 msgid "Sent to Google with the calendar invite."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:335
+#: includes/Goodmeet_Translate.php:358
 msgid "Shown on the meeting's page."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:336
+#: includes/Goodmeet_Translate.php:359
 msgid "Meeting updated"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:337
+#: includes/Goodmeet_Translate.php:360
 #: assets/src/components/settings/google-meet/AccessControlTab.js:238
 msgid "Page access"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:338
+#: includes/Goodmeet_Translate.php:361
 msgid "Monday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:339
+#: includes/Goodmeet_Translate.php:362
 msgid "Monthly"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:340
+#: includes/Goodmeet_Translate.php:363
 msgid "Never"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:341
+#: includes/Goodmeet_Translate.php:364
 msgid "Repeat on"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:342
+#: includes/Goodmeet_Translate.php:365
 msgid "The days of the week it runs."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:343
+#: includes/Goodmeet_Translate.php:366
 msgid "Monthly on"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:344
+#: includes/Goodmeet_Translate.php:367
 msgid "Password"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:345
+#: includes/Goodmeet_Translate.php:368
 msgid "Recurrence"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:346
+#: includes/Goodmeet_Translate.php:369
 msgid "Repeat every"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:347
+#: includes/Goodmeet_Translate.php:370
 msgid "How long between one and the next."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:348
+#: includes/Goodmeet_Translate.php:371
 msgid "Saturday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:350
+#: includes/Goodmeet_Translate.php:373
 msgid "Stop on a date, or after a number of times."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:351
+#: includes/Goodmeet_Translate.php:374
 msgid "A date, or a weekday of the month."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:352
+#: includes/Goodmeet_Translate.php:375
 msgid "Select Roles"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:353
+#: includes/Goodmeet_Translate.php:376
 #: assets/src/components/settings/google-meet/AccessControlTab.js:361
 msgid "Select users"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:354
+#: includes/Goodmeet_Translate.php:377
 msgid "Who gets an email when the event changes."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:356
+#: includes/Goodmeet_Translate.php:379
 msgid "All guests"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:357
+#: includes/Goodmeet_Translate.php:380
 msgid "Don't send"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:358
+#: includes/Goodmeet_Translate.php:381
 msgid "Default visibility"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:359
+#: includes/Goodmeet_Translate.php:382
 msgid "End date"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:360
+#: includes/Goodmeet_Translate.php:383
 msgid "The last date it repeats."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:361
+#: includes/Goodmeet_Translate.php:384
 msgid "Occurrences"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:362
+#: includes/Goodmeet_Translate.php:385
 msgid "How many times it repeats, then it stops."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:363
+#: includes/Goodmeet_Translate.php:386
 msgid "Which week"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:364
+#: includes/Goodmeet_Translate.php:387
 msgid "Which week of the month it lands on."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:365
+#: includes/Goodmeet_Translate.php:388
 msgid "Which day"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:366
+#: includes/Goodmeet_Translate.php:389
 msgid "Attendees sign up before they get the link."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:367
+#: includes/Goodmeet_Translate.php:390
 msgid "Show times in the visitor’s timezone"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:368
+#: includes/Goodmeet_Translate.php:391
 msgid "Off, everybody sees the meeting's own timezone."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:369
+#: includes/Goodmeet_Translate.php:392
 #: includes/Templates/parts/details.php:19
 #: assets/src/components/dashboard/MeetingList.js:1064
 msgid "Starts"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:370
+#: includes/Goodmeet_Translate.php:393
 msgid "Sprint review, then open Q&A"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:371
+#: includes/Goodmeet_Translate.php:394
 msgid "Sunday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:372
+#: includes/Goodmeet_Translate.php:395
 msgid "Third"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:373
+#: includes/Goodmeet_Translate.php:396
 msgid "Thursday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:374
+#: includes/Goodmeet_Translate.php:397
 msgid "How your calendar looks to other people."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:375
+#: includes/Goodmeet_Translate.php:398
 msgid "Tuesday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:376
+#: includes/Goodmeet_Translate.php:399
 msgid "Update meeting"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:377
+#: includes/Goodmeet_Translate.php:400
 msgid "Updating"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:378
+#: includes/Goodmeet_Translate.php:401
 msgid "Wednesday"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:379
+#: includes/Goodmeet_Translate.php:402
 msgid "Weekdays"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:380
+#: includes/Goodmeet_Translate.php:403
 msgid "Weekly"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:381
+#: includes/Goodmeet_Translate.php:404
 msgid "Annually"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:386
+#: includes/Goodmeet_Translate.php:409
 #: assets/src/get-started/content.js:87
 msgid "Academy LMS"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:387
+#: includes/Goodmeet_Translate.php:410
 msgid "Enable instructors to schedule and host meetings from the frontend. Effortlessly link live sessions to courses and lessons for interactive online learning."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:388
+#: includes/Goodmeet_Translate.php:411
 msgid "Add to Calendar"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:389
+#: includes/Goodmeet_Translate.php:412
 msgid "Adds a one-click Google Calendar button to every scheduled meeting page."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:390
+#: includes/Goodmeet_Translate.php:413
 msgid "Automatically create meetings when an appointment is booked through WooCommerce Bookings. Simplify scheduling and improve customer experience."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:391
+#: includes/Goodmeet_Translate.php:414
 msgid "Categories"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:392
+#: includes/Goodmeet_Translate.php:415
 msgid "Elementor"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:393
+#: includes/Goodmeet_Translate.php:416
 msgid "Place a meeting anywhere on the canvas with the GoodMeet widgets."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:394
+#: includes/Goodmeet_Translate.php:417
 msgid "An error occurred while fetching data."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:395
+#: includes/Goodmeet_Translate.php:418
 msgid "Calendars"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:396
+#: includes/Goodmeet_Translate.php:419
 msgid "eCommerce"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:397
+#: includes/Goodmeet_Translate.php:420
 msgid "Sell consultations, tickets and paid sessions."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:398
+#: includes/Goodmeet_Translate.php:421
 msgid "Courses & LMS"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:399
+#: includes/Goodmeet_Translate.php:422
 msgid "Attach live classes to your courses."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:400
+#: includes/Goodmeet_Translate.php:423
 msgid "Let people save a meeting to their own calendar."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:401
+#: includes/Goodmeet_Translate.php:424
 msgid "Editors & builders"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:402
+#: includes/Goodmeet_Translate.php:425
 msgid "Insert a meeting anywhere you edit."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:403
+#: includes/Goodmeet_Translate.php:426
 msgid "Block editor"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:404
+#: includes/Goodmeet_Translate.php:427
 msgid "Drop a meeting into any post or page with the GoodMeet block."
 msgstr ""
 
 #. translators: %s: Plugin name, for example WooCommerce.
-#: includes/Goodmeet_Translate.php:406
+#: includes/Goodmeet_Translate.php:429
 #, php-format
 msgid "Install %s"
 msgstr ""
 
 #. translators: %s: Plugin name, for example Dokan.
-#: includes/Goodmeet_Translate.php:408
+#: includes/Goodmeet_Translate.php:431
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:409
+#: includes/Goodmeet_Translate.php:432
 msgid "Connect GoodMeet to the tools you already run."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:411
+#: includes/Goodmeet_Translate.php:434
 #: assets/src/get-started/content.js:86
 msgid "LearnPress"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:412
+#: includes/Goodmeet_Translate.php:435
 msgid "LifterLMS"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:413
+#: includes/Goodmeet_Translate.php:436
 msgid "Let instructors schedule and host meetings from the LifterLMS dashboard, and add live sessions to courses and lessons."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:414
-#: includes/Goodmeet_Translate.php:432
+#: includes/Goodmeet_Translate.php:437
+#: includes/Goodmeet_Translate.php:455
 msgid "Enable instructors to create and manage meetings directly from the frontend. Easily attach meetings to lessons and courses for seamless online learning."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:416
+#: includes/Goodmeet_Translate.php:439
 msgid "Request an integration"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:417
+#: includes/Goodmeet_Translate.php:440
 msgid "Tell us what you use. A real person reads every request, and the tools people ask for most are the ones we build next."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:418
+#: includes/Goodmeet_Translate.php:441
 msgid "Missing an integration?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:419
+#: includes/Goodmeet_Translate.php:442
 msgid "Clear search"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:420
+#: includes/Goodmeet_Translate.php:443
 msgid "Search integrations"
 msgstr ""
 
 #. translators: %s: The search term the user typed.
-#: includes/Goodmeet_Translate.php:422
+#: includes/Goodmeet_Translate.php:445
 #, php-format
 msgid "Nothing matches \"%s\"."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:423
+#: includes/Goodmeet_Translate.php:446
 msgid "Failed to save settings."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:424
+#: includes/Goodmeet_Translate.php:447
 msgid "Could not save the settings"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:425
+#: includes/Goodmeet_Translate.php:448
 msgid "Settings saved"
 msgstr ""
 
 #. translators: %s: Integration category name.
-#: includes/Goodmeet_Translate.php:427
+#: includes/Goodmeet_Translate.php:450
 #, php-format
 msgid "Show %s only"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:428
+#: includes/Goodmeet_Translate.php:451
 msgid "Active"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:429
+#: includes/Goodmeet_Translate.php:452
 msgid "Built in"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:430
+#: includes/Goodmeet_Translate.php:453
 msgid "Inactive"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:431
+#: includes/Goodmeet_Translate.php:454
 #: assets/src/get-started/content.js:85
 msgid "Tutor LMS"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:433
+#: includes/Goodmeet_Translate.php:456
 #: assets/src/components/settings/google-meet/AccessControlTab.js:302
 msgid "Upgrade to unlock"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:434
+#: includes/Goodmeet_Translate.php:457
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:435
+#: includes/Goodmeet_Translate.php:458
 msgid "WooCommerce Bookings"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:436
+#: includes/Goodmeet_Translate.php:459
 msgid "Sell meetings as a product directly through WooCommerce. Customers can purchase and access meetings seamlessly after completing their orders."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:437
+#: includes/Goodmeet_Translate.php:460
 msgid "Installed"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:438
+#: includes/Goodmeet_Translate.php:461
 msgid "Not installed"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:441
+#: includes/Goodmeet_Translate.php:464
 msgid "Credentials uploaded"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:442
+#: includes/Goodmeet_Translate.php:465
 msgid "Your Google Cloud JSON file is saved."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:443
+#: includes/Goodmeet_Translate.php:466
 #: assets/src/components/classroom/SetupCard.js:100
 msgid "(done)"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:447
+#: includes/Goodmeet_Translate.php:470
 msgid "Let members create their own meetings without an admin login."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:448
-#: includes/Goodmeet_Translate.php:451
+#: includes/Goodmeet_Translate.php:471
+#: includes/Goodmeet_Translate.php:474
 msgid "Let members create their own meetings"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:449
+#: includes/Goodmeet_Translate.php:472
 msgid "They pick a time and host it, no wp-admin needed."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:450
+#: includes/Goodmeet_Translate.php:473
 msgid "Set up the page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:452
+#: includes/Goodmeet_Translate.php:475
 msgid "Where do members create meetings?"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:453
+#: includes/Goodmeet_Translate.php:476
 msgid "Create a page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:455
+#: includes/Goodmeet_Translate.php:478
 msgid "Choose an existing page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:456
+#: includes/Goodmeet_Translate.php:479
 msgid "Using the page you already have."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:457
+#: includes/Goodmeet_Translate.php:480
 msgid "Select a page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:458
+#: includes/Goodmeet_Translate.php:481
 msgid "or create a new page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:459
+#: includes/Goodmeet_Translate.php:482
 msgid "Continue"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:460
+#: includes/Goodmeet_Translate.php:483
 msgid "This site has no pages yet, so the setup will make one."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:461
+#: includes/Goodmeet_Translate.php:484
 msgid "The page is gone"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:462
+#: includes/Goodmeet_Translate.php:485
 msgid "It was deleted, so any link to it now leads nowhere."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:463
+#: includes/Goodmeet_Translate.php:486
 msgid "Set up a new page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:464
+#: includes/Goodmeet_Translate.php:487
 msgid "Draft, so members cannot open it yet."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:465
+#: includes/Goodmeet_Translate.php:488
 msgid "Private, so only your team can open it."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:466
+#: includes/Goodmeet_Translate.php:489
 msgid "Add to menu"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:467
+#: includes/Goodmeet_Translate.php:490
 msgid "Adding"
 msgstr ""
 
 #. translators: %s: Navigation menu name.
-#: includes/Goodmeet_Translate.php:469
+#: includes/Goodmeet_Translate.php:492
 #, php-format
 msgid "Also add it to %s"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:470
+#: includes/Goodmeet_Translate.php:493
 msgid "Menu"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:471
+#: includes/Goodmeet_Translate.php:494
 msgid "Members can create meetings now"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:473
+#: includes/Goodmeet_Translate.php:496
 msgid "Open page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:474
+#: includes/Goodmeet_Translate.php:497
 #: assets/src/components/classroom/ProRoster.js:522
 #: assets/src/components/dashboard/LiveNow.js:261
 #: assets/src/components/dashboard/MeetingList.js:215
 msgid "Copy link"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:475
+#: includes/Goodmeet_Translate.php:498
 msgid "Page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:476
+#: includes/Goodmeet_Translate.php:499
 msgid "Not set"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:477
+#: includes/Goodmeet_Translate.php:500
 msgid "In menu"
 msgstr ""
 
 #. translators: %s: menu name.
-#: includes/Goodmeet_Translate.php:479
+#: includes/Goodmeet_Translate.php:502
 #, php-format
 msgid "Already in %s"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:480
+#: includes/Goodmeet_Translate.php:503
 msgid "Member access"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:481
+#: includes/Goodmeet_Translate.php:504
 msgid "Whether logged-in members can create meetings, and on which page."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:482
+#: includes/Goodmeet_Translate.php:505
 msgid "Let members create meetings"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:483
+#: includes/Goodmeet_Translate.php:506
 msgid "Live"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:484
+#: includes/Goodmeet_Translate.php:507
 msgid "Not live"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:486
+#: includes/Goodmeet_Translate.php:509
 msgid "The form is no longer on this page."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:487
+#: includes/Goodmeet_Translate.php:510
 msgid "Put the form back"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:488
+#: includes/Goodmeet_Translate.php:511
 msgid "Members can create meetings now."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:489
+#: includes/Goodmeet_Translate.php:512
 msgid "Members cannot create meetings while this is off."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:490
+#: includes/Goodmeet_Translate.php:513
 #: assets/src/components/settings/frontend/DashboardsSection.js:66
 msgid "Shortcode"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:491
+#: includes/Goodmeet_Translate.php:514
 msgid "Put the same form on another page."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:492
+#: includes/Goodmeet_Translate.php:515
 msgid "Paste it into any post or page and the form appears there too."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:493
+#: includes/Goodmeet_Translate.php:516
 msgid "The page you chose already has it, so this is only for a second place."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:494
+#: includes/Goodmeet_Translate.php:517
 #: assets/src/components/dashboard/MeetingList.js:476
 msgid "Copy shortcode"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:496
+#: includes/Goodmeet_Translate.php:519
 msgid "Vendor meetings are set up in"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:498
+#: includes/Goodmeet_Translate.php:521
 #: assets/src/components/dashboard/MeetingList.js:214
 msgid "Link copied"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:499
+#: includes/Goodmeet_Translate.php:522
 #: assets/src/components/dashboard/MeetingList.js:476
 msgid "Shortcode copied"
 msgstr ""
 
 #. translators: %s: Page title.
-#: includes/Goodmeet_Translate.php:501
+#: includes/Goodmeet_Translate.php:524
 #, php-format
 msgid "%s is ready"
 msgstr ""
 
 #. translators: %s: Navigation menu name.
-#: includes/Goodmeet_Translate.php:503
+#: includes/Goodmeet_Translate.php:526
 #, php-format
 msgid "Added to %s"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:504
+#: includes/Goodmeet_Translate.php:527
 msgid "Could not create the page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:505
+#: includes/Goodmeet_Translate.php:528
 msgid "Could not update the page"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:506
+#: includes/Goodmeet_Translate.php:529
 msgid "Could not update the menu"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:507
+#: includes/Goodmeet_Translate.php:530
 msgid "Marketplaces"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:508
+#: includes/Goodmeet_Translate.php:531
 msgid "Dokan"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:509
+#: includes/Goodmeet_Translate.php:532
 msgid "Vendors get a Meetings tab in their Dokan dashboard and can attach a Google Meet session to any product they sell."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:510
+#: includes/Goodmeet_Translate.php:533
 msgid "WCFM Marketplace"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:511
+#: includes/Goodmeet_Translate.php:534
 msgid "Vendors manage meetings from the WCFM dashboard and attach one to a product while they create it."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:512
+#: includes/Goodmeet_Translate.php:535
 msgid "MultiVendorX"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:513
+#: includes/Goodmeet_Translate.php:536
 msgid "Vendors get a Meetings tab in the MultiVendorX dashboard and can attach a meeting to their products."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:514
+#: includes/Goodmeet_Translate.php:537
 msgid "Vendors create and host their own meetings, from the dashboard they already use."
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:518
+#: includes/Goodmeet_Translate.php:541
 msgid "Configurations"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:519
+#: includes/Goodmeet_Translate.php:542
 #: assets/src/components/settings/GoogleMeetSettings.js:466
 msgid "Shortcodes"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:520
+#: includes/Goodmeet_Translate.php:543
 msgid "Host Settings"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:523
+#: includes/Goodmeet_Translate.php:546
 #: assets/src/components/settings/appearance/AppearanceSection.js:118
 #: assets/src/components/settings/appearance/AppearanceSection.js:151
 #: assets/src/get-started/tabs/PlansTab.js:66
 msgid "Pro"
 msgstr ""
 
-#: includes/Goodmeet_Translate.php:524
+#: includes/Goodmeet_Translate.php:547
 msgid "New"
 msgstr ""
 
@@ -5607,6 +5698,10 @@ msgstr ""
 
 #: assets/src/get-started/BuildRecipes.js:154
 msgid "Four things people run with GoodMeet. Open the one that sounds like you."
+msgstr ""
+
+#: assets/src/get-started/content.js:40
+msgid "Unlock every feature"
 msgstr ""
 
 #: assets/src/get-started/content.js:50

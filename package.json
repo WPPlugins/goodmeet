@@ -1,11 +1,12 @@
 {
   "name": "goodmeet",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "webpack --watch",
     "build": "webpack",
+    "campaigns:check": "node tools/check-campaigns.js",
     "prod": "webpack --mode production --env production --node-env production",
     "build:getstarted": "webpack --config webpack.getstarted.js",
     "dev:getstarted": "webpack --config webpack.getstarted.js --watch"

@@ -1,53 +1,102 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 
 import { useGoodmeetAdmin } from '../../App/GoodmeetAdminContext';
 import { langString, proCta } from '../../Helpers';
 import ProModal from './pro-modal';
 
 /*
- * The upgrade dialog, on MeetingHub's ProModal.
- *
- * Artwork, layout, focus trap, Escape to close, the one brand button and the
- * quieter "explore" link all come from MeetingHub.
+ * GoodMeet's adapter for the portable Get Pro popup (ported from MeetingHub).
  *
  * The button follows goodmeet_pro_cta(). With nothing on the site it sells
- * Pro (Freemius' checkout). With Pro on the site it finishes the job instead:
- * Activate license when Pro runs without one, Activate Pro, Download Pro or
- * Update Pro. Asking somebody to buy what they already have is the one thing
- * this dialog must not do.
+ * Pro. With Pro on the site it finishes the job instead: Activate license,
+ * Activate Pro, Download Pro or Update Pro, with the long heading on two lines
+ * and the next step under it. Asking somebody to buy what they already have is
+ * the one thing this dialog must not do.
  *
- * What is deliberately not ported is MeetingHub's countdown and its "Hurry!
- * Claim before prices rise" line. That clock counts down a five-day cycle that
- * restarts forever from a fixed date; there is no deadline behind it and no
- * price rise at the end of it. Showing it would be a claim this plugin cannot
- * back. ProModal renders no clock when `countdown` is null.
+ * The clock shows only for a real sovlix.com campaign (Goodmeet_Campaigns::
+ * for_js(), from the calendar bundled in assets/campaigns.json), counts to its
+ * real end and is gone when the sale is. The old five-day clock that restarted
+ * forever never shipped here and is gone from the shared folder too. The sale
+ * button goes straight to the pricing page; nothing is counted.
  */
+
+// Accepts %s, %d and the numbered %1$s a translator may use. The function
+// replacement keeps a "$" in the value literal.
+const fill = ( text, value ) => String( text || '' ).replace( /%(?:1\$)?[sd]/, () => String( value ) ).replace( '%%', '%' );
+
 const GetProModal = () => {
 	const { isModalOpen, closeProModal } = useGoodmeetAdmin();
+	const [ expired, setExpired ] = useState( false );
+	const onExpire = useCallback( () => setExpired( true ), [] );
 
 	const config = ( 'undefined' !== typeof goodmeetMeetingsData && goodmeetMeetingsData ) || {};
-	const assetsPath = config.assets_path || '';
+	const assets = config.assets_path || '';
 	const cta = proCta();
-	const selling = 'buy' === cta.state;
+	const isBuy = 'buy' === cta.state;
+	// Pro older than this GoodMeet needs: a short heading, the reason as the line (G5).
+	const isUpdate = 'update' === cta.state;
+	const live = config.campaign && config.campaign.endsAt && Date.parse( config.campaign.endsAt ) > Date.now();
+	const campaign = isBuy && ! expired && live ? config.campaign : null;
+
+	let heading = isBuy ? langString( 'pro_modal_heading' ) : ( isUpdate ? cta.heading : cta.title );
+	// Owners (activate, license, install) get their next step instead of a pitch.
+	let line = isBuy ? { lead: langString( 'pro_modal_value' ) } : null;
+	if ( isUpdate ) {
+		line = { lead: cta.title };
+	} else if ( ! isBuy && cta.line ) {
+		line = { lead: cta.line };
+	}
+	let action = { label: isBuy ? langString( 'pro_modal_cta' ) : cta.label, url: cta.url, title: isBuy ? '' : cta.title };
+
+	if ( campaign ) {
+		heading = fill( langString( 'campaign_heading' ), campaign.name );
+		line = {
+			icon: campaign.showTimer ? `${ assets }/img/campaign-hourglass.png` : '',
+			lead: langString( 'campaign_line' ),
+			ends: campaign.showTimer ? fill( langString( 'campaign_ends' ), campaign.endDate ) : '',
+			endingSoon: langString( 'campaign_ending_soon' ),
+		};
+		action = {
+			label: fill( langString( 'campaign_cta' ), campaign.maxPercent ),
+			url: campaign.url,
+			title: '',
+		};
+	}
 
 	return (
 		<ProModal
 			isOpen={ isModalOpen }
 			onClose={ closeProModal }
-			artUrl={ assetsPath ? `${ assetsPath }/img/pro-modal-art.png` : '' }
-			heading={ selling ? langString( 'pro_modal_heading' ) : cta.heading }
-			urgency={ selling ? langString( 'pro_modal_sub' ) : cta.title }
-			countdown={ null }
-			action={ {
-				label: selling ? langString( 'pro_modal_cta' ) : cta.label,
-				url: cta.url,
-				title: selling ? '' : cta.title,
+			artUrl={ assets ? `${ assets }/img/pro-modal-art.png` : '' }
+			headingIcon={ isBuy && assets ? `${ assets }/img/campaign-fire.png` : '' }
+			heading={ heading }
+			twoLineHeading={ ! isBuy && ! isUpdate }
+			line={ line }
+			endsAt={ campaign ? campaign.endsAt : '' }
+			showClock={ Boolean( campaign && campaign.showTimer ) }
+			finalHours={ campaign ? campaign.finalHours : 72 }
+			tone={ campaign ? campaign.tone : 'ember' }
+			onExpire={ onExpire }
+			countdownLabels={ {
+				days: langString( 'pro_modal_unit_days' ),
+				hours: langString( 'pro_modal_unit_hours' ),
+				minutes: langString( 'pro_modal_unit_minutes' ),
+				seconds: langString( 'pro_modal_unit_seconds' ),
 			} }
-			secondary={ selling ? {
-				label: langString( 'pro_modal_secondary' ),
-				url: config.pricing_url || 'https://sovlix.com/goodmeet-pricing/',
-				newTabHint: langString( 'pro_modal_new_tab' ),
-			} : null }
+			action={ action }
+			/*
+			 * The live demo site: the one link on the card that opens a tab. Only
+			 * for people still deciding; an owner has Pro on disk already.
+			 */
+			secondary={
+				isBuy
+					? {
+							label: langString( 'pro_modal_secondary' ),
+							url: config.demo_url || 'https://demo.sovlix.com/',
+							newTabHint: langString( 'pro_modal_new_tab' ),
+					  }
+					: null
+			}
 			closeLabel={ langString( 'pro_modal_close' ) }
 		/>
 	);

@@ -87,6 +87,9 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'checkout_url'                  => goodmeet_upgrade_url(),
 						// What the Pro dialog's button says and where it goes, for this site's Pro state.
 						'pro_cta'                       => goodmeet_pro_cta( _x( 'Upgrade to Pro', 'upgrade modal button', 'goodmeet' ) ),
+						// The live sovlix.com sale for this admin, or null (Campaigns\Goodmeet_Campaigns).
+						'campaign'                      => \SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns::for_js(),
+						'demo_url'                      => 'https://demo.sovlix.com/',
 						'ajax_url'                      => admin_url( 'admin-ajax.php' ),
 						'nonce'                         => wp_create_nonce( 'goodmeet_admin_nonce' ),
 						'siteurl'                       => get_site_url(),
@@ -281,6 +284,8 @@ if ( ! class_exists( 'Goodmeet_Assets' ) ) {
 						'checkout_url'                  => '',
 						/** The Pro dialog's button, as in the admin. */
 						'pro_cta'                       => goodmeet_pro_cta( _x( 'Upgrade to Pro', 'upgrade modal button', 'goodmeet' ) ),
+						// The Pro dialog's artwork; without it the card opens on an empty band.
+						'assets_path'                   => GOODMEET_ASSETS,
 						'siteurl'                       => get_site_url(),
 						'hide_floating_create_btn'      => true,
 						'hide_floating_update_btn'      => true,

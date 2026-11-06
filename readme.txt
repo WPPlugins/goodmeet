@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.3
+Stable tag: 2.2.4
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -224,6 +224,12 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.4 - 6 Nov, 2026 =
+* **New:** While a Sovlix sale runs, GoodMeet screens show a slim bar with the deal and a countdown. Close it once and it stays closed for that sale. Only administrators see it, only on GoodMeet's own screens, and no data is sent anywhere: the sale dates ship inside the plugin.
+* **New:** The Get Pro window names the running sale, its end date and its discount, with a live countdown when the sale has one. Without a sale it says what Pro adds.
+* **Enhancement:** A redesigned Get Pro window with a Try Free Demo link, laid out for phones and short screens too. With Pro already on your site, it shows the next step instead of a sale.
+* **Enhancement:** Sale notices can be switched off with `define( 'SOVLIX_DISABLE_CAMPAIGNS', true );` in wp-config.php.
 
 = 2.2.3 - 1 Nov, 2026 =
 * **Fix:** With GoodMeet Pro installed, a Pro update could replace the free GoodMeet plugin with a second copy of Pro, leaving neither able to activate. Updates now go to the right plugin.

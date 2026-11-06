@@ -31,7 +31,7 @@ export function isProActive() {
  * license, update or pro. Only buy sells anything; the others finish a job
  * already started (download, switch on, activate the license, update).
  *
- * @return {{state: string, heading: string, label: string, title: string, url: string}} The CTA.
+ * @return {{state: string, heading: string, label: string, title: string, line: string, url: string}} The CTA.
  */
 export function proCta() {
 	const cta = config.pro_cta || {};
@@ -41,6 +41,7 @@ export function proCta() {
 		heading: cta.heading || '',
 		label: cta.label || '',
 		title: cta.title || '',
+		line: cta.line || '',
 		url: cta.url || config.checkout_url || 'https://sovlix.com/goodmeet-pricing/',
 	};
 }
