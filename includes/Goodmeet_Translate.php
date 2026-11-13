@@ -279,10 +279,8 @@ if ( ! class_exists( 'Goodmeet_Translate' ) ) {
 				'campaign_heading'               => __( '%s Sale', 'goodmeet' ),
 				/* translators: the line under the sale heading. */
 				'campaign_line'                  => __( 'Limited-Time Deal', 'goodmeet' ),
-				/* translators: %s: the sale's last day, for example "Dec 10". Follows "Limited-Time Deal - ". */
-				'campaign_ends'                  => __( 'Ends %s', 'goodmeet' ),
-				/* translators: replaces "Ends Dec 10" in the sale's last 72 hours. */
-				'campaign_ending_soon'           => __( 'Ending Soon!', 'goodmeet' ),
+				/* translators: beside the sale popup's clock, which restarts and names no end. Follows "Limited-Time Deal - ". */
+				'campaign_countdown'             => __( 'The Countdown Is On', 'goodmeet' ),
 				/* translators: %d: the sale's largest discount, a whole number; %% is the percent sign. The popup's button during a sale. */
 				'campaign_cta'                   => __( 'Claim up to %d%% OFF', 'goodmeet' ),
 				'pro_modal_close'                => __( 'Close', 'goodmeet' ),

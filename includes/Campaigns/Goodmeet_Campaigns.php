@@ -54,11 +54,21 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 		const DISMISS_META = 'sovlix_campaign_dismissed';
 
 		/**
-		 * The final stretch, as on sovlix.com: "Ending Soon!" and an orange clock.
+		 * The sovlix.com campaign clock when the calendar names none: one shared
+		 * cycle of this many hours, counted from CLOCK_ANCHOR, the same digits on
+		 * sovlix.com and in every Sovlix plugin. It names no end; the real end only
+		 * takes the sale away.
 		 *
 		 * @var int
 		 */
-		const FINAL_HOURS = 72;
+		const CLOCK_HOURS = 72;
+
+		/**
+		 * The instant the campaign clock's cycles are counted from.
+		 *
+		 * @var string
+		 */
+		const CLOCK_ANCHOR = '2026-01-01T00:00:00Z';
 
 		/**
 		 * Where a campaign may send people: the product's pricing page, where the
@@ -146,7 +156,12 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 			$ends    = isset( $raw['endsAt'] ) ? self::utc( $raw['endsAt'] ) : 0;
 			$percent = isset( $raw['maxPercent'] ) && is_numeric( $raw['maxPercent'] ) ? (int) $raw['maxPercent'] : 0;
 			$url     = isset( $raw['url'] ) ? esc_url_raw( (string) $raw['url'], array( 'https' ) ) : '';
-			$tone    = isset( $raw['tone'] ) && in_array( $raw['tone'], array( 'ember', 'sky' ), true ) ? $raw['tone'] : 'ember';
+			// Any tone the website names: the bar stylesheet, written by the same export, has its colours.
+			$tone   = isset( $raw['tone'] ) && is_string( $raw['tone'] ) && '' !== sanitize_key( $raw['tone'] ) ? sanitize_key( $raw['tone'] ) : 'ember';
+			$clock  = isset( $raw['clock'] ) && is_array( $raw['clock'] ) ? $raw['clock'] : array();
+			$hours  = isset( $clock['cycleHours'] ) && is_numeric( $clock['cycleHours'] ) ? (int) $clock['cycleHours'] : self::CLOCK_HOURS;
+			$anchor = isset( $clock['anchor'] ) ? self::utc( $clock['anchor'] ) : 0;
+			$words  = isset( $raw['words'] ) && is_array( $raw['words'] ) ? $raw['words'] : array();
 
 			if ( '' === $id || '' === $name || '' === $product || ! $starts || ! $ends || $starts >= $ends ) {
 				return null;
@@ -166,7 +181,25 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 				'showTimer'  => ! isset( $raw['showTimer'] ) || false !== $raw['showTimer'],
 				'tone'       => $tone,
 				'url'        => $url,
+				'cycleHours' => $hours >= 1 && $hours <= 240 ? $hours : self::CLOCK_HOURS,
+				'anchor'     => $anchor ? $anchor : self::utc( self::CLOCK_ANCHOR ),
+				'countdown'  => self::word( $words, 'countdown' ),
+				'cta'        => self::word( $words, 'cta' ),
 			);
+		}
+
+		/**
+		 * One of the sale bar's words from the calendar (the website's own), as plain
+		 * text, or '' when the file carries none and this plugin's wording applies.
+		 *
+		 * @param array  $words The entry's `words`.
+		 * @param string $key   `countdown` or `cta`.
+		 * @return string
+		 */
+		private static function word( $words, $key ) {
+			$value = isset( $words[ $key ] ) && is_string( $words[ $key ] ) ? sanitize_text_field( $words[ $key ] ) : '';
+
+			return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 40 ) : substr( $value, 0, 40 );
 		}
 
 		/**
@@ -275,6 +308,14 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 					'showTimer'  => (bool) $campaign['showTimer'],
 					'tone'       => $campaign['tone'],
 					'url'        => $campaign['url'],
+					'clock'      => array(
+						'cycleHours' => isset( $campaign['cycleHours'] ) ? $campaign['cycleHours'] : self::CLOCK_HOURS,
+						'anchor'     => isset( $campaign['anchor'] ) && is_numeric( $campaign['anchor'] ) ? gmdate( 'Y-m-d\TH:i:s\Z', (int) $campaign['anchor'] ) : self::CLOCK_ANCHOR,
+					),
+					'words'      => array(
+						'countdown' => isset( $campaign['countdown'] ) ? $campaign['countdown'] : '',
+						'cta'       => isset( $campaign['cta'] ) ? $campaign['cta'] : '',
+					),
 				)
 			);
 		}
@@ -389,13 +430,38 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 				'id'         => $campaign['id'],
 				'name'       => $campaign['name'],
 				'endsAt'     => gmdate( 'Y-m-d\TH:i:s\Z', $campaign['ends'] ),
-				'endDate'    => wp_date( 'M j', $campaign['ends'], new \DateTimeZone( 'UTC' ) ),
 				'maxPercent' => $campaign['maxPercent'],
 				'showTimer'  => $campaign['showTimer'],
 				'tone'       => $campaign['tone'],
-				'finalHours' => self::FINAL_HOURS,
+				'cycleHours' => $campaign['cycleHours'],
+				'anchor'     => gmdate( 'Y-m-d\TH:i:s\Z', $campaign['anchor'] ),
+				'countdown'  => self::countdown_words( $campaign ),
+				'cta'        => self::cta_words( $campaign ),
 				'url'        => $campaign['url'],
 			);
+		}
+
+		/**
+		 * "The Countdown Is On": words the website chose beside the clock, or this
+		 * plugin's translation when they are the default (or missing), so a site in
+		 * another language reads them in its own.
+		 *
+		 * @param array $campaign A cleaned entry.
+		 * @return string
+		 */
+		public static function countdown_words( $campaign ) {
+			return ! empty( $campaign['countdown'] ) && 'The Countdown Is On' !== $campaign['countdown'] ? $campaign['countdown'] : __( 'The Countdown Is On', 'goodmeet' );
+		}
+
+		/**
+		 * "Get the deal": the sale bar's button, in the website's words when it chose
+		 * others, else this plugin's translation.
+		 *
+		 * @param array $campaign A cleaned entry.
+		 * @return string
+		 */
+		public static function cta_words( $campaign ) {
+			return ! empty( $campaign['cta'] ) && 'Get the deal' !== $campaign['cta'] ? $campaign['cta'] : __( 'Get the deal', 'goodmeet' );
 		}
 	}
 }

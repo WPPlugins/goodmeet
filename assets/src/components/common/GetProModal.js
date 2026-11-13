@@ -53,8 +53,8 @@ const GetProModal = () => {
 		line = {
 			icon: campaign.showTimer ? `${ assets }/img/campaign-hourglass.png` : '',
 			lead: langString( 'campaign_line' ),
-			ends: campaign.showTimer ? fill( langString( 'campaign_ends' ), campaign.endDate ) : '',
-			endingSoon: langString( 'campaign_ending_soon' ),
+			// The website's words beside its clock; never an end date (owner, 2026-11-10).
+			ends: campaign.showTimer ? campaign.countdown || langString( 'campaign_countdown' ) : '',
 		};
 		action = {
 			label: fill( langString( 'campaign_cta' ), campaign.maxPercent ),
@@ -74,7 +74,8 @@ const GetProModal = () => {
 			line={ line }
 			endsAt={ campaign ? campaign.endsAt : '' }
 			showClock={ Boolean( campaign && campaign.showTimer ) }
-			finalHours={ campaign ? campaign.finalHours : 72 }
+			cycleHours={ campaign ? campaign.cycleHours : 72 }
+			anchor={ campaign ? campaign.anchor : '' }
 			tone={ campaign ? campaign.tone : 'ember' }
 			onExpire={ onExpire }
 			countdownLabels={ {

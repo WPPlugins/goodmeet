@@ -70,11 +70,9 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Admin\Goodmeet_Campaign_Bar' ) ) {
 				'goodmeet-campaign-bar',
 				'goodmeetCampaignBar',
 				array(
-					'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
-					'action'     => self::DISMISS_ACTION,
-					'nonce'      => wp_create_nonce( self::DISMISS_ACTION ),
-					'finalHours' => Goodmeet_Campaigns::FINAL_HOURS,
-					'endingSoon' => __( 'Ending soon', 'goodmeet' ),
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'action'  => self::DISMISS_ACTION,
+					'nonce'   => wp_create_nonce( self::DISMISS_ACTION ),
 				)
 			);
 		}
@@ -90,40 +88,41 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Admin\Goodmeet_Campaign_Bar' ) ) {
 			}
 
 			$campaign = Goodmeet_Campaigns::for_current_user();
-			$ends_iso = gmdate( 'Y-m-d\TH:i:s\Z', $campaign['ends'] );
-			// The final stretch is a timer state, as on sovlix.com: with the timer off the bar keeps its date.
-			$is_final = $campaign['showTimer'] && $campaign['ends'] - time() <= Goodmeet_Campaigns::FINAL_HOURS * HOUR_IN_SECONDS;
-			$end_text = $is_final
-				? __( 'Ending soon', 'goodmeet' )
-				/* translators: %s: the campaign's last day, for example "Dec 10". */
-				: sprintf( __( 'Ends %s', 'goodmeet' ), wp_date( 'M j', $campaign['ends'], new \DateTimeZone( 'UTC' ) ) );
-			$classes = 'goodmeet-cbar goodmeet-cbar--' . $campaign['tone'] . ( $is_final ? ' is-final' : '' );
+			$classes  = 'goodmeet-cbar goodmeet-cbar--' . sanitize_html_class( $campaign['tone'] );
 			?>
-			<div class="<?php echo esc_attr( $classes ); ?>" role="region" aria-label="<?php echo esc_attr_x( 'Sale', 'screen reader name of the discount campaign bar', 'goodmeet' ); ?>" data-campaign="<?php echo esc_attr( $campaign['id'] ); ?>" data-ends="<?php echo esc_attr( $ends_iso ); ?>">
-				<p class="goodmeet-cbar__msg">
-					<img class="goodmeet-cbar__icon" src="<?php echo esc_url( GOODMEET_ASSETS . '/img/campaign-fire.png' ); ?>" width="18" height="18" alt="" />
-					<span>
+			<div class="<?php echo esc_attr( $classes ); ?>" role="region" aria-label="<?php echo esc_attr_x( 'Sale', 'screen reader name of the discount campaign bar', 'goodmeet' ); ?>" data-campaign="<?php echo esc_attr( $campaign['id'] ); ?>" data-ends="<?php echo esc_attr( gmdate( 'Y-m-d\TH:i:s\Z', $campaign['ends'] ) ); ?>" data-cycle="<?php echo esc_attr( (string) $campaign['cycleHours'] ); ?>" data-anchor="<?php echo esc_attr( gmdate( 'Y-m-d\TH:i:s\Z', $campaign['anchor'] ) ); ?>">
+				<p class="goodmeet-cbar__offer">
+					<svg class="goodmeet-cbar__flame" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+					<span class="goodmeet-cbar__name"><?php echo esc_html( $campaign['name'] ); ?></span>
+					<span class="goodmeet-cbar__dot" aria-hidden="true"></span>
+					<span class="goodmeet-cbar__deal">
 						<?php
 						printf(
-							/* translators: 1: campaign name, for example "Black Friday". 2: largest discount, a whole number. */
-							esc_html__( '%1$s: up to %2$d%% off GoodMeet Pro', 'goodmeet' ),
-							'<b>' . esc_html( $campaign['name'] ) . '</b>', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped on this line.
-							(int) $campaign['maxPercent']
+							/* translators: %s: the sale's largest discount with its percent sign, for example "42%". */
+							esc_html__( 'Save up to %s', 'goodmeet' ),
+							'<b>' . esc_html( (int) $campaign['maxPercent'] . '%' ) . '</b>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped on this line.
 						);
 						?>
-					</span>
-					<span class="goodmeet-cbar__when">
-						<span class="goodmeet-cbar__end"><?php echo esc_html( $end_text ); ?></span>
-						<?php if ( $campaign['showTimer'] ) : ?>
-							<span class="goodmeet-cbar__sep" aria-hidden="true">&middot;</span>
-							<span class="goodmeet-cbar__clock" aria-hidden="true"></span>
-						<?php endif; ?>
+						<span class="goodmeet-cbar__long">
+							<?php
+							/* translators: %s: the add-on's name. Follows "Save up to 42%"; hidden on phones. */
+							echo esc_html( sprintf( __( 'on %s', 'goodmeet' ), 'GoodMeet Pro' ) );
+							?>
+						</span>
 					</span>
 				</p>
-				<a class="goodmeet-cbar__cta" href="<?php echo esc_url( $campaign['url'] ); ?>"><?php esc_html_e( 'Get the deal', 'goodmeet' ); ?></a>
-				<button type="button" class="goodmeet-cbar__close" aria-label="<?php esc_attr_e( 'Dismiss for this sale', 'goodmeet' ); ?>">
-					<svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-				</button>
+				<?php if ( $campaign['showTimer'] ) : ?>
+					<div class="goodmeet-cbar__when">
+						<span class="goodmeet-cbar__on"><?php echo esc_html( Goodmeet_Campaigns::countdown_words( $campaign ) ); ?></span>
+						<span class="goodmeet-cbar__clock" aria-hidden="true"></span>
+					</div>
+				<?php endif; ?>
+				<div class="goodmeet-cbar__end">
+					<a class="goodmeet-cbar__cta" href="<?php echo esc_url( $campaign['url'] ); ?>"><?php echo esc_html( Goodmeet_Campaigns::cta_words( $campaign ) ); ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+					<button type="button" class="goodmeet-cbar__close" aria-label="<?php esc_attr_e( 'Dismiss for this sale', 'goodmeet' ); ?>">
+						<svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+					</button>
+				</div>
 			</div>
 			<?php
 		}

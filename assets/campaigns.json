@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-06T06:48:12Z",
+  "generatedAt": "2026-11-10T15:51:47Z",
   "campaigns": [
     {
       "id": "bfcm26",
@@ -11,7 +11,15 @@
       "maxPercent": 35,
       "showTimer": true,
       "tone": "ember",
-      "url": "https://sovlix.com/goodmeet-pricing/"
+      "url": "https://sovlix.com/goodmeet-pricing/",
+      "clock": {
+        "cycleHours": 72,
+        "anchor": "2026-01-01T00:00:00Z"
+      },
+      "words": {
+        "countdown": "The Countdown Is On",
+        "cta": "Get the deal"
+      }
     }
   ]
 }

@@ -36,13 +36,14 @@ const CloseIcon = () => (
  * @param {Object}   props.action            The one button: `{ label, url, title }`.
  * @param {string}   [props.headingIcon]     Image before the title (the flame).
  * @param {string}   [props.artUrl]          Decorative illustration.
- * @param {Object}   [props.line]            Line under the title: `{ lead, ends, endingSoon, icon }`.
- *                                           `ends` and `endingSoon` only for a timed campaign;
+ * @param {Object}   [props.line]            Line under the title: `{ lead, ends, icon }`.
+ *                                           `ends` ("The Countdown Is On") only for a timed campaign;
  *                                           a line with only `lead` is plain text.
- * @param {string}   [props.endsAt]          A campaign's real end (ISO 8601). Drives the clock,
- *                                           the final stretch and onExpire.
+ * @param {string}   [props.endsAt]          A campaign's real end (ISO 8601): the clock runs
+ *                                           until then, and onExpire fires at it.
  * @param {boolean}  [props.showClock]       Show the four-box clock (needs endsAt).
- * @param {number}   [props.finalHours]      Length of the final stretch. Default 72.
+ * @param {number}   [props.cycleHours]      Length of one clock cycle, as on sovlix.com. Default 72.
+ * @param {string}   [props.anchor]          ISO 8601 instant the clock's cycles are counted from.
  * @param {Object}   [props.countdownLabels] `{ days, hours, minutes, seconds }`, translated.
  * @param {string}   [props.tone]            `ember` or `sky`: the seconds colour.
  * @param {Function} [props.onExpire]        Called once the end passes while open.
@@ -61,7 +62,8 @@ export default function ProModal( {
 	line = null,
 	endsAt = '',
 	showClock = false,
-	finalHours = 72,
+	cycleHours = 72,
+	anchor = '',
 	countdownLabels = null,
 	tone = 'ember',
 	onExpire = null,
@@ -77,8 +79,7 @@ export default function ProModal( {
 	// Runs for any campaign while open, clock or not, so an end that passes with
 	// the dialog up is noticed either way.
 	// Once a minute is enough to notice the end when no clock is on screen.
-	const left = useCountdown( { endsAt, active: isOpen && Boolean( endsAt ), every: showClock ? 1000 : 60000 } );
-	const isFinal = Boolean( left ) && left.ms <= finalHours * 3600000;
+	const left = useCountdown( { endsAt, cycleHours, anchor: anchor || undefined, active: isOpen && Boolean( endsAt ), every: showClock ? 1000 : 60000 } );
 	const hasClock = showClock && Boolean( left ) && Boolean( countdownLabels );
 
 	useEffect( () => {
@@ -123,7 +124,7 @@ export default function ProModal( {
 	let lineEnd = null;
 
 	if ( line && line.ends ) {
-		lineEnd = isFinal ? <span className="pro-modal__soon">{ line.endingSoon }</span> : <span>{ line.ends }</span>;
+		lineEnd = <span>{ line.ends }</span>;
 	}
 
 	const cardClass = [
@@ -131,7 +132,6 @@ export default function ProModal( {
 		hasClock ? '' : 'pro-modal__card--compact',
 		twoLineHeading && ! hasClock ? 'pro-modal__card--two-line' : '',
 		secondary ? '' : 'pro-modal__card--no-link',
-		isFinal ? 'is-final' : '',
 	]
 		.filter( Boolean )
 		.join( ' ' );
