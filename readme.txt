@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.5
+Stable tag: 2.2.6
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -96,11 +96,12 @@ Every meeting gets its own page on your site, with a countdown before the start,
 - by @countingstar*
 
 == 😍 Other Plugins from Our Team ==
-- **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Appointment booking and meeting scheduling for Zoom, Google Meet, Microsoft Teams, Webex and Jitsi
-- **[ZooMeet](https://wordpress.org/plugins/zoomeet/) -** Meeting and webinar integration for Zoom
-- **[DriveHub](https://wordpress.org/plugins/drivehub/) -** Google Drive integration for WordPress
-- **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Webex integration for webinars, meetings and video conferences
-- **[TogMeet](https://wordpress.org/plugins/togmeet/) -** Microsoft Teams integration for webinars, meetings and video conferences
+
+* **[MeetingHub](https://wordpress.org/plugins/meetinghub/) -** Appointment booking and event scheduling with Zoom, Google Meet, Microsoft Teams, Webex and Jitsi
+* **[DriveHub](https://wordpress.org/plugins/drivehub/) -** Google Drive integration: embed files, photo galleries, file lists, uploads and downloads
+* **[ZooMeet](https://wordpress.org/plugins/zoomeet/) -** Zoom meetings and webinars, with a join page for each
+* **[TogMeet](https://wordpress.org/plugins/togmeet/) -** Schedule Microsoft Teams meetings from WordPress
+* **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Schedule Webex meetings from WordPress
 
 == Installation ==
 
@@ -181,6 +182,9 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.6 - 13 Nov, 2026 =
+* **Enhancement:** The plugin page lists our other plugins.
 
 = 2.2.5 - 13 Nov, 2026 =
 * **Enhancement:** A shorter, clearer plugin description and FAQ.
