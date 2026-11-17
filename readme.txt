@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.7
+Stable tag: 2.2.8
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -182,6 +182,9 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.8 - 17 Nov, 2026 =
+* **Fix:** The plugin's own screens show the current logo.
 
 = 2.2.7 - 17 Nov, 2026 =
 * **Enhancement:** Setup guides stay closed until you open them.

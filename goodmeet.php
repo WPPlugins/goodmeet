@@ -2,7 +2,7 @@
 /**
  * Plugin Name:      GoodMeet
  * Description:      Google Meet Integration for WordPress.
- * Version:          2.2.7
+ * Version:          2.2.8
  * Author:           Sovlix
  * Author URI:       https://sovlix.com/
  * License:          GPL-2.0+
@@ -130,6 +130,18 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 			if ( $goodmeet_fs->is_premium() ) {
 				$goodmeet_fs->set_basename( true, WP_PLUGIN_DIR . '/goodmeet-pro/goodmeet-pro.php' );
 			}
+
+			/*
+			 * The Upgrade page, the opt-in and the licence screens show the
+			 * current logo. Left alone, Freemius shows {slug}.png from its own
+			 * vendor folder, which carried the logo from before the rebrand.
+			 */
+			$goodmeet_fs->add_filter(
+				'plugin_icon',
+				static function () {
+					return __DIR__ . '/assets/img/icon-256.png';
+				}
+			);
 		}
 
 		return $goodmeet_fs;
@@ -148,7 +160,7 @@ if ( ! function_exists( 'goodmeet_fs' ) ) {
 }
 
 if ( ! defined( 'GOODMEET_VERSION' ) ) {
-	define( 'GOODMEET_VERSION', '2.2.7' );
+	define( 'GOODMEET_VERSION', '2.2.8' );
 	define( 'GOODMEET_FILE', __FILE__ );
 	define( 'GOODMEET_PATH', dirname( GOODMEET_FILE ) );
 	define( 'GOODMEET_INCLUDES', GOODMEET_PATH . '/includes' );
