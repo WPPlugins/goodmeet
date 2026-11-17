@@ -34,11 +34,6 @@ const CLOSE = ']' + ']';
  *                    happen. Text in detail wrapped as [[like this]] is a label
  *                    on the other site rather than a word of ours.
  * @param {Array}  [props.links] [{ label, href }] the same guidance with pictures.
- * @param {boolean} [props.defaultOpen] Open on a first visit, when the caller
- *                    knows the reader has never filled this set in.
- * @param {string} [props.storageKey] Where to remember the reader own choice for
- *                    the length of the session, so an errand to the other site
- *                    does not reset it.
  * @param {Node}   [props.trailing] The strip's right end - the one control that
  *                    leaves for the site these steps describe.
  */
@@ -102,63 +97,18 @@ function ArrowGlyph() {
 	);
 }
 
-/*
- * Whether the steps were left open, across a trip to the other site.
- *
- * Setting these keys means leaving for ten minutes and coming back, and a
- * reader who had the steps open when they left was starting again from a shut
- * strip on their return. Session storage rather than local: it should survive
- * the errand, not last forever.
- *
- * Every access is guarded. Private windows, cleared site data and browsers set
- * to block storage all throw here rather than returning null.
- */
-function readOpen( key ) {
-	if ( ! key ) {
-		return null;
-	}
-
-	try {
-		const v = window.sessionStorage.getItem( key );
-		return null === v ? null : '1' === v;
-	} catch ( e ) {
-		return null;
-	}
-}
-
-function writeOpen( key, value ) {
-	if ( ! key ) {
-		return;
-	}
-
-	try {
-		window.sessionStorage.setItem( key, value ? '1' : '0' );
-	} catch ( e ) {
-		/* Not worth telling anybody about: the strip still opens and shuts. */
-	}
-}
-
-const MhSetupGuide = ( { label, steps, links, trailing, defaultOpen = false, storageKey } ) => {
+const MhSetupGuide = ( { label, steps, links, trailing } ) => {
 	/*
-	 * Shut until asked for.
+	 * Shut on every load, on every screen. One click opens it, one shuts it.
 	 *
 	 * Four steps unfolded in front of somebody who did not ask for them is four
 	 * steps standing between the reader and the form. The strip says what is
-	 * behind it and how long it is, which is enough to decide on.
-	 *
-	 * `defaultOpen` stays available for a caller that knows better, but nothing
-	 * passes it today. A remembered choice beats both.
+	 * behind it and how long it is, which is enough to decide on. Nothing
+	 * remembers an earlier open state, so a page never arrives with it open.
 	 */
-	const [ open, setOpen ] = useState( () => {
-		const remembered = readOpen( storageKey );
-		return null === remembered ? defaultOpen : remembered;
-	} );
+	const [ open, setOpen ] = useState( false );
 
-	const toggle = () => {
-		const next = ! open;
-		setOpen( next );
-		writeOpen( storageKey, next );
-	};
+	const toggle = () => setOpen( ! open );
 
 	if ( ! Array.isArray( steps ) || ! steps.length ) {
 		return null;

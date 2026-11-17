@@ -118,7 +118,7 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Admin\Goodmeet_Campaign_Bar' ) ) {
 					</div>
 				<?php endif; ?>
 				<div class="goodmeet-cbar__end">
-					<a class="goodmeet-cbar__cta" href="<?php echo esc_url( $campaign['url'] ); ?>"><?php echo esc_html( Goodmeet_Campaigns::cta_words( $campaign ) ); ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+					<a class="goodmeet-cbar__cta" href="<?php echo esc_url( Goodmeet_Campaigns::button_url( $campaign ) ); ?>"><?php echo esc_html( Goodmeet_Campaigns::cta_words( $campaign ) ); ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 					<button type="button" class="goodmeet-cbar__close" aria-label="<?php esc_attr_e( 'Dismiss for this sale', 'goodmeet' ); ?>">
 						<svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
 					</button>

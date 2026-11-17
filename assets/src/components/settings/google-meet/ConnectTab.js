@@ -422,7 +422,6 @@ const ConnectTab = ( {
 
 			<MhCredentialGroup
 				title={ langString( 'google_credentials' ) }
-				storageKey="gmt-google-oauth"
 				requirement="required"
 				summary={ langString( 'sum_google' ) }
 				/* The console button is the next step only while the file is wanted.

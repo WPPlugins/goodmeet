@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-10T15:51:47Z",
+  "generatedAt": "2026-11-17T12:11:08Z",
   "campaigns": [
     {
       "id": "bfcm26",
@@ -19,7 +19,63 @@
       "words": {
         "countdown": "The Countdown Is On",
         "cta": "Get the deal"
-      }
+      },
+      "tiers": [
+        {
+          "cycle": "annual",
+          "licenses": 1,
+          "pricingIds": [
+            40760
+          ],
+          "code": "BFCM26GMEETYR1",
+          "percent": 15
+        },
+        {
+          "cycle": "annual",
+          "licenses": 5,
+          "pricingIds": [
+            99399
+          ],
+          "code": "BFCM26GMEETYR5",
+          "percent": 17
+        },
+        {
+          "cycle": "annual",
+          "licenses": 100,
+          "pricingIds": [
+            99400
+          ],
+          "code": "BFCM26GMEETYR100",
+          "percent": 20
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 1,
+          "pricingIds": [
+            40760
+          ],
+          "code": "BFCM26GMEETLTD1",
+          "percent": 22
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 5,
+          "pricingIds": [
+            99399
+          ],
+          "code": "BFCM26GMEETLTD5",
+          "percent": 35
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 100,
+          "pricingIds": [
+            99400
+          ],
+          "code": "BFCM26GMEETLTD100",
+          "percent": 26
+        }
+      ]
     }
   ]
 }

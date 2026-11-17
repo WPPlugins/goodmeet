@@ -12,8 +12,9 @@
  * campaign, never an error.
  *
  * Ported from MeetingHub (includes/Campaigns/Mhub_Campaigns.php). The
- * sale button links straight to the pricing page: this plugin keeps no
- * click counts. The dismiss key stays shared with every Sovlix plugin.
+ * sale button links straight to where the sale is (button_url()): this
+ * plugin keeps no click counts. The dismiss key stays shared with every
+ * Sovlix plugin.
  *
  * @package SOVLIX\GOODMEET\Campaigns
  */
@@ -80,14 +81,29 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 
 		/**
 		 * Screens that never show the bar: Get Started opens with a full-bleed
-		 * hero, and the pricing page is the checkout itself.
+		 * hero. The Upgrade page has its own rule, see on_plugin_screen().
 		 *
 		 * @var string[]
 		 */
 		const EXCLUDED_PAGES = array(
 			'goodmeet-get-started',
-			'goodmeet-pricing',
 		);
+
+		/**
+		 * The page slug of Freemius' Upgrade page: its pricing table, and its
+		 * checkout once a plan is chosen.
+		 *
+		 * @var string
+		 */
+		const PRICING_PAGE = 'goodmeet-pricing';
+
+		/**
+		 * Most tiers read from one campaign. A product has one coupon per plan
+		 * and billing cycle, so a real calendar stays far below this.
+		 *
+		 * @var int
+		 */
+		const MAX_TIERS = 24;
 
 		/**
 		 * Parsed entries, per request.
@@ -185,7 +201,110 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 				'anchor'     => $anchor ? $anchor : self::utc( self::CLOCK_ANCHOR ),
 				'countdown'  => self::word( $words, 'countdown' ),
 				'cta'        => self::word( $words, 'cta' ),
+				'tiers'      => self::clean_tiers( isset( $raw['tiers'] ) ? $raw['tiers'] : array() ),
 			);
+		}
+
+		/**
+		 * The campaign's tiers, each checked field by field: one coupon per plan
+		 * and billing cycle, which the Upgrade page shows and its checkout applies
+		 * (Admin\Goodmeet_Sale_Pricing). A bad tier is dropped and the rest are kept.
+		 *
+		 * A code is upper-case letters and digits only, the shape sovlix.com's
+		 * tier coupons have, so nothing read from the file can carry markup or a
+		 * second query argument into a URL.
+		 *
+		 * Freemius keeps one price per licence count and currency, so a tier
+		 * lists every price id it covers: a percentage coupon follows the buyer
+		 * into whichever currency they pick.
+		 *
+		 * @param mixed $raw The entry's `tiers`.
+		 * @return array[] Each: cycle, licenses, pricingIds, code, percent.
+		 */
+		private static function clean_tiers( $raw ) {
+			$tiers = array();
+
+			if ( ! is_array( $raw ) ) {
+				return $tiers;
+			}
+
+			foreach ( $raw as $item ) {
+				if ( count( $tiers ) >= self::MAX_TIERS ) {
+					break;
+				}
+
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+
+				$cycle    = isset( $item['cycle'] ) && is_string( $item['cycle'] ) ? $item['cycle'] : '';
+				$licenses = isset( $item['licenses'] ) && is_numeric( $item['licenses'] ) ? (int) $item['licenses'] : 0;
+				$code     = isset( $item['code'] ) && is_string( $item['code'] ) ? $item['code'] : '';
+				$percent  = isset( $item['percent'] ) && is_numeric( $item['percent'] ) ? (float) $item['percent'] : 0.0;
+				$pricing  = array();
+
+				if ( isset( $item['pricingIds'] ) && is_array( $item['pricingIds'] ) ) {
+					foreach ( array_slice( $item['pricingIds'], 0, 12 ) as $id ) {
+						if ( is_numeric( $id ) && (int) $id > 0 ) {
+							$pricing[] = (int) $id;
+						}
+					}
+
+					$pricing = array_values( array_unique( $pricing ) );
+				}
+
+				if ( ! in_array( $cycle, array( 'annual', 'lifetime' ), true ) || $licenses < 1 || empty( $pricing ) ) {
+					continue;
+				}
+
+				// Under 1% there is nothing a "N% off" label could honestly say.
+				if ( ! preg_match( '/^[A-Z0-9]{6,40}$/', $code ) || $percent < 1 || $percent >= 100 ) {
+					continue;
+				}
+
+				$tiers[] = array(
+					'cycle'      => $cycle,
+					'licenses'   => $licenses,
+					'pricingIds' => $pricing,
+					'code'       => $code,
+					'percent'    => $percent,
+				);
+			}
+
+			return $tiers;
+		}
+
+		/**
+		 * Does this campaign carry tiers? Without them the Upgrade page stays as
+		 * Freemius draws it and the campaign buttons keep leading to sovlix.com.
+		 *
+		 * @param array|null $campaign A cleaned entry, or null.
+		 * @return bool
+		 */
+		public static function has_tiers( $campaign ) {
+			return is_array( $campaign ) && ! empty( $campaign['tiers'] );
+		}
+
+		/**
+		 * The tier for one plan choice, or null.
+		 *
+		 * @param array  $campaign   A cleaned entry.
+		 * @param string $cycle      `annual` or `lifetime`, as Freemius names it in the URL.
+		 * @param int    $pricing_id Freemius' id of the price: one per licence count and currency.
+		 * @return array|null
+		 */
+		public static function tier_for( array $campaign, $cycle, $pricing_id ) {
+			if ( empty( $campaign['tiers'] ) || ! is_array( $campaign['tiers'] ) ) {
+				return null;
+			}
+
+			foreach ( $campaign['tiers'] as $tier ) {
+				if ( $tier['cycle'] === $cycle && in_array( (int) $pricing_id, $tier['pricingIds'], true ) ) {
+					return $tier;
+				}
+			}
+
+			return null;
 		}
 
 		/**
@@ -316,6 +435,7 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 						'countdown' => isset( $campaign['countdown'] ) ? $campaign['countdown'] : '',
 						'cta'       => isset( $campaign['cta'] ) ? $campaign['cta'] : '',
 					),
+					'tiers'      => isset( $campaign['tiers'] ) ? $campaign['tiers'] : array(),
 				)
 			);
 		}
@@ -351,7 +471,54 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page-slug check, no state change.
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 
+			/*
+			 * The Upgrade page carries campaign content only over its pricing
+			 * table, and only for a campaign with tiers: that is when the table
+			 * shows the sale prices. There it is the sale header, not the bar
+			 * (bar_visible(), header_visible()). Never over the checkout, and
+			 * never for a campaign without tiers, which leaves the page alone.
+			 */
+			if ( self::PRICING_PAGE === $page ) {
+				return self::on_pricing_table() && self::has_tiers( self::active() );
+			}
+
 			return ! in_array( $page, self::EXCLUDED_PAGES, true );
+		}
+
+		/**
+		 * Is this request the Upgrade page's pricing table? Not its checkout
+		 * step, and not the free-trial view of the table, which sells no plan.
+		 *
+		 * @return bool
+		 */
+		public static function on_pricing_table() {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page-slug check, no state change.
+			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+			/*
+			 * Freemius decides the view from $_REQUEST: the checkout on exactly
+			 * `checkout=true`, a trial on `true` or any number equal to 1. The
+			 * same two tests here, so this never disagrees with the page drawn.
+			 */
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of which view of the page this is.
+			$checkout = isset( $_REQUEST['checkout'] ) && is_scalar( $_REQUEST['checkout'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['checkout'] ) ) : '';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of which view of the page this is.
+			$trial = isset( $_REQUEST['trial'] ) && is_scalar( $_REQUEST['trial'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['trial'] ) ) : '';
+
+			return self::PRICING_PAGE === $page && 'true' !== $checkout && ! self::is_on( $trial );
+		}
+
+		/**
+		 * Is a request flag switched on, the way Freemius reads one: the word
+		 * `true` in any case, or a number equal to 1 (`1`, `01`, `1.0`).
+		 *
+		 * @param string $value The flag's raw value.
+		 * @return bool
+		 */
+		public static function is_on( $value ) {
+			$value = strtolower( trim( (string) $value ) );
+
+			return 'true' === $value || ( is_numeric( $value ) && 1.0 === (float) $value );
 		}
 
 		/**
@@ -405,13 +572,71 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 		 * @return bool
 		 */
 		public static function bar_visible() {
-			if ( ! self::on_plugin_screen() ) {
+			// The Upgrade page's pricing table carries the sale header instead (header_visible()).
+			if ( ! self::on_plugin_screen() || self::on_pricing_table() ) {
 				return false;
 			}
 
 			$campaign = self::for_current_user();
 
 			return null !== $campaign && ! in_array( $campaign['id'], self::dismissed_ids(), true );
+		}
+
+		/**
+		 * Should the sale header show on this request?
+		 *
+		 * The header is the Upgrade page's own heading during a campaign with
+		 * tiers: the campaign's name, its offer and its clock, above the table
+		 * that shows the sale prices. It is part of that page, not a notice, so it
+		 * has no close control and does not read the bar's dismissals: somebody
+		 * who opens the pricing page is there to see what is on offer.
+		 *
+		 * @return bool
+		 */
+		public static function header_visible() {
+			return self::on_pricing_table() && self::has_tiers( self::for_current_user() );
+		}
+
+		/**
+		 * Where a campaign button leads: the sale bar's link and the Get Pro
+		 * popup's button.
+		 *
+		 * The plugin's own Upgrade page when the campaign has tiers, since that
+		 * page then shows the sale prices and its checkout applies the coupon
+		 * (Admin\Goodmeet_Sale_Pricing). Only when Freemius registered that page:
+		 * goodmeet_upgrade_url() makes that test (pricing page visible, not
+		 * white-labelled) and answers with a public page otherwise, so its answer
+		 * is used only when it is the Upgrade page itself. In every other case the
+		 * campaign's own sovlix.com page, as before.
+		 *
+		 * Nothing is counted on the way: this plugin keeps no click counts.
+		 *
+		 * Returned raw. The popup reads it from wp_localize_script(), which does
+		 * not decode entities inside a nested array, so escape it where it is
+		 * printed (esc_url() in the bar).
+		 *
+		 * @param array $campaign The live campaign, a cleaned entry.
+		 * @return string Unescaped URL.
+		 */
+		public static function button_url( array $campaign ) {
+			$fallback = isset( $campaign['url'] ) ? (string) $campaign['url'] : '';
+
+			if ( ! self::has_tiers( $campaign ) || ! function_exists( 'goodmeet_upgrade_url' ) ) {
+				return $fallback;
+			}
+
+			// Until the opt-in screen is answered Freemius adds none of its submenu pages, and the bar sits above that screen.
+			if ( function_exists( 'goodmeet_fs' ) ) {
+				$fs = goodmeet_fs();
+
+				if ( is_object( $fs ) && method_exists( $fs, 'is_activation_mode' ) && $fs->is_activation_mode() ) {
+					return $fallback;
+				}
+			}
+
+			$upgrade = (string) goodmeet_upgrade_url();
+
+			return false !== strpos( $upgrade, 'page=' . self::PRICING_PAGE ) ? $upgrade : $fallback;
 		}
 
 		/**
@@ -437,7 +662,7 @@ if ( ! class_exists( 'SOVLIX\GOODMEET\Campaigns\Goodmeet_Campaigns' ) ) {
 				'anchor'     => gmdate( 'Y-m-d\TH:i:s\Z', $campaign['anchor'] ),
 				'countdown'  => self::countdown_words( $campaign ),
 				'cta'        => self::cta_words( $campaign ),
-				'url'        => $campaign['url'],
+				'url'        => self::button_url( $campaign ),
 			);
 		}
 

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: GoodMeet 2.2.5\n"
+"Project-Id-Version: GoodMeet 2.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goodmeet\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T12:53:24+00:00\n"
+"POT-Creation-Date: 2026-11-17T15:12:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goodmeet\n"
@@ -37,18 +37,21 @@ msgid "https://sovlix.com/"
 msgstr ""
 
 #: includes/Admin/Goodmeet_Campaign_Bar.php:93
+#: includes/Admin/Goodmeet_Sale_Pricing.php:238
 msgctxt "screen reader name of the discount campaign bar"
 msgid "Sale"
 msgstr ""
 
 #. translators: %s: the sale's largest discount with its percent sign, for example "42%".
 #: includes/Admin/Goodmeet_Campaign_Bar.php:102
+#: includes/Admin/Goodmeet_Sale_Pricing.php:255
 #, php-format
 msgid "Save up to %s"
 msgstr ""
 
 #. translators: %s: the add-on's name. Follows "Save up to 42%"; hidden on phones.
 #: includes/Admin/Goodmeet_Campaign_Bar.php:109
+#: includes/Admin/Goodmeet_Sale_Pricing.php:260
 #, php-format
 msgid "on %s"
 msgstr ""
@@ -168,6 +171,52 @@ msgstr ""
 msgid "Get Started"
 msgstr ""
 
+#. translators: Read by screen readers before the standard price, which is shown struck through: "Was $99.00".
+#: includes/Admin/Goodmeet_Sale_Pricing.php:202
+msgid "Was"
+msgstr ""
+
+#. translators: %s: the discount as a whole number, for example "35% off".
+#: includes/Admin/Goodmeet_Sale_Pricing.php:204
+#, php-format
+msgid "%s%% off"
+msgstr ""
+
+#. translators: countdown unit under a 30px box. Keep to roughly five characters; abbreviate if your language needs to.
+#: includes/Admin/Goodmeet_Sale_Pricing.php:210
+#: includes/Goodmeet_Translate.php:36
+#: includes/Goodmeet_Translate.php:290
+#: includes/Templates/parts/countdown.php:40
+msgid "Days"
+msgstr ""
+
+#. translators: countdown unit under a 30px box. Keep to roughly five characters.
+#: includes/Admin/Goodmeet_Sale_Pricing.php:211
+#: includes/Goodmeet_Translate.php:38
+#: includes/Goodmeet_Translate.php:292
+#: includes/Templates/parts/countdown.php:41
+msgid "Hours"
+msgstr ""
+
+#. translators: short for minutes. Countdown unit under a 30px box. Keep to roughly five characters.
+#: includes/Admin/Goodmeet_Sale_Pricing.php:212
+#: includes/Goodmeet_Translate.php:294
+msgid "Mins"
+msgstr ""
+
+#. translators: short for seconds. Countdown unit under a 30px box. Keep to roughly five characters.
+#: includes/Admin/Goodmeet_Sale_Pricing.php:213
+#: includes/Goodmeet_Translate.php:296
+msgid "Secs"
+msgstr ""
+
+#. translators: %s: the sovlix.com campaign's name, for example "Black Friday". The popup's heading during the sale.
+#: includes/Admin/Goodmeet_Sale_Pricing.php:245
+#: includes/Goodmeet_Translate.php:279
+#, php-format
+msgid "%s Sale"
+msgstr ""
+
 #: includes/Admin/Goodmeet_Upgrade_Card.php:176
 #: assets/src/get-started/content.js:54
 #: assets/src/get-started/UpgradeBand.js:61
@@ -259,12 +308,12 @@ msgid "Settings must be an array."
 msgstr ""
 
 #. translators: beside the sale popup's clock, which restarts and names no end. Follows "Limited-Time Deal - ".
-#: includes/Campaigns/Goodmeet_Campaigns.php:453
+#: includes/Campaigns/Goodmeet_Campaigns.php:678
 #: includes/Goodmeet_Translate.php:283
 msgid "The Countdown Is On"
 msgstr ""
 
-#: includes/Campaigns/Goodmeet_Campaigns.php:464
+#: includes/Campaigns/Goodmeet_Campaigns.php:689
 msgid "Get the deal"
 msgstr ""
 
@@ -881,22 +930,8 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#. translators: countdown unit under a 30px box. Keep to roughly five characters; abbreviate if your language needs to.
-#: includes/Goodmeet_Translate.php:36
-#: includes/Goodmeet_Translate.php:290
-#: includes/Templates/parts/countdown.php:40
-msgid "Days"
-msgstr ""
-
 #: includes/Goodmeet_Translate.php:37
 msgid "Hour"
-msgstr ""
-
-#. translators: countdown unit under a 30px box. Keep to roughly five characters.
-#: includes/Goodmeet_Translate.php:38
-#: includes/Goodmeet_Translate.php:292
-#: includes/Templates/parts/countdown.php:41
-msgid "Hours"
 msgstr ""
 
 #: includes/Goodmeet_Translate.php:39
@@ -1638,12 +1673,6 @@ msgstr ""
 msgid "Try Free Demo"
 msgstr ""
 
-#. translators: %s: the sovlix.com campaign's name, for example "Black Friday". The popup's heading during the sale.
-#: includes/Goodmeet_Translate.php:279
-#, php-format
-msgid "%s Sale"
-msgstr ""
-
 #. translators: the line under the sale heading.
 #: includes/Goodmeet_Translate.php:281
 msgid "Limited-Time Deal"
@@ -1672,16 +1701,6 @@ msgstr ""
 #: includes/Goodmeet_Translate.php:288
 #: includes/Goodmeet_Translate.php:436
 msgid "opens in a new tab"
-msgstr ""
-
-#. translators: short for minutes. Countdown unit under a 30px box. Keep to roughly five characters.
-#: includes/Goodmeet_Translate.php:294
-msgid "Mins"
-msgstr ""
-
-#. translators: short for seconds. Countdown unit under a 30px box. Keep to roughly five characters.
-#: includes/Goodmeet_Translate.php:296
-msgid "Secs"
 msgstr ""
 
 #: includes/Goodmeet_Translate.php:299

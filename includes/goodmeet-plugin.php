@@ -79,6 +79,8 @@ if ( ! class_exists( 'Goodmeet_Boot' ) ) {
 
 				// The sovlix.com sale bar, from the calendar bundled in assets/campaigns.json.
 				new Admin\Goodmeet_Campaign_Bar();
+				// The same sale on the Upgrade page: its header, the prices in the table, the coupon at checkout.
+				new Admin\Goodmeet_Sale_Pricing();
 				add_action( 'wp_ajax_' . Admin\Goodmeet_Campaign_Bar::DISMISS_ACTION, array( 'SOVLIX\GOODMEET\Admin\Goodmeet_Campaign_Bar', 'handle_dismiss' ) );
 			} else {
 				new Goodmeet_Frontend();

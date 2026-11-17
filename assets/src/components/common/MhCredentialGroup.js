@@ -133,14 +133,12 @@ function Spinner() {
  * @param {Node}    props.extra     Optional. Shown above the fields when open.
  * @param {Node}    props.notice    Optional. A problem with what has been typed,
  *                                   shown above the fields it concerns.
- * @param {string}  props.storageKey Stable id for this set, used to remember
- *                                   whether its steps were left open.
  * @param {string}  props.requirement 'required' or 'optional'. Marks the set,
  *                                   and an optional one starts collapsed.
  * @param {string}  props.requirementHint Why it is required, or what skipping
  *                                   the optional one actually costs.
  */
-const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice, requirement, requirementHint, action, guide, summary, commit, secondary, storageKey } ) => {
+const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice, requirement, requirementHint, action, guide, summary, commit, secondary } ) => {
 	const optional = 'optional' === requirement;
 
 	/* A set folds away when it is done, or when it was never required. */
@@ -330,7 +328,6 @@ const MhCredentialGroup = ( { title, connected, helpUrl, children, extra, notice
 					steps={ guide.steps }
 					links={ guide.links }
 					trailing={ outLink }
-					storageKey={ storageKey ? storageKey + '-guide' : undefined }
 				/>
 			) }
 
