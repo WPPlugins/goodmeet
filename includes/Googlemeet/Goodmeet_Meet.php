@@ -146,6 +146,22 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 		}
 
 		/**
+		 * Gives a Google client GoodMeet's own logger, so it never builds its default Monolog one.
+		 *
+		 * The default needs psr/log 3; another plugin loading psr/log 1 first turns the
+		 * first token refresh into a fatal error nothing can catch. Every Google client
+		 * GoodMeet or GoodMeet Pro creates needs this call.
+		 *
+		 * @param \Google_Client $client The client to give the logger to.
+		 * @return void
+		 */
+		public static function set_own_logger( $client ) {
+			if ( interface_exists( '\Psr\Log\LoggerInterface' ) ) {
+				$client->setLogger( new Goodmeet_Google_Logger() );
+			}
+		}
+
+		/**
 		 * Initializes the Google client and service if credentials are available.
 		 */
 		private function initialize_google_client() {
@@ -167,6 +183,7 @@ if ( ! class_exists( 'Goodmeet_Meet' ) ) {
 
 				try {
 					$this->client = new \Google_Client();
+					self::set_own_logger( $this->client );
 					$this->client->setApplicationName( $this->app_name );
 					$this->client->setAuthConfig( $credentials );
 					$this->client->setRedirectUri( $this->google_callback_url );
