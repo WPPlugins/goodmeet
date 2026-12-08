@@ -92,8 +92,8 @@
 	width: 60px;
 	height: 60px;
 	border-radius: 12px;
-	background: rgba(20, 10, 4, 0.5);
-	box-shadow: inset 0 1px 0 rgba(255, 230, 200, 0.14);
+	background: rgba(var(--cbar-well, 20, 10, 4), 0.5);
+	box-shadow: inset 0 1px 0 rgba(var(--cbar-glass-edge, 255, 230, 200), 0.14);
 }
 
 .goodmeet-sale-header .goodmeet-sale-header__unit b {
@@ -111,7 +111,7 @@
 }
 
 .goodmeet-sale-header .goodmeet-sale-header__unit.is-s {
-	box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.45);
+	box-shadow: inset 0 0 0 1px rgba(var(--cbar-ring, 255, 159, 10), 0.45);
 }
 
 .goodmeet-sale-header .goodmeet-sale-header__unit.is-s b {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-17T12:11:08Z",
+  "generatedAt": "2026-12-05T15:44:43Z",
   "campaigns": [
     {
       "id": "bfcm26",
@@ -73,6 +73,81 @@
             99400
           ],
           "code": "BFCM26GMEETLTD100",
+          "percent": 26
+        }
+      ]
+    },
+    {
+      "id": "ny27",
+      "name": "New Year",
+      "product": "goodmeet",
+      "startsAt": "2027-01-01T00:00:00Z",
+      "endsAt": "2027-01-15T23:59:59Z",
+      "maxPercent": 35,
+      "showTimer": true,
+      "tone": "firstlight",
+      "url": "https://sovlix.com/goodmeet-pricing/",
+      "clock": {
+        "cycleHours": 72,
+        "anchor": "2026-01-01T00:00:00Z"
+      },
+      "words": {
+        "countdown": "The Countdown Is On",
+        "cta": "Get the deal"
+      },
+      "tiers": [
+        {
+          "cycle": "annual",
+          "licenses": 1,
+          "pricingIds": [
+            40760
+          ],
+          "code": "NY27GMEETYR1",
+          "percent": 15
+        },
+        {
+          "cycle": "annual",
+          "licenses": 5,
+          "pricingIds": [
+            99399
+          ],
+          "code": "NY27GMEETYR5",
+          "percent": 17
+        },
+        {
+          "cycle": "annual",
+          "licenses": 100,
+          "pricingIds": [
+            99400
+          ],
+          "code": "NY27GMEETYR100",
+          "percent": 20
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 1,
+          "pricingIds": [
+            40760
+          ],
+          "code": "NY27GMEETLTD1",
+          "percent": 22
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 5,
+          "pricingIds": [
+            99399
+          ],
+          "code": "NY27GMEETLTD5",
+          "percent": 35
+        },
+        {
+          "cycle": "lifetime",
+          "licenses": 100,
+          "pricingIds": [
+            99400
+          ],
+          "code": "NY27GMEETLTD100",
           "percent": 26
         }
       ]

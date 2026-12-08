@@ -4,7 +4,7 @@ Tags: google meet, video conference, virtual classroom, online classes, google c
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.2.9
+Stable tag: 2.2.10
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -102,6 +102,8 @@ Every meeting gets its own page on your site, with a countdown before the start,
 * **[ZooMeet](https://wordpress.org/plugins/zoomeet/) -** Zoom meetings and webinars, with a join page for each
 * **[TogMeet](https://wordpress.org/plugins/togmeet/) -** Schedule Microsoft Teams meetings from WordPress
 * **[WeMeet](https://wordpress.org/plugins/wemeet/) -** Schedule Webex meetings from WordPress
+* **[Pookie LMS](https://wordpress.org/plugins/pookie-lms/) -** Online courses in WordPress: course builder, quizzes, certificates and a student dashboard
+* **[Pookie MCP](https://wordpress.org/plugins/pookie-mcp/) -** Connect ChatGPT, Claude or any MCP app to WordPress; the AI drafts and proposes, and a person applies
 
 == Installation ==
 
@@ -182,6 +184,9 @@ The admin interface is built with React and compiled to the minified JavaScript 
 7. Get Started: help links and a short checklist to your first meeting
 
 == Changelog ==
+
+= 2.2.10 - 8 Dec, 2026 =
+* **Enhancement:** Small improvements to the admin screens.
 
 = 2.2.9 - 27 Nov, 2026 =
 * **Fix:** On some sites, a conflict with another plugin's bundled library stopped pages from loading about an hour after Google Meet was connected.
